@@ -6,8 +6,9 @@
   "scripts": {
     "validate": "node scripts/validate.js",
     "build": "node scripts/build.js",
-    "test": "node --test tests/validate.test.js tests/ask.test.js tests/build.test.js tests/map-lib.test.js",
-    "check": "npm run test && npm run validate && npm run build"
+    "test": "node --test tests/validate.test.js tests/ask.test.js tests/build.test.js tests/map-lib.test.js tests/ask-eval.test.js",
+    "check": "npm run test && npm run validate && npm run build",
+    "eval:ask": "node evals/ask-eval.js"
   },
   "engines": {
     "node": ">=20"
