@@ -10,7 +10,7 @@ The planning happened in a long chat. This section carries the decisions across.
 
 1. ~~Run `npm run check` on a fresh clone.~~ Done 2026-12-02.
 2. Connect the repo to a Vercel project and set the environment variables in `.env.example`.
-3. Set the Anthropic Console spend limit at or below `ASK_MONTHLY_BUDGET_USD`.
+3. ~~Set the Anthropic Console spend limit at or below `ASK_MONTHLY_BUDGET_USD`.~~ Done (owner, 2026-12-02).
 4. Deploy, then check the page: timeline scroll lock, horizontal scroll, filters, search, cards view, tech lens.
 5. ~~Verify the start year and citation of every node.~~ Done 2026-12-02 (see Decisions log).
 6. Retire the published artifact (`https://claude.ai/artifact/1NMbzxSGaJqL1v42QnASa6`) once the Vercel site is live, and point people to the new URL.
@@ -62,7 +62,7 @@ The published artifact still shows the old links until it's retired.
 - [x] Empty answers: seen live 2026-12-02 (bot check passed, answer empty). `claude-haiku-5-5` reasons by default and that used up the 600-token cap. Fixed by turning reasoning off in `api/ask.js`; the cap is unchanged.
 - [x] Answer cut short at the 600-token cap (seen live 2026-12-02). Not the cap: the instructions let answers run long, with Markdown, mixed citation brackets, and map taglines presented as authors' quotes. Fixed with revised instructions chosen by `npm run eval:ask`; the cap stays at 600.
 - [x] Turnstile and Anthropic keys in Vercel: confirmed working by the owner 2026-12-02.
-- [ ] Upstash key in Vercel and the Console spend limit: not yet confirmed.
+- [x] Upstash key in Vercel and the Console spend limit: confirmed by the owner 2026-12-02.
 - [x] `ALLOWED_ORIGIN` set to the production domain (owner, 2026-12-02).
 - [ ] Add the usability and security passes (Copilot) once the site is live.
 
