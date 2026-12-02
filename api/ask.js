@@ -50,6 +50,21 @@ function mapContext() {
   return `<map>${JSON.stringify({ nodes: JSON.parse(raw), edges: JSON.parse(edges) })}</map>`;
 }
 
+// The Messages API request for one question. Exported so evals/ask-eval.js sends
+// exactly what production sends, with only the instructions or the cap swapped.
+function buildModelRequest(question, { system = SYSTEM, maxTokens = MAX_OUTPUT_TOKENS } = {}) {
+  return {
+    model: MODEL,
+    max_tokens: maxTokens,
+    ...reasoningOptions(MODEL),
+    system,
+    messages: [{
+      role: "user",
+      content: `${mapContext()}\n<question>${String(question).replace(/[<>]/g, "")}</question>`
+    }]
+  };
+}
+
 function ipHash(req) {
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "unknown";
   return crypto.createHmac("sha256", env.IP_HASH_SALT || "").update(ip).digest("hex").slice(0, 24);
@@ -136,16 +151,7 @@ module.exports = async function handler(req, res) {
       "anthropic-version": "2023-06-01",
       "content-type": "application/json"
     },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: MAX_OUTPUT_TOKENS,
-      ...reasoningOptions(MODEL),
-      system: SYSTEM,
-      messages: [{
-        role: "user",
-        content: `${mapContext()}\n<question>${question.replace(/[<>]/g, "")}</question>`
-      }]
-    })
+    body: JSON.stringify(buildModelRequest(question))
   });
   if (!apiRes.ok) return send(res, 502, { error: "the model is unavailable right now" });
 
@@ -181,3 +187,6 @@ function readBody(req, limit) {
     req.on("error", reject);
   });
 }
+
+module.exports.buildModelRequest = buildModelRequest;
+module.exports.SYSTEM = SYSTEM;

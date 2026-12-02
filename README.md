@@ -18,6 +18,16 @@ npm run build      # writes public/index.html
 
 Open `public/index.html` in a browser.
 
+## Checking the question box against the real model
+
+`npm test` never calls the model. To see how the real model answers, run the eval on your own machine with your Anthropic key:
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-... npm run eval:ask -- --yes
+```
+
+Without `--yes` it only prints the plan and a cost estimate (about 2 cents for 18 calls on Haiku 5.5). It prints a pass rate per check for each prompt variant and writes every answer to `evals/out/`, which git ignores.
+
 ## Add or change content
 
 1. Edit `data/nodes.json` or `data/edges.json`.

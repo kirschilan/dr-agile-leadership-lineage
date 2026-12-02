@@ -169,3 +169,20 @@ test("an unrecognised model gets no reasoning options at all", async () => {
   assert.equal(req.output_config, undefined);
   assert.equal(req.max_tokens, 600);
 });
+
+// ── The request the eval script sends (evals/ask-eval.js) ───────────────────
+
+test("the eval builds exactly the request the question box sends", async () => {
+  const r = await ask(textReply);
+  const { buildModelRequest } = require("../api/ask.js");
+  assert.deepEqual(buildModelRequest("How did Lewin reach agile teams?"), r.seen.modelRequest);
+});
+
+test("the eval can swap the instructions and the output cap, and nothing else", async () => {
+  const { buildModelRequest } = require("../api/ask.js");
+  const base = buildModelRequest("q");
+  const variant = buildModelRequest("q", { system: "other", maxTokens: 1000 });
+  assert.equal(variant.system, "other");
+  assert.equal(variant.max_tokens, 1000);
+  assert.deepEqual({ ...variant, system: base.system, max_tokens: base.max_tokens }, base);
+});
