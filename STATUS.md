@@ -73,7 +73,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Suggestions via GitHub issues and pull requests. No public write endpoint.
 - 2026-12-02: Definition of Done and test-first workflow adopted, modelled on `team-pulse-survey`.
 - 2026-12-02: Cynefin node anchored on Snowden (1999), not Weick. Agile split into Scrum (1995) and Agile Manifesto (2001). Owner decisions.
-- 2026-12-02: Question box sends `thinking: disabled`, so the 600-token output cap goes to the answer. Tightens, doesn't loosen, the limits. Empty replies now return an error (cost still counted); answers cut at the cap say so; refusals are reported.
+- 2026-12-02: Question box turns the model's reasoning down (`thinking: disabled` for the default Haiku 5.5; the accepted option per model for overrides, after Codex review of PR #5), so the 600-token output cap goes to the answer. Tightens, doesn't loosen, the limits. Empty replies now return an error (cost still counted); answers cut at the cap say so; refusals are reported.
 - 2026-12-02: `ASK_PRICE_*` set to the `claude-haiku-5-5` prices (0.10 / 0.50 per million tokens). Anthropic key on the owner's individual account.
 
 ## Session log

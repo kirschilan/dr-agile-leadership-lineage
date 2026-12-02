@@ -77,7 +77,7 @@ test("rejects malformed JSON", async () => {
 
 const goodBody = JSON.stringify({ question: "How did Lewin reach agile teams?", turnstileToken: "tok" });
 
-async function ask(modelReply) {
+async function ask(modelReply, env = {}) {
   const seen = { modelRequest: null, redis: [] };
   const savedFetch = global.fetch;
   global.fetch = async (url, init) => {
@@ -95,7 +95,7 @@ async function ask(modelReply) {
     throw new Error("unexpected fetch " + url);
   };
   try {
-    const r = await call(configured, "POST", { origin: "https://map.example" }, goodBody);
+    const r = await call({ ...configured, ...env }, "POST", { origin: "https://map.example" }, goodBody);
     return { ...r, seen };
   } finally {
     global.fetch = savedFetch;
@@ -136,4 +136,36 @@ test("a model refusal is reported plainly", async () => {
   const r = await ask({ content: [], stop_reason: "refusal", usage });
   assert.equal(r.status, 422);
   assert.match(r.body.error, /declined/i);
+});
+
+// Review fix (PR #5): ASK_MODEL can be overridden, and models differ in how
+// reasoning is turned down. Each must get a request it accepts.
+const textReply = { content: [{ type: "text", text: "ok" }], stop_reason: "end_turn", usage };
+const sentFor = async model => (await ask(textReply, { ASK_MODEL: model })).seen.modelRequest;
+
+test("models that accept it get reasoning turned off", async () => {
+  for (const m of ["claude-haiku-5-5", "claude-sonnet-5", "claude-opus-5", "claude-opus-4-8"]) {
+    const req = await sentFor(m);
+    assert.deepEqual(req.thinking, { type: "disabled" }, m);
+    assert.equal(req.model, m);
+  }
+});
+
+test("Sonnet 5.5 gets its own way of turning reasoning off", async () => {
+  assert.deepEqual((await sentFor("claude-sonnet-5-5")).thinking, { type: "between_tools" });
+});
+
+test("models that can't turn reasoning off get low effort instead of a rejected option", async () => {
+  for (const m of ["claude-opus-5-5", "claude-fable-5-2"]) {
+    const req = await sentFor(m);
+    assert.equal(req.thinking, undefined, m);
+    assert.deepEqual(req.output_config, { effort: "low" }, m);
+  }
+});
+
+test("an unrecognised model gets no reasoning options at all", async () => {
+  const req = await sentFor("claude-future-9");
+  assert.equal(req.thinking, undefined);
+  assert.equal(req.output_config, undefined);
+  assert.equal(req.max_tokens, 600);
 });

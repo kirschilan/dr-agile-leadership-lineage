@@ -32,6 +32,18 @@ const SYSTEM = [
   "Do not include internal or system XML tags in your response."
 ].join("\n");
 
+// Hidden reasoning would spend the output cap before any answer text is written
+// (seen live as empty answers), and map look-ups don't need it. Models differ in
+// how it is turned down, and some reject options others need, so each model gets
+// only what it accepts. An unrecognised ASK_MODEL gets no reasoning options.
+const REASONING_OFF = ["claude-haiku-5-5", "claude-sonnet-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7"];
+function reasoningOptions(model) {
+  if (REASONING_OFF.includes(model)) return { thinking: { type: "disabled" } };
+  if (model === "claude-sonnet-5-5") return { thinking: { type: "between_tools" } };
+  if (model === "claude-opus-5-5" || /^claude-(fable|mythos)-/.test(model)) return { output_config: { effort: "low" } };
+  return {};
+}
+
 function mapContext() {
   const raw = fs.readFileSync(path.join(__dirname, "..", "data", "nodes.json"), "utf8");
   const edges = fs.readFileSync(path.join(__dirname, "..", "data", "edges.json"), "utf8");
@@ -127,9 +139,7 @@ module.exports = async function handler(req, res) {
     body: JSON.stringify({
       model: MODEL,
       max_tokens: MAX_OUTPUT_TOKENS,
-      // No hidden reasoning: map look-ups don't need it, and it would spend the
-      // output cap before any answer text is written (seen live as empty answers).
-      thinking: { type: "disabled" },
+      ...reasoningOptions(MODEL),
       system: SYSTEM,
       messages: [{
         role: "user",
