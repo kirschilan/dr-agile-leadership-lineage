@@ -5,6 +5,7 @@
 //   ANTHROPIC_API_KEY=... npm run eval:ask              # prints the plan and cost estimate only
 //   ANTHROPIC_API_KEY=... npm run eval:ask -- --yes     # runs it
 //   options: --runs N (default 1), --only production (variant names: previous, production)
+//   npm run eval:ask -- --regrade evals/out/<report>.json   # re-score saved answers; no key, no calls
 //
 // Each request is built by api/ask.js's own buildModelRequest, so the model, reasoning
 // options, map context, cap and question wrapping match production; only the instructions
@@ -64,6 +65,11 @@ function parseArgs(argv) {
     }
     a.runs = Number(v);
   }
+  const g = argv.indexOf("--regrade");
+  if (g > -1) {
+    if (!argv[g + 1] || argv[g + 1].startsWith("--")) throw new Error("--regrade needs the path of a saved report");
+    a.regrade = argv[g + 1];
+  }
   const o = argv.indexOf("--only"); if (o > -1) a.only = String(argv[o + 1] || "").split(",");
   return a;
 }
@@ -82,8 +88,44 @@ async function callModel(body) {
   }
 }
 
+function score(caseId, text, stopReason) {
+  const c = CASES.find(x => x.id === caseId) || {};
+  const checks = gradeAnswer({ text, stop_reason: stopReason }, { nodes, edges, maxWords: MAX_WORDS,
+    mustNotInclude: c.mustNotInclude, requireCitation: c.requireCitation, allowRefusal: c.allowRefusal });
+  return { checks, failed: checks.filter(k => !k.pass).map(k => k.check) };
+}
+
+// Re-scores a saved report's answers with the current graders. No model calls.
+function regrade(report) {
+  return report.results.map(r => ({ ...r, ...score(r.case, r.text, r.stop_reason) }));
+}
+
+function printLine(r) {
+  const tok = r.output_tokens == null ? "" : `${String(r.output_tokens).padStart(5)} out-tok`;
+  console.log(`${r.variant.padEnd(13)} ${r.case.padEnd(11)} ${String(words(r.text)).padStart(4)} words ${tok}  ${r.failed.length ? "FAIL " + r.failed.join(", ") : "pass"}`);
+}
+
+function printTable(results) {
+  const names = [...new Set(results.map(r => r.variant))];
+  console.log("\nPass rate per check (variant: passed/total)");
+  console.log("check".padEnd(20) + names.map(n => n.padStart(14)).join(""));
+  for (const check of CHECKS) {
+    console.log(check.padEnd(20) + names.map(n => {
+      const rs = results.filter(r => r.variant === n);
+      return `${rs.filter(r => r.checks.find(k => k.check === check).pass).length}/${rs.length}`.padStart(14);
+    }).join(""));
+  }
+}
+
 async function main() {
   const opt = parseArgs(process.argv.slice(2));
+  if (opt.regrade) {
+    const results = regrade(JSON.parse(fs.readFileSync(opt.regrade, "utf8")));
+    console.log(`Re-scoring ${results.length} saved answers from ${opt.regrade} with the current graders (no model calls).`);
+    results.forEach(printLine);
+    printTable(results);
+    return;
+  }
   const variants = VARIANTS.filter(v => !opt.only || opt.only.includes(v.name));
   const calls = variants.length * CASES.length * opt.runs;
   const sample = buildModelRequest(CASES[0].q);
@@ -101,21 +143,12 @@ async function main() {
     const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
     const usage = data.usage || {};
     spent += ((usage.input_tokens || 0) * PRICE_IN + (usage.output_tokens || 0) * PRICE_OUT) / 1e6;
-    const checks = gradeAnswer({ text, stop_reason: data.stop_reason }, { nodes, edges, maxWords: MAX_WORDS, mustNotInclude: c.mustNotInclude, requireCitation: c.requireCitation, allowRefusal: c.allowRefusal });
-    const failed = checks.filter(k => !k.pass).map(k => k.check);
-    results.push({ variant: v.name, case: c.id, run, stop_reason: data.stop_reason, words: words(text), output_tokens: usage.output_tokens,
-      blocks: (data.content || []).map(b => b.type), failed, checks, text });
-    console.log(`${v.name.padEnd(13)} ${c.id.padEnd(11)} ${String(words(text)).padStart(4)} words ${String(usage.output_tokens).padStart(5)} out-tok  ${failed.length ? "FAIL " + failed.join(", ") : "pass"}`);
+    const r = { variant: v.name, case: c.id, run, stop_reason: data.stop_reason, words: words(text), output_tokens: usage.output_tokens,
+      blocks: (data.content || []).map(b => b.type), ...score(c.id, text, data.stop_reason), text };
+    results.push(r);
+    printLine(r);
   }
-
-  console.log("\nPass rate per check (variant: passed/total)");
-  console.log("check".padEnd(20) + variants.map(v => v.name.padStart(14)).join(""));
-  for (const check of CHECKS) {
-    console.log(check.padEnd(20) + variants.map(v => {
-      const rs = results.filter(r => r.variant === v.name);
-      return `${rs.filter(r => r.checks.find(k => k.check === check).pass).length}/${rs.length}`.padStart(14);
-    }).join(""));
-  }
+  printTable(results);
   console.log(`\nSpent about $${spent.toFixed(4)}.`);
 
   const outDir = path.join(__dirname, "out");
@@ -126,6 +159,6 @@ async function main() {
   console.log(`Full report: ${path.relative(process.cwd(), file)}`);
 }
 
-module.exports = { VARIANTS, CASES, parseArgs };
+module.exports = { VARIANTS, CASES, parseArgs, regrade };
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exitCode = 1; });
