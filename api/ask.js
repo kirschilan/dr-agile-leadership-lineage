@@ -28,7 +28,8 @@ const SYSTEM = [
   "Answer from the map first and cite node ids in parentheses, e.g. (senge). Show the path through the lineage when relevant.",
   "If you use general knowledge outside the map, put it under a heading 'Beyond the map (unverified)' and say so.",
   "If the map has no connection, say it is not mapped yet and name the nearest nodes.",
-  "Do not invent citations, dates, or works. Keep answers under 350 words."
+  "Do not invent citations, dates, or works. Keep answers under 350 words.",
+  "Do not include internal or system XML tags in your response."
 ].join("\n");
 
 function mapContext() {
@@ -126,6 +127,9 @@ module.exports = async function handler(req, res) {
     body: JSON.stringify({
       model: MODEL,
       max_tokens: MAX_OUTPUT_TOKENS,
+      // No hidden reasoning: map look-ups don't need it, and it would spend the
+      // output cap before any answer text is written (seen live as empty answers).
+      thinking: { type: "disabled" },
       system: SYSTEM,
       messages: [{
         role: "user",
@@ -136,12 +140,22 @@ module.exports = async function handler(req, res) {
   if (!apiRes.ok) return send(res, 502, { error: "the model is unavailable right now" });
 
   const data = await apiRes.json();
-  const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n");
+  const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+  // Every paid call counts against the budget, including ones that produce no answer.
   const cost = ((data.usage?.input_tokens || 0) * PRICE_IN + (data.usage?.output_tokens || 0) * PRICE_OUT) / 1e6;
   try {
     await redis([["INCRBY", monthKey, Math.ceil(cost * 1e6)], ["EXPIRE", monthKey, 60 * 60 * 24 * 40]]);
   } catch { /* usage logging failed; the answer is still returned */ }
 
+  if (data.stop_reason === "refusal") {
+    return send(res, 422, { error: "the model declined to answer this question; try asking it differently" });
+  }
+  if (!text) {
+    return send(res, 502, { error: "the model returned no answer; try a shorter or more specific question" });
+  }
+  if (data.stop_reason === "max_tokens") {
+    return send(res, 200, { answer: text + "\n\n(Answer cut short at the length limit. Ask a narrower question for the rest.)" });
+  }
   return send(res, 200, { answer: text });
 };
 
