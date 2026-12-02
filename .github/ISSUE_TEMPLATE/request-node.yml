@@ -1,0 +1,80 @@
+name: Request to add to the map
+description: Suggest a node, a work, or a lineage link for the leadership lineage map.
+title: "[map] "
+labels: ["map-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. Requests are reviewed before they reach the map. A complete request with a source gets reviewed fastest.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you suggesting?
+      options:
+        - New node (a school of thought, method, or practice)
+        - New work (book, paper, or applied case) for an existing node
+        - New lineage link between two existing nodes
+        - Correction to an existing entry
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name of the node or work
+      placeholder: e.g. Theory U, or Sensemaking & Cynefin
+    validations:
+      required: true
+  - type: input
+    id: era
+    attributes:
+      label: Era and author(s)
+      placeholder: e.g. 2007– · Otto Scharmer
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Start year
+      description: Used to place the node on the timeline. Use the year the idea or work first appeared.
+      placeholder: e.g. 2007
+    validations:
+      required: true
+  - type: dropdown
+    id: paradigm
+    attributes:
+      label: Paradigm lane
+      options:
+        - Humanistic / process
+        - Psychodynamic
+        - Systems & learning
+        - Dialogic & complexity
+        - Practice / applied
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Link or full citation for the work that establishes the node. Requests without a source are held.
+      placeholder: Author, title, publisher, year, and a URL if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why it belongs on the map
+      description: One or two sentences on what it adds, and what it is inherited from or reacts against.
+    validations:
+      required: true
+  - type: textarea
+    id: lineage
+    attributes:
+      label: Proposed lineage links
+      description: "One per line, e.g. `senge -> theory-u (loosely inspired by)`. Use node ids from data/nodes.json."
+  - type: textarea
+    id: json
+    attributes:
+      label: Node JSON (optional)
+      description: Paste the node exactly as exported from the map's "Copy" button, if you used one.
+      render: json

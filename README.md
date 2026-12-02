@@ -1,0 +1,37 @@
+# Leadership & Organization Lineage
+
+An interactive map of how leadership and organization ideas inherit from, borrow from, and react against each other, from the 1900s to now. Time runs left to right, and each paradigm is a lane.
+
+- **Map:** `public/index.html`, built from `public/template.html` and the data in `data/`.
+- **Data:** `data/nodes.json` (ideas and their works), `data/edges.json` (lineage links).
+- **Question box:** `api/ask.js`, a Vercel function with usage limits. Off until configured.
+- **Contributions:** community members suggest additions through the "Request to add to the map" issue template. Approved changes come in as pull requests.
+
+## Run locally
+
+```bash
+npm run validate   # schema, links, edges forward in time
+npm run build      # writes public/index.html
+```
+
+Open `public/index.html` in a browser.
+
+## Add or change content
+
+1. Edit `data/nodes.json` or `data/edges.json`.
+2. Run `npm run validate`. Fix any error it reports.
+3. Run `npm run build` and open the page to check the change.
+4. Open a pull request using the template. Each new work needs a source.
+
+Start years are the year the idea or work first appeared. Lineage types are strict: **inherited from** only when the source explicitly builds on the earlier work; otherwise **loosely inspired by** or **reacted against**.
+
+## Deploy
+
+Vercel builds with `node scripts/build.js` and serves `public/`. Set the environment variables in `.env.example` in the Vercel project. Without them, the map still works and the question box shows "not configured".
+
+## Question box limits
+
+- Global monthly budget, enforced in code (`ASK_MONTHLY_BUDGET_USD`) and backed by an Anthropic Console spend limit on the API key.
+- Per-visitor limits per minute and per day, keyed on a salted hash of the IP.
+- Cloudflare Turnstile before each question, origin allow-list, body and input size caps, and a fixed output-token cap.
+- The model and system prompt are fixed on the server; visitor text is delimited and treated as data.

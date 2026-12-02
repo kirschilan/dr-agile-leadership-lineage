@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leadership & Organization Lineage</title>
+<style>
+:root{
+  --bg:#fafaf7; --ink:#1d1d1b; --muted:#6b6a64; --line:#d9d7cf; --card:#ffffff;
+  --humanistic:#2a7f62; --psychodynamic:#7a4e9c; --systems:#2f6fa6; --dialogic:#c2652a; --practice:#8a7a2e;
+  --reaction:#b03a2e; --label-w:150px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.top{max-width:1400px;margin:0 auto;padding:22px 32px 0}
+h1{font-size:26px;margin:0 0 6px;font-weight:600}
+.sub{color:var(--muted);font-size:15px;margin:0 0 12px;max-width:880px}
+.toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip,.tog{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.chip[aria-pressed="true"],.tog[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+input[type=search]{flex:1;min-width:180px;max-width:280px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:14px;background:var(--card)}
+.legend{font-size:12px;color:var(--muted);margin:10px 0 0;display:flex;gap:18px;flex-wrap:wrap}
+.legend svg{vertical-align:middle;margin-right:6px}
+main{max-width:1400px;margin:0 auto;padding:12px 32px 8px}
+.tl-wrap{position:relative;height:min(72vh,760px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tl-axis{position:sticky;top:0;z-index:8;display:flex;width:max-content;background:var(--card);border-bottom:1px solid var(--line)}
+.axis-spacer{width:var(--label-w);flex:none;position:sticky;left:0;z-index:9;background:var(--card);border-right:1px solid var(--line)}
+.tl-body{display:flex;align-items:flex-start;width:max-content}
+.lane-col{position:sticky;left:0;z-index:7;width:var(--label-w);flex:none;background:var(--card);border-right:1px solid var(--line)}
+.lane-label{position:absolute;left:0;right:0;display:flex;align-items:center;padding:0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line)}
+#timeline,#axis{flex:none;display:block}
+#timeline text,#axis text{font-family:Georgia,serif}
+.pill{cursor:pointer}
+.pill rect{fill:var(--card);stroke:var(--c);stroke-width:2}
+.pill.bridge rect{stroke-dasharray:5 3}
+.pill text{font-size:12px;fill:var(--ink);pointer-events:none}
+.pill.sel rect{stroke-width:4}
+.pill.dim{opacity:.18}
+.edge{fill:none;stroke-width:1.6}
+.edge.inh{stroke:var(--ink)}
+.edge.loo{stroke:var(--muted);stroke-dasharray:6 4}
+.edge.rea{stroke:var(--reaction);stroke-dasharray:2 3;stroke-width:2}
+.edge.faint{opacity:.07}
+.edge.hot{opacity:1;stroke-width:2.8}
+.axis{font-size:12px;fill:var(--muted)}
+.grid{stroke:var(--line);stroke-width:1}
+#cards{display:none;grid-template-columns:repeat(4,280px);gap:18px;padding:14px 16px;width:max-content}
+#cards.on{display:grid}
+.tl-wrap.cards-mode .tl-axis,.tl-wrap.cards-mode .tl-body{display:none}
+.band h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600;border-bottom:2px solid var(--line);padding-bottom:6px}
+.node{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:9px 12px;margin:0 0 10px;font:inherit;color:var(--ink);cursor:pointer}
+.node.bridge{border-style:dashed;border-left-style:solid}
+.node[aria-selected="true"]{box-shadow:0 0 0 2px var(--c)}
+.node .name{font-size:15px;font-weight:600;display:block}
+.node .era{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+.node .note{font-size:11px;color:var(--muted);display:block;margin-top:3px}
+.node.dim{opacity:.22}
+.node.hidden{display:none}
+#detail{max-width:1400px;margin:16px auto 0;padding:0 32px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:22px 26px;max-width:880px}
+.panel h3{margin:0 0 4px;font-size:21px}
+.panel .meta{color:var(--muted);font-size:14px;margin-bottom:12px}
+.panel h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 6px}
+.panel ul{margin:0;padding-left:18px}
+.panel li{margin-bottom:4px}
+.tags{font-style:italic;font-size:16px}
+.linkchip{display:inline-block;margin:2px 6px 2px 0;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.rel{font-size:13px;color:var(--muted);margin:6px 0}
+.badge{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:1px 7px;border-radius:4px;background:var(--line);margin-right:6px;font-family:system-ui,sans-serif}
+.badge.tech{background:#dfe9f5}
+.copy{margin-top:14px;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+footer{max-width:1400px;margin:0 auto;padding:0 32px 36px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Leadership & Organization Lineage</h1>
+  <p class="sub">Time runs left to right. Lanes are paradigms. Solid lines show direct inheritance, dashed lines loose inspiration, and red dotted lines a reaction against. Scroll inside the map: the years and paradigm lanes stay in place. Click any node for its reading, taglines, and lineage. The tech lens adds software and DevOps threads.</p>
+  <div class="toolbar">
+    <div class="controls">
+      <button class="tog" id="vTimeline" aria-pressed="true">Timeline</button>
+      <button class="tog" id="vCards" aria-pressed="false">Cards</button>
+      <span class="sep"></span>
+      <button class="tog" id="lens" aria-pressed="false">Tech lens: off</button>
+      <span class="sep"></span>
+      <button class="chip" data-p="humanistic" aria-pressed="false"><span class="dot" style="background:var(--humanistic)"></span>Humanistic</button>
+      <button class="chip" data-p="psychodynamic" aria-pressed="false"><span class="dot" style="background:var(--psychodynamic)"></span>Psychodynamic</button>
+      <button class="chip" data-p="systems" aria-pressed="false"><span class="dot" style="background:var(--systems)"></span>Systems</button>
+      <button class="chip" data-p="dialogic" aria-pressed="false"><span class="dot" style="background:var(--dialogic)"></span>Dialogic</button>
+      <button class="chip" data-p="practice" aria-pressed="false"><span class="dot" style="background:var(--practice)"></span>Practice</button>
+      <input type="search" id="q" placeholder="Search">
+    </div>
+    <div class="legend">
+      <span><svg width="36" height="8"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--ink)" stroke-width="1.6"/></svg>inherited from</span>
+      <span><svg width="36" height="8"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6 4"/></svg>loosely inspired by</span>
+      <span><svg width="36" height="8"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--reaction)" stroke-width="2" stroke-dasharray="2 3"/></svg>reacted against</span>
+      <span><svg width="36" height="12"><rect x="1" y="1" width="34" height="10" rx="5" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 2"/></svg>bridge work</span>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="tl-wrap" id="wrap">
+    <div class="tl-axis" id="axisRow">
+      <div class="axis-spacer"></div>
+      <svg id="axis" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="tl-body" id="body">
+      <div class="lane-col" id="laneCol"></div>
+      <svg id="timeline" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div id="cards"></div>
+  </div>
+</main>
+
+<section id="detail" aria-live="polite">
+  <div class="panel" id="panel"><p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p></div>
+</section>
+
+<footer>
+  Dates, start years, and lineage links are from memory and are simplified; several are contested. Verify against primary sources before workshop use.
+</footer>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+const PARADIGMS = {
+  humanistic:{label:"Humanistic / process", color:"var(--humanistic)"},
+  psychodynamic:{label:"Psychodynamic", color:"var(--psychodynamic)"},
+  systems:{label:"Systems & learning", color:"var(--systems)"},
+  dialogic:{label:"Dialogic & complexity", color:"var(--dialogic)"},
+  practice:{label:"Practice / applied", color:"var(--practice)"}
+};
+const LANES = ["humanistic","psychodynamic","systems","dialogic","practice"];
+const BANDS = [
+  {id:"roots", title:"Roots (to 1950s)"},
+  {id:"verticals", title:"1950s–60s verticals"},
+  {id:"bridges", title:"Bridges (1980s–2000s)"},
+  {id:"modern", title:"Modern practice (1980s–now)"}
+];
+
+const NODES = DATA.nodes;
+const EDGES = DATA.edges.map(e => [e.from, e.to, e.type]);
+const EDGE_LABEL = {inh:"inherited from", loo:"loosely inspired by", rea:"reacted against"};
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+const state = {view:"timeline", lens:false, p:null, q:"", sel:null};
+const panel = document.getElementById("panel");
+const svg = document.getElementById("timeline");
+const axisSvg = document.getElementById("axis");
+const laneCol = document.getElementById("laneCol");
+const wrap = document.getElementById("wrap");
+const cardsEl = document.getElementById("cards");
+const NS = "http://www.w3.org/2000/svg";
+
+function visible(n){ return state.lens || !n.tech; }
+function matches(n){
+  const q = state.q.trim().toLowerCase();
+  const textHit = !q || (n.name+" "+n.era+" "+n.tags.join(" ")).toLowerCase().includes(q);
+  const pHit = !state.p || n.p === state.p;
+  return textHit && pHit;
+}
+function edgeVisible(e){ return visible(byId[e[0]]) && visible(byId[e[1]]); }
+
+const PX = 26, X0 = 20, PW = 200, PH = 30, ROW = 40, PAD = 14, AXIS = 40;
+const YEAR_MIN = 1900, YEAR_MAX = 2020;
+const xOf = y => X0 + (y - YEAR_MIN) * PX;
+
+function layoutTimeline(){
+  const pos = {};
+  let top = 0;
+  const laneBox = {};
+  LANES.forEach(lane => {
+    const items = NODES.filter(n => n.p === lane && visible(n)).sort((a,b) => a.y - b.y);
+    const rowEnds = [];
+    items.forEach(n => {
+      const x = xOf(n.y);
+      let r = rowEnds.findIndex(end => end <= x);
+      if (r === -1) { r = rowEnds.length; rowEnds.push(0); }
+      rowEnds[r] = x + PW + 12;
+      pos[n.id] = {x, y: top + PAD + r * ROW, w: PW, h: PH};
+    });
+    const rows = Math.max(1, rowEnds.length);
+    const h = rows * ROW + PAD * 2;
+    laneBox[lane] = {top, h};
+    top += h;
+  });
+  return {pos, laneBox, height: top + 8, width: xOf(YEAR_MAX) + PW + 40};
+}
+
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k, v));
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function drawTimeline(){
+  const L = layoutTimeline();
+
+  axisSvg.innerHTML = "";
+  axisSvg.setAttribute("width", L.width);
+  axisSvg.setAttribute("height", AXIS);
+  for (let y = YEAR_MIN; y <= YEAR_MAX; y += 10) {
+    const x = xOf(y);
+    el("line", {x1:x, x2:x, y1:AXIS-8, y2:AXIS, stroke:"var(--muted)"}, axisSvg);
+    const t = el("text", {x:x+3, y:AXIS-14, class:"axis"}, axisSvg);
+    t.textContent = y;
+  }
+
+  laneCol.innerHTML = "";
+  laneCol.style.height = L.height + "px";
+  LANES.forEach(lane => {
+    const b = L.laneBox[lane];
+    const d = document.createElement("div");
+    d.className = "lane-label";
+    d.style.top = b.top + "px";
+    d.style.height = b.h + "px";
+    d.textContent = PARADIGMS[lane].label;
+    laneCol.appendChild(d);
+  });
+
+  svg.innerHTML = "";
+  svg.setAttribute("width", L.width);
+  svg.setAttribute("height", L.height);
+  LANES.forEach((lane, i) => {
+    const b = L.laneBox[lane];
+    el("rect", {x:0, y:b.top, width:L.width, height:b.h, fill: i % 2 ? "transparent" : "rgba(0,0,0,0.025)"}, svg);
+    el("line", {x1:0, x2:L.width, y1:b.top, y2:b.top, stroke:"var(--line)"}, svg);
+  });
+  for (let y = YEAR_MIN; y <= YEAR_MAX; y += 10) {
+    const x = xOf(y);
+    el("line", {x1:x, x2:x, y1:0, y2:L.height, class:"grid"}, svg);
+  }
+
+  const eg = el("g", {}, svg);
+  EDGES.forEach(([a,b,type]) => {
+    if (!edgeVisible([a,b,type]) || !L.pos[a] || !L.pos[b]) return;
+    const p1 = L.pos[a], p2 = L.pos[b];
+    const x1 = p1.x + p1.w, y1 = p1.y + p1.h/2;
+    const x2 = p2.x, y2 = p2.y + p2.h/2;
+    const dx = Math.max(40, (x2 - x1) / 2);
+    const d = `M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`;
+    const p = el("path", {d, class:`edge ${type}`, "data-a":a, "data-b":b}, eg);
+    const title = el("title", {}, p);
+    title.textContent = `${byId[b].name} ${EDGE_LABEL[type]} ${byId[a].name}`;
+  });
+
+  NODES.forEach(n => {
+    const p = L.pos[n.id];
+    if (!p || !visible(n)) return;
+    const g = el("g", {class:"pill" + (n.bridge ? " bridge" : ""), "data-id":n.id}, svg);
+    g.style.setProperty("--c", PARADIGMS[n.p].color);
+    el("rect", {x:p.x, y:p.y, width:p.w, height:p.h, rx:15}, g);
+    const t = el("text", {x:p.x + 12, y:p.y + p.h/2 + 4}, g);
+    t.textContent = n.name.length > 27 ? n.name.slice(0, 26) + "…" : n.name;
+    const tt = el("title", {}, g); tt.textContent = `${n.name} · ${n.era}`;
+    g.addEventListener("click", () => select(n.id));
+    if (!matches(n)) g.classList.add("dim");
+  });
+
+  applyEdgeFocus();
+}
+
+function applyEdgeFocus(){
+  svg.querySelectorAll(".edge").forEach(p => {
+    const a = p.dataset.a, b = p.dataset.b;
+    const hot = state.sel && (a === state.sel || b === state.sel);
+    p.classList.toggle("hot", !!hot);
+    p.classList.toggle("faint", !!state.sel && !hot);
+  });
+  svg.querySelectorAll(".pill").forEach(g => g.classList.toggle("sel", g.dataset.id === state.sel));
+}
+
+function buildCards(){
+  cardsEl.innerHTML = "";
+  BANDS.forEach(b => {
+    const col = document.createElement("div");
+    col.className = "band";
+    const h = document.createElement("h2"); h.textContent = b.title; col.appendChild(h);
+    NODES.filter(n => n.band === b.id).sort((x,y) => x.y - y.y).forEach(n => {
+      const btn = document.createElement("button");
+      btn.className = "node" + (n.bridge ? " bridge" : "");
+      btn.style.setProperty("--c", PARADIGMS[n.p].color);
+      btn.dataset.id = n.id;
+      btn.setAttribute("aria-selected", "false");
+      const s1 = document.createElement("span"); s1.className = "name"; s1.textContent = n.name;
+      const s2 = document.createElement("span"); s2.className = "era"; s2.textContent = n.era;
+      btn.append(s1, s2);
+      if (n.bridge || n.tech) {
+        const s3 = document.createElement("span"); s3.className = "note";
+        s3.textContent = [n.bridge ? "bridge work" : "", n.tech ? "tech" : ""].filter(Boolean).join(" · ");
+        btn.appendChild(s3);
+      }
+      btn.addEventListener("click", () => select(n.id));
+      col.appendChild(btn);
+    });
+    cardsEl.appendChild(col);
+  });
+}
+function refreshCards(){
+  cardsEl.querySelectorAll(".node").forEach(btn => {
+    const n = byId[btn.dataset.id];
+    btn.classList.toggle("hidden", !visible(n));
+    btn.classList.toggle("dim", !matches(n));
+    btn.setAttribute("aria-selected", String(state.sel === n.id));
+  });
+}
+
+function linkChip(id){
+  const b = document.createElement("button");
+  b.className = "linkchip";
+  b.textContent = byId[id].name;
+  b.addEventListener("click", () => select(id));
+  return b;
+}
+function relList(title, ids){
+  if (!ids.length) return null;
+  const wrapEl = document.createElement("div"); wrapEl.className = "rel";
+  const strong = document.createElement("strong"); strong.textContent = title + ": ";
+  wrapEl.appendChild(strong);
+  ids.forEach(id => wrapEl.appendChild(linkChip(id)));
+  return wrapEl;
+}
+
+function select(id){
+  state.sel = id;
+  const n = byId[id];
+  if (state.view === "timeline") {
+    applyEdgeFocus();
+    const g = svg.querySelector(`.pill[data-id="${id}"]`);
+    if (g) {
+      const r = g.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      const targetTop = wrap.scrollTop + (r.top - w.top) - w.height/2 + r.height/2;
+      const targetLeft = wrap.scrollLeft + (r.left - w.left) - w.width/2 + r.width/2;
+      wrap.scrollTo({top: Math.max(0, targetTop), left: Math.max(0, targetLeft), behavior:"smooth"});
+    }
+  } else {
+    refreshCards();
+    const b = cardsEl.querySelector(`.node[data-id="${id}"]`);
+    if (b) b.scrollIntoView({block:"nearest", behavior:"smooth"});
+  }
+
+  const inh = EDGES.filter(e => e[1] === id && e[2] === "inh").map(e => e[0]);
+  const loo = EDGES.filter(e => e[1] === id && e[2] === "loo").map(e => e[0]);
+  const rea = EDGES.filter(e => e[1] === id && e[2] === "rea").map(e => e[0]);
+  const passInh = EDGES.filter(e => e[0] === id && e[2] === "inh").map(e => e[1]).filter(x => visible(byId[x]));
+  const passLoo = EDGES.filter(e => e[0] === id && e[2] === "loo").map(e => e[1]).filter(x => visible(byId[x]));
+  const passRea = EDGES.filter(e => e[0] === id && e[2] === "rea").map(e => e[1]).filter(x => visible(byId[x]));
+
+  panel.style.setProperty("--c", PARADIGMS[n.p].color);
+  panel.innerHTML = "";
+  const h = document.createElement("h3"); h.textContent = n.name;
+  const m = document.createElement("div"); m.className = "meta";
+  m.textContent = n.era + " · " + PARADIGMS[n.p].label + (n.bridge ? " · bridge work" : "") + (n.tech ? " · tech" : "");
+  panel.append(h, m);
+
+  const add = (title) => { const h4 = document.createElement("h4"); h4.textContent = title; panel.appendChild(h4); };
+  const para = (txt) => { const p = document.createElement("p"); p.style.margin = "0"; p.textContent = txt; panel.appendChild(p); };
+
+  add("Taglines");
+  const ul = document.createElement("ul"); ul.className = "tags";
+  n.tags.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  panel.appendChild(ul);
+
+  add("Start here"); para(n.start);
+  add("What it changes in practice"); para(n.change);
+
+  add("Lineage");
+  [["Inherited from", inh], ["Loosely inspired by", loo], ["Reacted against", rea],
+   ["Passed on to", passInh], ["Loosely passed on to", passLoo], ["Reacted against by", passRea]
+  ].forEach(([t, ids]) => { const r = relList(t, ids); if (r) panel.appendChild(r); });
+  if (!inh.length && !loo.length && !rea.length && !passInh.length && !passLoo.length && !passRea.length) {
+    para("No mapped lineage links yet.");
+  }
+
+  add("Tension with");
+  const tw = document.createElement("div");
+  n.tension.forEach(t => tw.appendChild(linkChip(t)));
+  panel.appendChild(tw);
+
+  const works = n.works.filter(w => state.lens || !w.tech);
+  if (works.length) {
+    add("Related works");
+    const wl = document.createElement("ul");
+    works.forEach(w => {
+      const li = document.createElement("li");
+      const b = document.createElement("span"); b.className = "badge" + (w.tech ? " tech" : ""); b.textContent = w.tech ? "tech · " + w.k : w.k;
+      li.append(b, document.createTextNode(w.t));
+      wl.appendChild(li);
+    });
+    panel.appendChild(wl);
+  }
+
+  const copy = document.createElement("button");
+  copy.className = "copy";
+  copy.textContent = "Copy card as text";
+  copy.addEventListener("click", async () => {
+    const lines = [n.name, n.era, PARADIGMS[n.p].label, "", "Taglines:", ...n.tags.map(t => "- " + t), "",
+      "Start here: " + n.start, "In practice: " + n.change,
+      "Inherited from: " + (inh.map(i => byId[i].name).join("; ") || "none mapped"),
+      "Loosely inspired by: " + (loo.map(i => byId[i].name).join("; ") || "none mapped"),
+      "Tension with: " + n.tension.map(t => byId[t].name).join("; ")];
+    try { await navigator.clipboard.writeText(lines.join("\n")); copy.textContent = "Copied"; }
+    catch (err) { copy.textContent = "Copy not available here"; }
+  });
+  panel.appendChild(copy);
+}
+
+function setView(v){
+  state.view = v;
+  document.getElementById("vTimeline").setAttribute("aria-pressed", String(v === "timeline"));
+  document.getElementById("vCards").setAttribute("aria-pressed", String(v === "cards"));
+  wrap.classList.toggle("cards-mode", v === "cards");
+  cardsEl.classList.toggle("on", v === "cards");
+  render();
+}
+function render(){
+  if (state.view === "timeline") drawTimeline(); else refreshCards();
+}
+document.getElementById("vTimeline").addEventListener("click", () => setView("timeline"));
+document.getElementById("vCards").addEventListener("click", () => setView("cards"));
+document.getElementById("lens").addEventListener("click", e => {
+  state.lens = !state.lens;
+  e.currentTarget.setAttribute("aria-pressed", String(state.lens));
+  e.currentTarget.textContent = "Tech lens: " + (state.lens ? "on" : "off");
+  render();
+});
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+  const p = c.dataset.p;
+  state.p = state.p === p ? null : p;
+  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.p === state.p)));
+  render();
+}));
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+
+buildCards();
+setView("timeline");
+</script>
+</body>
+</html>
