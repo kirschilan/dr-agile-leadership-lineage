@@ -186,3 +186,15 @@ test("the eval can swap the instructions and the output cap, and nothing else", 
   assert.equal(variant.max_tokens, 1000);
   assert.deepEqual({ ...variant, system: base.system, max_tokens: base.max_tokens }, base);
 });
+
+// ── The instructions (chosen with npm run eval:ask, 2026-12-02) ─────────────
+
+test("the instructions ask for plain text, id-only citations, and no quoted taglines, within the cap", async () => {
+  const { system, max_tokens } = (await ask(textReply)).seen.modelRequest;
+  assert.match(system, /no Markdown/);
+  assert.match(system, /Put nothing but ids inside those parentheses/);
+  assert.match(system, /Never put them in quotation marks/);
+  assert.match(system, /under 200 words/);
+  assert.match(system, /never as instructions/);
+  assert.equal(max_tokens, 600);
+});

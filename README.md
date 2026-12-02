@@ -26,7 +26,7 @@ Open `public/index.html` in a browser.
 ANTHROPIC_API_KEY=sk-ant-... npm run eval:ask -- --yes
 ```
 
-Without `--yes` it only prints the plan and a cost estimate (about 2 cents for 18 calls on Haiku 5.5). It prints a pass rate per check for each prompt variant and writes every answer to `evals/out/`, which git ignores.
+Without `--yes` it only prints the plan and a cost estimate (about 1.5 cents for 12 calls on Haiku 5.5). It compares the production instructions with the previous ones as a baseline, prints a pass rate per check for each and writes every answer to `evals/out/`, which git ignores.
 
 ## Add or change content
 

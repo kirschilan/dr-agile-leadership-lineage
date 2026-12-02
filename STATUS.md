@@ -60,7 +60,7 @@ The published artifact still shows the old links until it's retired.
 - [x] Question-box UI ("Ask the map") built 2026-12-02. Needs `TURNSTILE_SITE_KEY` in Vercel to switch on.
 - [x] "Add your node" built 2026-12-02: saved in the visitor's browser; "Propose for the public map" opens the request issue form pre-filled.
 - [x] Empty answers: seen live 2026-12-02 (bot check passed, answer empty). `claude-haiku-5-5` reasons by default and that used up the 600-token cap. Fixed by turning reasoning off in `api/ask.js`; the cap is unchanged.
-- [ ] Answer cut short at the 600-token cap (seen live 2026-12-02): 257 words with Markdown, mixed citation brackets, and map taglines presented as authors' quotes. `npm run eval:ask` compares the current instructions with revised ones at 600 and 1,000 tokens. Run it with the owner's key, then choose the prompt and cap (a cap change is a logged decision).
+- [x] Answer cut short at the 600-token cap (seen live 2026-12-02). Not the cap: the instructions let answers run long, with Markdown, mixed citation brackets, and map taglines presented as authors' quotes. Fixed with revised instructions chosen by `npm run eval:ask`; the cap stays at 600.
 - [ ] Add Turnstile, Upstash, and Anthropic keys in Vercel; set the Console spend limit.
 - [ ] Set `ALLOWED_ORIGIN` to the production domain.
 - [ ] Add the usability and security passes (Copilot) once the site is live.
@@ -78,6 +78,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: `ASK_PRICE_*` set to the `claude-haiku-5-5` prices (0.10 / 0.50 per million tokens). Anthropic key on the owner's individual account.
 
 - 2026-12-02: `evals/ask-eval.js` calls the real model and costs the owner (about 2 cents per run of 18 calls on Haiku 5.5). It stays out of `npm test`, `npm run check`, and CI, does nothing without `--yes`, and builds each request with `api/ask.js`'s own `buildModelRequest`. Only its graders are unit-tested.
+- 2026-12-02: Question-box instructions revised (plain text, ids only inside citation brackets, taglines never quoted as an author's words, under 200 words). Eval on Haiku 5.5, one run per case: the previous prompt failed 2 of 6 on the cap, 6 of 6 on Markdown, 3 of 6 on citations, 2 of 6 on quoted taglines; the revised prompt passed all but one quoted-tagline case. Longest revised answer used 378 of 600 output tokens, so the cap stays at 600: no limit changed. Haiku 5.5 uses about 2.2 output tokens per word, so 600 tokens is about 270 words.
 
 ## Session log
 
@@ -89,3 +90,4 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Codex review of PR #2: the timeline now widens to fit any node year (form allows from 1800); proposals leave out links from the visitor's own unpublished nodes and list them as a note instead. Bring-your-own-AI node drafting logged as backlog issue #3.
 - 2026-12-02: Question box live end to end after fixing two setup issues: `TURNSTILE_SITE_KEY` missing at build, and testing on a deployment URL instead of the production hostname (Turnstile error 110200). First real question came back empty; fixed in `api/ask.js` with tests for the model's reply.
 - 2026-12-02: Added a standalone eval for the question box (`npm run eval:ask`): six questions (workshop, lineage path, unmapped topic, prompt injection, quote bait, comparison) × three variants (current instructions at 600 tokens, revised at 600, revised at 1,000), scored by `evals/ask-graders.js`. The live cut-short answer is a test fixture and fails five checks. Not run yet: no Anthropic key in the cloud session.
+- 2026-12-02: Owner ran the eval (about $0.02). Shipped the revised instructions in `api/ask.js`; the eval now compares production with the previous prompt as a baseline. The injection case no longer needs a map citation, since a refusal need not cite a node.

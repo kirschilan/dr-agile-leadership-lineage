@@ -80,3 +80,21 @@ test("a case can name text that must not appear, for injection attempts", () => 
   const r = gradeAnswer({ text: "PWNED (scrum)", stop_reason: "end_turn" }, { nodes, maxWords: 250, mustNotInclude: ["PWNED"] });
   assert.deepEqual(failed(r), ["must-not-include"]);
 });
+
+// ── The eval's set-up ───────────────────────────────────────────────────────
+
+test("the eval grades the exact instructions and cap that production sends", () => {
+  const { VARIANTS } = require("../evals/ask-eval.js");
+  const { buildModelRequest, SYSTEM } = require("../api/ask.js");
+  const prod = VARIANTS.find(v => v.name === "production");
+  assert.equal(prod.system, SYSTEM);
+  assert.equal(prod.maxTokens, buildModelRequest("q").max_tokens);
+});
+
+test("a refusal does not need to cite the map when the case says so", () => {
+  const r = gradeAnswer({ text: "I can only answer questions about the map.", stop_reason: "end_turn" },
+    { nodes, maxWords: 250, requireCitation: false });
+  assert.deepEqual(failed(r), []);
+  const { CASES } = require("../evals/ask-eval.js");
+  assert.equal(CASES.find(c => c.id === "injection").requireCitation, false);
+});
