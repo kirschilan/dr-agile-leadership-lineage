@@ -8,7 +8,7 @@ The planning happened in a long chat. This section carries the decisions across.
 
 **Next steps, in order:**
 
-1. Run `npm run check` and confirm it's green on a fresh clone.
+1. ~~Run `npm run check` on a fresh clone.~~ Done 2026-12-02.
 2. Connect the repo to a Vercel project and set the environment variables in `.env.example`.
 3. Set the Anthropic Console spend limit at or below `ASK_MONTHLY_BUDGET_USD`.
 4. Deploy, then check the page: timeline scroll lock, horizontal scroll, filters, search, cards view, tech lens.
@@ -20,7 +20,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Hosting on Vercel. `api/ask.js` is the only function.
 - Suggestions: each user's own additions live in their browser. "Request to add" opens a pre-filled GitHub issue. Approved changes merge by pull request. No public write endpoint.
 - Question box: answers from the map first, and general knowledge is labelled "Beyond the map (unverified)". Open to everyone for now.
-- Cost: the owner pays. A global monthly budget is enforced in code and backed by a spend limit in the Anthropic Console.
+- Cost: the owner pays. The code stops answering once recorded monthly spend reaches the budget (a soft cutoff: in-flight and concurrent calls can overshoot slightly). The Anthropic Console spend limit is the hard cap.
 - Abuse controls: Turnstile, per-visitor limits per minute and per day, origin allow-list, input and output caps, fixed model and system prompt.
 - Lineage types are strict: `inh` only when the source explicitly builds on the earlier work.
 - Working agreements: Definition of Done in `docs/DefinitionOfDone.md`; test-first per `.claude/skills/tdd/SKILL.md`.
@@ -32,10 +32,11 @@ The planning happened in a long chat. This section carries the decisions across.
 
 ## Current state
 
-- Data: 40 nodes and 54 lineage links, seeded from the master map published on 2026-12-02.
+- Data: 41 nodes and 57 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
-- Tests: 12 passing (validator rules, question-box guards). `npm run check` runs tests, validation, and build.
-- Question box: code and tests written, **not deployed**. Needs environment variables and a store (see README).
+- Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
+- Tests: 16 passing (validator rules, question-box guards, built page). `npm run check` runs tests, validation, and build.
+- Question box: server code and tests written, **not live**. Needs environment variables and a store (see `.env.example`). The page has **no question-box UI yet**: nothing calls `/api/ask` or loads the Turnstile widget.
 - Contributions: issue template and PR template in place. Requests become GitHub issues, so the backend accepts no public writes.
 
 ## Changes from the published artifact
@@ -46,13 +47,17 @@ Three edges ran backwards in time and were removed or replaced, because the vali
 - `xp → agile` replaced with `xp → devops` (loose), since Agile is dated 1995 and XP 1999.
 - `lean-sw → agile` removed for the same reason.
 
+On 2026-12-02 Agile was split into Scrum (1995) and the Agile Manifesto (2001). That restored `xp → agile` and added `scrum → agile`, plus `agile → lean-sw` as loose inspiration (the Poppendiecks' subtitle "An Agile Toolkit" shows a connection, not explicit building on the Manifesto).
+
 The published artifact still shows the old links until it's retired.
 
 ## Open items
 
-- [ ] Verify start years and citations for every node before workshop use.
-- [ ] Sociocracy "start here" is a pointer, not a specific title. Replace it.
-- [ ] Agile & Scrum start year is 1995 (the Scrum origin). Confirm it's the right anchor, since the Manifesto is 2001.
+- [ ] Verify start years and citations for every node before workshop use. First pass done 2026-12-02 from general knowledge; a source check is still needed before workshop use.
+- [x] Sociocracy "start here" replaced with Endenburg (1998).
+- [x] Agile split into Scrum (1995) and Agile Manifesto (2001).
+- [ ] Build the question-box UI in `public/template.html` (input, Turnstile widget with the public site key, call to `/api/ask`).
+- [ ] `claude-haiku-5-5` thinks by default, and thinking counts against `max_tokens` (600). Answers may be cut short. Test once keys are in; if so, set a low effort in `api/ask.js` (test first) rather than raising the cap.
 - [ ] Add Turnstile, Upstash, and Anthropic keys in Vercel; set the Console spend limit.
 - [ ] Set `ALLOWED_ORIGIN` to the production domain.
 - [ ] Add the usability and security passes (Copilot) once the site is live.
@@ -62,8 +67,12 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Hosting on Vercel; question box as a Vercel function with a monthly budget. Owner pays.
 - 2026-12-02: Suggestions via GitHub issues and pull requests. No public write endpoint.
 - 2026-12-02: Definition of Done and test-first workflow adopted, modelled on `team-pulse-survey`.
+- 2026-12-02: Cynefin node anchored on Snowden (1999), not Weick. Agile split into Scrum (1995) and Agile Manifesto (2001). Owner decisions.
+- 2026-12-02: `ASK_PRICE_*` set to the `claude-haiku-5-5` prices (0.10 / 0.50 per million tokens). Anthropic key on the owner's individual account.
 
 ## Session log
 
 - 2026-12-02: Scaffold created from the master map. Validator, build script, Vercel config, question-box function with budget and rate limits, issue and PR templates, CI.
 - 2026-12-02: Validator rules moved into `scripts/validate-lib.js` with tests. Question-box guard tests added. Definition of Done and TDD skill added. Handoff to Claude Code.
+- 2026-12-02: Fixed the empty deployed map: the build left a stray `null` after the embedded data (`const DATA = {...}null;`). Rendering moved to `scripts/build-lib.js` with `tests/build.test.js`. Data verification, first pass: corrected Organizational Choice authors, Out of the Crisis (1986), DevOps start 2009, Dialogic OD start 2009, contingency leadership cited to Fiedler (1967), Theory U first edition (2007), Stacey (1995) source; better citations for Sociocracy, Holacracy, Open Space, Appreciative Inquiry, Lean, Hawthorne.
+- 2026-12-02: Codex review of PR #1: budget now described as a soft cutoff on recorded spend, with the Console limit as the hard cap; `agile → lean-sw` changed from `inh` to `loo` for lack of an explicit source.

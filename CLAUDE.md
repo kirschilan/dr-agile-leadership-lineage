@@ -35,5 +35,5 @@ npm run check      # all three
 
 ## Reference
 
-- `tests/validate.test.js` and `tests/ask.test.js` are the only test files so far. Add new ones next to them.
+- Tests live in `tests/`: `validate.test.js` (data rules), `ask.test.js` (question-box guards), `build.test.js` (built page embeds data safely). Add new ones next to them.
 - The pulse-survey repo (`kirschilan/team-pulse-survey`) is the model for the Definition of Done and TDD conventions. Read it for patterns; don't copy its size.

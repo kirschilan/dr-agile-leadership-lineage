@@ -31,7 +31,7 @@ Vercel builds with `node scripts/build.js` and serves `public/`. Set the environ
 
 ## Question box limits
 
-- Global monthly budget, enforced in code (`ASK_MONTHLY_BUDGET_USD`) and backed by an Anthropic Console spend limit on the API key.
+- Monthly cutoff on recorded spend (`ASK_MONTHLY_BUDGET_USD`), checked before each call. A call in flight, or several at once, can take spend slightly past it, so the Anthropic Console spend limit on the API key is the hard cap.
 - Per-visitor limits per minute and per day, keyed on a salted hash of the IP.
 - Cloudflare Turnstile before each question, origin allow-list, body and input size caps, and a fixed output-token cap.
 - The model and system prompt are fixed on the server; visitor text is delimited and treated as data.
