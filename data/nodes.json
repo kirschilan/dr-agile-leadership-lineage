@@ -9,7 +9,7 @@
    "tags":["Work is social, not only mechanical.","Attention to people changes output."],
    "start":"Mayo, The Human Problems of an Industrial Civilization (1933)",
    "change":"Informal groups and supervision become drivers of output. The Hawthorne interpretation is widely contested.",
-   "tension":["taylor"],"works":[]},
+   "tension":["taylor"],"works":[{"t":"Roethlisberger & Dickson, Management and the Worker (1939)","k":"theory"}]},
 
   {"id":"follett","y":1925,"band":"roots","p":"dialogic","name":"Dynamic administration","era":"1920s–30s · Mary Parker Follett",
    "tags":["Integrate conflict; do not merely split the difference.","Power-with, not power-over."],
@@ -55,7 +55,7 @@
 
   {"id":"tavistock","y":1951,"band":"verticals","p":"systems","name":"Socio-technical systems","era":"1951–60s · Trist, Emery, Bamforth",
    "tags":["Optimize the social and technical system together.","Let teams control variance at the source."],
-   "start":"Trist & Bamforth (1951) on the long-wall coal study; then Emery & Trist, Organizational Choice (1963)",
+   "start":"Trist & Bamforth (1951) on the long-wall coal study; then Trist, Higgin, Murray & Pollock, Organizational Choice (1963)",
    "change":"Work design, not only motivation, becomes the lever: autonomous work groups.",
    "tension":["taylor"],"works":[]},
 
@@ -85,21 +85,21 @@
 
   {"id":"leadership","y":1967,"band":"verticals","p":"humanistic","name":"Contingency leadership","era":"1967–69 · Fiedler; Hersey & Blanchard",
    "tags":["The right style depends on the situation.","Match leadership to follower readiness."],
-   "start":"Hersey & Blanchard, Management of Organizational Behavior (1969)",
+   "start":"Fiedler, A Theory of Leadership Effectiveness (1967)",
    "change":"Leadership style becomes an adjustable variable rather than a fixed trait.",
-   "tension":["mcgregor"],"works":[]},
+   "tension":["mcgregor"],"works":[{"t":"Hersey & Blanchard, Management of Organizational Behavior (1969)","k":"theory"}]},
 
   {"id":"deming","y":1950,"band":"verticals","p":"practice","name":"PDSA & quality","era":"1950s–80s · Deming, Juran, Ishikawa",
    "tags":["Learn in small cycles, not big bets.","Study before you scale."],
-   "start":"Deming, Out of the Crisis (1982)",
+   "start":"Deming's 1950 lectures to Japanese engineers (JUSE); Deming, Out of the Crisis (1986)",
    "change":"Quality is a system property; variation is managed at its source.",
    "tension":["taylor"],"works":[]},
 
   {"id":"lean","y":1950,"band":"verticals","p":"practice","name":"Lean / Toyota Production System","era":"1950s–70s · Ohno, Shingo",
    "tags":["Make flow visible.","Stop the line to fix the cause."],
-   "start":"Womack, Jones & Roos, The Machine That Changed the World (1990)",
+   "start":"Ohno, Toyota Production System (1978; English 1988)",
    "change":"Pull, flow and continuous improvement become operating principles.",
-   "tension":["taylor"],"works":[]},
+   "tension":["taylor"],"works":[{"t":"Womack, Jones & Roos, The Machine That Changed the World (1990)","k":"applied"}]},
 
   {"id":"drucker","y":1954,"band":"verticals","p":"practice","name":"Management by objectives","era":"1954 · Peter Drucker",
    "tags":["Manage by objectives, not orders.","Knowledge workers manage themselves."],
@@ -131,11 +131,11 @@
    "change":"Tacit knowledge becomes a managed flow rather than a personal asset.",
    "tension":["taylor"],"works":[{"t":"Nonaka & Takeuchi, The Knowledge-Creating Company (1995)","k":"theory"}]},
 
-  {"id":"cynefin","y":1999,"band":"bridges","p":"systems","bridge":true,"name":"Sensemaking & Cynefin","era":"1995 / 1999–2007 · Weick; Snowden & Boone",
+  {"id":"cynefin","y":1999,"band":"bridges","p":"systems","bridge":true,"name":"Cynefin","era":"1999– · Dave Snowden",
    "tags":["Match the response to the kind of system you face.","Probe, sense, respond before you analyse."],
-   "start":"Snowden & Boone, A Leader's Framework for Decision Making (HBR, 2007); Weick, Sensemaking in Organizations (1995)",
+   "start":"Snowden's Cynefin work at IBM (from 1999); first full paper: Kurtz & Snowden, The New Dynamics of Strategy (IBM Systems Journal, 2003)",
    "change":"Leaders sort decisions into clear, complicated, complex, chaotic, and disorder domains before choosing a method.",
-   "tension":["taylor"],"works":[{"t":"Weick, Sensemaking in Organizations (1995)","k":"theory"},{"t":"Snowden & Boone, A Leader's Framework for Decision Making (2007)","k":"applied"}]},
+   "tension":["taylor"],"works":[{"t":"Kurtz & Snowden, The New Dynamics of Strategy (2003)","k":"theory"},{"t":"Snowden & Boone, A Leader's Framework for Decision Making (2007)","k":"applied"},{"t":"Weick, Sensemaking in Organizations (1995)","k":"theory"}]},
 
   {"id":"edmondson","y":1999,"band":"bridges","p":"humanistic","bridge":true,"name":"Psychological safety","era":"1999 · Amy Edmondson",
    "tags":["Teams learn when speaking up is safe.","Safety is candour, not comfort."],
@@ -175,39 +175,39 @@
 
   {"id":"owen","y":1985,"band":"modern","p":"dialogic","name":"Open Space Technology","era":"1985 · Harrison Owen",
    "tags":["The people who show up are the right people.","Leave when you have nothing left to contribute."],
-   "start":"Owen, Open Space Technology: A User's Guide",
+   "start":"Owen, Open Space Technology: A User's Guide (1992)",
    "change":"Self-organization at scale with minimal structure: four principles and one law.",
    "tension":["bion"],"works":[]},
 
   {"id":"ai","y":1987,"band":"modern","p":"dialogic","name":"Appreciative Inquiry","era":"1987 · Cooperrider & Srivastva",
    "tags":["Ask what gives life.","The inquiry itself is the intervention."],
-   "start":"Cooperrider & Whitney, Appreciative Inquiry (2005)",
+   "start":"Cooperrider & Srivastva, Appreciative Inquiry in Organizational Life (1987)",
    "change":"Strength-based questions replace deficit diagnosis as the starting point for change.",
-   "tension":["diagnostic"],"works":[]},
+   "tension":["diagnostic"],"works":[{"t":"Cooperrider & Whitney, Appreciative Inquiry: A Positive Revolution in Change (2005)","k":"applied"}]},
 
   {"id":"stacey","y":1995,"band":"modern","p":"dialogic","name":"Complex responsive processes","era":"1995– · Ralph Stacey",
    "tags":["Organizations are ongoing conversation.","Patterns emerge from local interaction."],
-   "start":"Stacey, Complexity and Group Processes (2003)",
+   "start":"Stacey, The Science of Complexity (Strategic Management Journal, 1995)",
    "change":"Plans are treated as hypotheses shaped by the interactions they set off.",
-   "tension":["taylor"],"works":[]},
+   "tension":["taylor"],"works":[{"t":"Stacey, Complex Responsive Processes in Organizations (2001)","k":"theory"}]},
 
   {"id":"theory-u","y":2007,"band":"modern","p":"dialogic","bridge":true,"name":"Theory U","era":"2007– · Otto Scharmer",
    "tags":["Learn from the emerging future, not only the past.","Suspend, redirect, let go, let come."],
-   "start":"Scharmer, Theory U: Leading from the Future as It Emerges (2009)",
+   "start":"Scharmer, Theory U: Leading from the Future as It Emerges (2007)",
    "change":"Leaders work through a deliberate process of sensing and presencing before acting on a change.",
-   "tension":["diagnostic"],"works":[{"t":"Scharmer, Theory U (2009)","k":"applied"}]},
+   "tension":["diagnostic"],"works":[{"t":"Scharmer, Theory U (2007)","k":"applied"}]},
 
-  {"id":"dialogic-od","y":2000,"band":"modern","p":"dialogic","name":"Dialogic OD","era":"2000s– · Bushe & Marshak",
+  {"id":"dialogic-od","y":2009,"band":"modern","p":"dialogic","name":"Dialogic OD","era":"2009– · Bushe & Marshak",
    "tags":["Change the conversation and structure follows.","Organizations are meaning-making systems."],
-   "start":"Bushe & Marshak, Dialogic Organization Development (2015)",
+   "start":"Bushe & Marshak, Revisioning Organization Development (2009)",
    "change":"Consultants work on the shared narrative rather than diagnosing from outside.",
-   "tension":["diagnostic"],"works":[]},
+   "tension":["diagnostic"],"works":[{"t":"Bushe & Marshak, Dialogic Organization Development (2015)","k":"applied"}]},
 
   {"id":"sociocracy","y":1970,"band":"modern","p":"practice","name":"Sociocracy","era":"1970s · Gerard Endenburg",
    "tags":["Consent, not consensus.","Circles with double-linked feedback."],
-   "start":"Endenburg's sociocracy writings (see sociocracy.info for an introduction)",
+   "start":"Endenburg, Sociocracy: The Organization of Decision-Making (English edition 1998)",
    "change":"Decisions are made by testing for objections, with feedback running both ways.",
-   "tension":["holacracy"],"works":[]},
+   "tension":["holacracy"],"works":[{"t":"Rau & Koch-Gonzalez, Many Voices One Song (2018)","k":"applied"}]},
 
   {"id":"greenleaf","y":1970,"band":"modern","p":"humanistic","name":"Servant leadership","era":"1970 · Robert Greenleaf",
    "tags":["Lead by serving.","Growth of people comes first."],
@@ -217,7 +217,7 @@
 
   {"id":"holacracy","y":2007,"band":"modern","p":"practice","name":"Holacracy","era":"2007– · Brian Robertson",
    "tags":["Authority attaches to roles, not people.","Governance through explicit rules."],
-   "start":"The Holacracy Constitution",
+   "start":"Robertson, Holacracy: The New Management System for a Rapidly Changing World (2015)",
    "change":"Roles and circles replace managers; the rulebook settles who decides what.",
    "tension":["taylor"],"works":[{"t":"Hastings & Meyer, No Rules Rules (2020)","k":"applied"}]},
 
@@ -227,15 +227,21 @@
    "change":"Distributed authority and peer-based decisions, supported by a shared sense of purpose.",
    "tension":["taylor"],"works":[{"t":"Logan, King & Fischer-Wright, Tribal Leadership (2008)","k":"applied"}]},
 
-  {"id":"agile","y":1995,"band":"modern","p":"practice","name":"Agile & Scrum","era":"1995–2001 · Schwaber, Sutherland; Agile Manifesto",
-   "tags":["Inspect and adapt.","Respond to change over following a plan."],
-   "start":"The Scrum Guide and the Agile Manifesto (2001)",
+  {"id":"scrum","y":1995,"band":"modern","p":"practice","name":"Scrum","era":"1995 · Schwaber, Sutherland",
+   "tags":["Inspect and adapt in short sprints.","A small cross-functional team owns the work."],
+   "start":"Schwaber, SCRUM Development Process (OOPSLA workshop, 1995)",
+   "change":"Short, fixed-length cycles with a self-organizing team replace phase-gated project plans.",
+   "tension":["taylor"],"works":[{"t":"Schwaber & Beedle, Agile Software Development with Scrum (2001)","k":"applied"},{"t":"Schwaber & Sutherland, The Scrum Guide (2010)","k":"applied"}]},
+
+  {"id":"agile","y":2001,"band":"modern","p":"practice","name":"Agile Manifesto","era":"2001 · Beck, Schwaber, Sutherland et al.",
+   "tags":["Respond to change over following a plan.","Value people and working results over process and paperwork."],
+   "start":"Beck et al., Manifesto for Agile Software Development (2001)",
    "change":"Short feedback cycles and empowered teams become the default delivery model.",
    "tension":["taylor"],"works":[{"t":"Minnaar & de Morree, Corporate Rebels (2020)","k":"applied"}]},
 
-  {"id":"devops","y":2013,"band":"modern","p":"practice","tech":true,"name":"DevOps & flow","era":"2013– · Kim, Behr, Spafford; Forsgren, Humble & Kim",
+  {"id":"devops","y":2009,"band":"modern","p":"practice","tech":true,"name":"DevOps & flow","era":"2009– · Debois; Kim, Humble, Forsgren",
    "tags":["Flow from development to operations.","Measure delivery performance to improve it."],
-   "start":"Kim, Behr & Spafford, The Phoenix Project (2013)",
+   "start":"Patrick Debois and the first DevOpsDays, Ghent (2009)",
    "change":"Lean flow and constraint thinking are applied across development and operations, with delivery metrics.",
-   "tension":["taylor"],"works":[{"t":"Kim, Behr & Spafford, The Phoenix Project (2013)","k":"applied","tech":true},{"t":"Forsgren, Humble & Kim, Accelerate (2018)","k":"bridge","tech":true}]}
+   "tension":["taylor"],"works":[{"t":"Kim, Humble, Debois & Willis, The DevOps Handbook (2016)","k":"applied","tech":true},{"t":"Kim, Behr & Spafford, The Phoenix Project (2013)","k":"applied","tech":true},{"t":"Forsgren, Humble & Kim, Accelerate (2018)","k":"bridge","tech":true}]}
 ]
