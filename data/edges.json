@@ -13,7 +13,6 @@
   {"from":"mayo","to":"mcgregor","type":"inh"},
   {"from":"scrum","to":"agile","type":"inh"},
   {"from":"xp","to":"agile","type":"inh"},
-  {"from":"agile","to":"lean-sw","type":"inh"},
 
   {"from":"simon","to":"contingency","type":"loo"},
   {"from":"simon","to":"seci","type":"loo"},
@@ -49,6 +48,7 @@
   {"from":"ntl","to":"theory-u","type":"loo"},
   {"from":"drucker","to":"beyond-budgeting","type":"loo"},
   {"from":"beyond-budgeting","to":"laloux","type":"loo"},
+  {"from":"agile","to":"lean-sw","type":"loo"},
 
   {"from":"taylor","to":"mayo","type":"rea"},
   {"from":"taylor","to":"follett","type":"rea"},

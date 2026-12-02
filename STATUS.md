@@ -20,7 +20,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Hosting on Vercel. `api/ask.js` is the only function.
 - Suggestions: each user's own additions live in their browser. "Request to add" opens a pre-filled GitHub issue. Approved changes merge by pull request. No public write endpoint.
 - Question box: answers from the map first, and general knowledge is labelled "Beyond the map (unverified)". Open to everyone for now.
-- Cost: the owner pays. A global monthly budget is enforced in code and backed by a spend limit in the Anthropic Console.
+- Cost: the owner pays. The code stops answering once recorded monthly spend reaches the budget (a soft cutoff: in-flight and concurrent calls can overshoot slightly). The Anthropic Console spend limit is the hard cap.
 - Abuse controls: Turnstile, per-visitor limits per minute and per day, origin allow-list, input and output caps, fixed model and system prompt.
 - Lineage types are strict: `inh` only when the source explicitly builds on the earlier work.
 - Working agreements: Definition of Done in `docs/DefinitionOfDone.md`; test-first per `.claude/skills/tdd/SKILL.md`.
@@ -47,7 +47,7 @@ Three edges ran backwards in time and were removed or replaced, because the vali
 - `xp → agile` replaced with `xp → devops` (loose), since Agile is dated 1995 and XP 1999.
 - `lean-sw → agile` removed for the same reason.
 
-On 2026-12-02 Agile was split into Scrum (1995) and the Agile Manifesto (2001). That restored `xp → agile` and added `scrum → agile` and `agile → lean-sw` (the Poppendiecks' book is subtitled "An Agile Toolkit").
+On 2026-12-02 Agile was split into Scrum (1995) and the Agile Manifesto (2001). That restored `xp → agile` and added `scrum → agile`, plus `agile → lean-sw` as loose inspiration (the Poppendiecks' subtitle "An Agile Toolkit" shows a connection, not explicit building on the Manifesto).
 
 The published artifact still shows the old links until it's retired.
 
@@ -75,3 +75,4 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Scaffold created from the master map. Validator, build script, Vercel config, question-box function with budget and rate limits, issue and PR templates, CI.
 - 2026-12-02: Validator rules moved into `scripts/validate-lib.js` with tests. Question-box guard tests added. Definition of Done and TDD skill added. Handoff to Claude Code.
 - 2026-12-02: Fixed the empty deployed map: the build left a stray `null` after the embedded data (`const DATA = {...}null;`). Rendering moved to `scripts/build-lib.js` with `tests/build.test.js`. Data verification, first pass: corrected Organizational Choice authors, Out of the Crisis (1986), DevOps start 2009, Dialogic OD start 2009, contingency leadership cited to Fiedler (1967), Theory U first edition (2007), Stacey (1995) source; better citations for Sociocracy, Holacracy, Open Space, Appreciative Inquiry, Lean, Hawthorne.
+- 2026-12-02: Codex review of PR #1: budget now described as a soft cutoff on recorded spend, with the Console limit as the hard cap; `agile → lean-sw` changed from `inh` to `loo` for lack of an explicit source.
