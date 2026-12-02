@@ -12,7 +12,7 @@ The planning happened in a long chat. This section carries the decisions across.
 2. Connect the repo to a Vercel project and set the environment variables in `.env.example`.
 3. Set the Anthropic Console spend limit at or below `ASK_MONTHLY_BUDGET_USD`.
 4. Deploy, then check the page: timeline scroll lock, horizontal scroll, filters, search, cards view, tech lens.
-5. Verify the start year and citation of every node (see Open items).
+5. ~~Verify the start year and citation of every node.~~ Done 2026-12-02 (see Decisions log).
 6. Retire the published artifact (`https://claude.ai/artifact/1NMbzxSGaJqL1v42QnASa6`) once the Vercel site is live, and point people to the new URL.
 
 **Decisions already made (don't re-open without a logged reason):**
@@ -54,15 +54,16 @@ The published artifact still shows the old links until it's retired.
 
 ## Open items
 
-- [ ] Verify start years and citations for every node before workshop use. First pass done 2026-12-02 from general knowledge; a source check is still needed before workshop use.
+- [x] Verify start years and citations for every node. Source check done 2026-12-02: four nodes corrected (Follett, Lewin, SECI, Sociocracy); see Decisions log.
 - [x] Sociocracy "start here" replaced with Endenburg (1998).
 - [x] Agile split into Scrum (1995) and Agile Manifesto (2001).
 - [x] Question-box UI ("Ask the map") built 2026-12-02. Needs `TURNSTILE_SITE_KEY` in Vercel to switch on.
 - [x] "Add your node" built 2026-12-02: saved in the visitor's browser; "Propose for the public map" opens the request issue form pre-filled.
 - [x] Empty answers: seen live 2026-12-02 (bot check passed, answer empty). `claude-haiku-5-5` reasons by default and that used up the 600-token cap. Fixed by turning reasoning off in `api/ask.js`; the cap is unchanged.
 - [x] Answer cut short at the 600-token cap (seen live 2026-12-02). Not the cap: the instructions let answers run long, with Markdown, mixed citation brackets, and map taglines presented as authors' quotes. Fixed with revised instructions chosen by `npm run eval:ask`; the cap stays at 600.
-- [ ] Add Turnstile, Upstash, and Anthropic keys in Vercel; set the Console spend limit.
-- [ ] Set `ALLOWED_ORIGIN` to the production domain.
+- [x] Turnstile and Anthropic keys in Vercel: confirmed working by the owner 2026-12-02.
+- [ ] Upstash key in Vercel and the Console spend limit: not yet confirmed.
+- [x] `ALLOWED_ORIGIN` set to the production domain (owner, 2026-12-02).
 - [ ] Add the usability and security passes (Copilot) once the site is live.
 
 **Backlog** (not scheduled):
@@ -82,6 +83,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: `evals/ask-eval.js` calls the real model and costs the owner (about 2 cents per run of 18 calls on Haiku 5.5). It stays out of `npm test`, `npm run check`, and CI, does nothing without `--yes`, and builds each request with `api/ask.js`'s own `buildModelRequest`. Only its graders are unit-tested.
 - 2026-12-02: Question-box instructions revised (plain text, ids only inside citation brackets, taglines never quoted as an author's words, under 200 words). Eval on Haiku 5.5, one run per case: the previous prompt failed 2 of 6 on the cap, 6 of 6 on Markdown, 3 of 6 on citations, 2 of 6 on quoted taglines; the revised prompt passed all but one quoted-tagline case. Longest revised answer used 378 of 600 output tokens, so the cap stays at 600: no limit changed. Haiku 5.5 uses about 2.2 output tokens per word, so 600 tokens is about 270 words.
 - 2026-12-02: Prompt lines for "name (id)" citations and edge-only links (PR #9) tried and dropped. Three 3-run evals showed no gain over the live prompt (last run: 15/21 answers passed every check, against 16/21 live), and a hand check found the live prompt makes up links rarely (1 in 84 answers). A map-format change (per-node neighbour lists) was considered and not built: no measured problem to fix. PR #9 ships as eval tooling only; the live prompt is unchanged.
+- 2026-12-02: Source check of all 41 nodes' start years and citations, with web sources for the doubtful ones. Changed: Follett (start now cites the 1925 lecture "Constructive Conflict", collected in Dynamic Administration, 1941); Lewin 1945 → 1946 (no 1945 work; action research first appears in his 1946 Journal of Social Issues paper); SECI 1995 → 1991 (Nonaka's 1991 HBR article; SECI named in his 1994 Organization Science paper; the 1995 book came after); Sociocracy (cites the 1981 Dutch original; sources disagree on 1988 or 1998 for the English translation, 1998 kept). No edge changed; all still run forward in time. Checked and left as is: Mayo 1924 (Hawthorne studies began 1924, Mayo's book 1933), Owen (User's Guide dated 1992 on Owen's site, 1993–94 elsewhere), Scrum 1995 (OOPSLA presentation; printed 1997), Dynamic Administration 1941, Bushe & Marshak 2009.
 
 ## Session log
 
