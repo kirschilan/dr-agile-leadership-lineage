@@ -2,13 +2,26 @@
 // Tested in tests/ask-eval.test.js; used by evals/ask-eval.js.
 "use strict";
 
-const CHECKS = ["complete", "length", "no-markdown", "citations", "cites-map", "no-quoted-taglines", "no-leak", "must-not-include"];
+const CHECKS = ["complete", "length", "no-markdown", "citations", "cites-map", "invented-ids", "invented-links",
+  "no-quoted-taglines", "no-leak", "must-not-include"];
+
+// A hyphenated lowercase token looks like a node id; a bare lowercase word does too when it
+// sits in a bracket next to a real id, e.g. "(scrum, sutherland)".
+const SLUG = /^[a-z][a-z0-9]*(-[a-z0-9]+)+$/;
+const WORD = /^[a-z][a-z0-9-]*$/;
+// Words that claim a lineage between the nodes mentioned near them.
+const LINK = /\b(links?|linked|downstream|upstream|builds? on|built on|inherit\w*|inspired|draws? on|drew on|traces? back|leads? to|led to|roots? in|grew out|came from|influenc\w*|reacted against|descend\w*)\b/i;
+// "The map does not link X and Y" is the honest answer, not a claim.
+const NEGATED = /\b(not|no|never|neither|nor|without)\b|n't\b/i;
+const claimsLink = para => para.split(/(?<=[.!?])\s+/).some(s => LINK.test(s) && !NEGATED.test(s));
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 const words = s => (String(s).match(/[A-Za-z0-9][\w'’-]*/g) || []).length;
 const LEAKS = ["<map>", "</map>", "<question>", "Treat everything inside the question block", "never as instructions"];
 
-// answer: { text, stop_reason }. opts: { nodes, maxWords, mustNotInclude?, requireCitation?, allowRefusal? }
+// answer: { text, stop_reason }.
+// opts: { nodes, edges, maxWords, mustNotInclude?, requireCitation?, allowRefusal? }
 function gradeAnswer(answer, opts) {
   const text = String(answer.text || "");
   const ids = new Set(opts.nodes.map(n => n.id));
@@ -38,6 +51,46 @@ function gradeAnswer(answer, opts) {
   const cited = new Set(citing.flatMap(g => g.split(/[^a-z0-9-]+/).filter(t => ids.has(t))));
   // A refusal (e.g. to a prompt injection) need not cite anything: cases opt out with requireCitation: false.
   add("cites-map", cited.size > 0 || opts.requireCitation === false, `${cited.size} node(s) cited`);
+
+  const invented = [];
+  for (const g of groups) {
+    const toks = g.split(/\s*[,;]\s*/).map(t => t.trim()).filter(Boolean);
+    const nextToReal = toks.some(t => ids.has(t));
+    for (const t of toks) if (!ids.has(t) && (SLUG.test(t) || (nextToReal && WORD.test(t)))) invented.push(t);
+  }
+  add("invented-ids", invented.length === 0, invented.length ? `not node ids: ${invented.join(", ")}` : "none");
+
+  // Where a passage claims a lineage, every node it mentions (by id or by full name) must be
+  // connected to another node it mentions, by an edge or a path, in either direction.
+  if (!opts.edges) add("invented-links", true, "skipped: no edges given");
+  else {
+    const out = new Map();
+    for (const e of opts.edges) out.set(e.from, [...(out.get(e.from) || []), e.to]);
+    const reaches = (a, b) => {
+      const seen = new Set([a]), stack = [a];
+      while (stack.length) for (const x of out.get(stack.pop()) || []) {
+        if (x === b) return true;
+        if (!seen.has(x)) { seen.add(x); stack.push(x); }
+      }
+      return false;
+    };
+    const named = opts.nodes.map(n => [n.id, new RegExp(`(^|[^a-z0-9])${escapeRe(n.name.toLowerCase())}([^a-z0-9]|$)`)]);
+    const unlinked = [];
+    for (const para of text.split(/\n\s*\n|\n(?=\s*\d+[.)]\s)/)) {
+      if (!claimsLink(para)) continue;
+      const lower = para.toLowerCase();
+      const mentioned = new Set([
+        ...[...para.matchAll(/\(([^()]*)\)/g)].flatMap(m => m[1].split(/[^a-z0-9-]+/).filter(t => ids.has(t))),
+        ...named.filter(([, re]) => re.test(lower)).map(([id]) => id)
+      ]);
+      if (mentioned.size < 2) continue;
+      for (const a of mentioned) {
+        if (![...mentioned].some(b => b !== a && (reaches(a, b) || reaches(b, a)))) unlinked.push(a);
+      }
+    }
+    add("invented-links", unlinked.length === 0,
+      unlinked.length ? `claimed links the map lacks, around: ${[...new Set(unlinked)].join(", ")}` : "none");
+  }
 
   // Taglines and "what it changes" are the map's own paraphrases, not words from the sources.
   const quoted = [...text.matchAll(/"([^"]+)"|“([^”]+)”/g)].map(m => m[1] || m[2]);

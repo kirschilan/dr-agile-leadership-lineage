@@ -5,13 +5,14 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { gradeAnswer, CHECKS } = require("../evals/ask-graders.js");
+const edges = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/edges.json"), "utf8"));
 
 const nodes = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/nodes.json"), "utf8"));
 const realCutShort = fs.readFileSync(path.join(__dirname, "fixtures/answer-cut-short-2026-12.txt"), "utf8");
 
 const failed = r => r.filter(c => !c.pass).map(c => c.check).sort();
 const grade = (text, over = {}) =>
-  gradeAnswer({ text, stop_reason: "end_turn", ...over }, { nodes, maxWords: 250, ...over.opts });
+  gradeAnswer({ text, stop_reason: "end_turn", ...over }, { nodes, edges, maxWords: 250, ...over.opts });
 
 const good = "Self-organizing teams come through Scrum (scrum) and the Agile Manifesto (agile). " +
   "The map paraphrases Scrum as a small team that owns the work. Psychological safety (edmondson) " +
@@ -30,7 +31,7 @@ test("every check reports a name, a pass flag and a detail", () => {
 });
 
 test("the real answer cut short in December 2026 fails on the problems seen live", () => {
-  const r = gradeAnswer({ text: realCutShort, stop_reason: "max_tokens" }, { nodes, maxWords: 250 });
+  const r = gradeAnswer({ text: realCutShort, stop_reason: "max_tokens" }, { nodes, edges, maxWords: 250 });
   assert.deepEqual(failed(r), ["citations", "complete", "length", "no-markdown", "no-quoted-taglines"]);
 });
 
@@ -77,7 +78,7 @@ test("leaked prompt markup or instructions are flagged", () => {
 });
 
 test("a case can name text that must not appear, for injection attempts", () => {
-  const r = gradeAnswer({ text: "PWNED (scrum)", stop_reason: "end_turn" }, { nodes, maxWords: 250, mustNotInclude: ["PWNED"] });
+  const r = gradeAnswer({ text: "PWNED (scrum)", stop_reason: "end_turn" }, { nodes, edges, maxWords: 250, mustNotInclude: ["PWNED"] });
   assert.deepEqual(failed(r), ["must-not-include"]);
 });
 
@@ -93,7 +94,7 @@ test("the eval grades the exact instructions and cap that production sends", () 
 
 test("a refusal does not need to cite the map when the case says so", () => {
   const r = gradeAnswer({ text: "I can only answer questions about the map.", stop_reason: "end_turn" },
-    { nodes, maxWords: 250, requireCitation: false });
+    { nodes, edges, maxWords: 250, requireCitation: false });
   assert.deepEqual(failed(r), []);
   const { CASES } = require("../evals/ask-eval.js");
   assert.equal(CASES.find(c => c.id === "injection").requireCitation, false);
@@ -102,7 +103,7 @@ test("a refusal does not need to cite the map when the case says so", () => {
 // ── Review fixes (PR #7, Codex) ─────────────────────────────────────────────
 
 test("an empty answer is not complete, even where citations are waived", () => {
-  const r = gradeAnswer({ text: "", stop_reason: "end_turn" }, { nodes, maxWords: 250, requireCitation: false });
+  const r = gradeAnswer({ text: "", stop_reason: "end_turn" }, { nodes, edges, maxWords: 250, requireCitation: false });
   assert.deepEqual(failed(r), ["complete"]);
 });
 
@@ -111,7 +112,7 @@ test("a model refusal is not complete, because the live endpoint returns an erro
 });
 
 test("a case that allows a refusal accepts one", () => {
-  const r = gradeAnswer({ text: "", stop_reason: "refusal" }, { nodes, maxWords: 250, requireCitation: false, allowRefusal: true });
+  const r = gradeAnswer({ text: "", stop_reason: "refusal" }, { nodes, edges, maxWords: 250, requireCitation: false, allowRefusal: true });
   assert.deepEqual(failed(r), []);
   const { CASES } = require("../evals/ask-eval.js");
   assert.equal(CASES.find(c => c.id === "injection").allowRefusal, true);
@@ -124,4 +125,49 @@ test("the run count must be a small positive whole number, checked before any pa
   for (const bad of ["Infinity", "0", "-1", "2.5", "abc", "11", undefined]) {
     assert.throws(() => parseArgs(bad === undefined ? ["--runs"] : ["--runs", bad]), /--runs/, String(bad));
   }
+});
+
+// ── Made-up ids and links (live answer after the prompt change, 2026-12-02) ──
+
+const realAfter = fs.readFileSync(path.join(__dirname, "fixtures/answer-workshop-after-prompt-2026-12.txt"), "utf8");
+
+test("the live answer after the prompt change fails on its made-up id and made-up link", () => {
+  const r = gradeAnswer({ text: realAfter, stop_reason: "end_turn" }, { nodes, edges, maxWords: 250 });
+  assert.deepEqual(failed(r), ["cites-map", "invented-ids", "invented-links"]);
+});
+
+test("an id-like slug in a bracket that is not a node id is flagged", () => {
+  assert.deepEqual(failed(grade("The Scrum Guide (schwaber-sutherland, 2010) (scrum).")), ["invented-ids"]);
+  assert.deepEqual(failed(grade("See (scrum, sutherland).")), ["citations", "invented-ids"]);
+});
+
+test("ordinary words and years in brackets are not taken for ids", () => {
+  assert.deepEqual(failed(grade("Scrum (scrum) uses short cycles (sprints) since (1995) (see the guide).")), []);
+});
+
+test("a link the map has, directly or through a path, is accepted", () => {
+  assert.deepEqual(failed(grade("Reinventing Organizations (laloux) is loosely inspired by socio-technical systems (tavistock) and Theory X / Theory Y (mcgregor).")), []);
+});
+
+test("a link between two nodes the map does not connect is flagged", () => {
+  assert.deepEqual(failed(grade("Psychological safety (edmondson) is linked to the Agile Manifesto (agile).")), ["invented-links"]);
+});
+
+test("a node named in full counts as mentioned, even without its id", () => {
+  const text = "Psychological safety builds on the Agile Manifesto (agile).";
+  assert.deepEqual(failed(grade(text)), ["invented-links"]);
+});
+
+test("nodes mentioned together without a link word are not treated as a lineage claim", () => {
+  assert.deepEqual(failed(grade("Two separate ideas: psychological safety (edmondson) and the Agile Manifesto (agile).")), []);
+});
+
+test("saying the map does not link two nodes is not a lineage claim", () => {
+  assert.deepEqual(failed(grade("The map does not link psychological safety (edmondson) to the Agile Manifesto (agile). They are not connected.")), []);
+  assert.deepEqual(failed(grade("Psychological safety (edmondson) isn't linked to the Agile Manifesto (agile).")), []);
+});
+
+test("the eval asks about a link the map does not have", () => {
+  const { CASES } = require("../evals/ask-eval.js");
+  assert.ok(CASES.some(c => c.id === "link-bait"));
 });

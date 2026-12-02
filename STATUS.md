@@ -68,6 +68,8 @@ The published artifact still shows the old links until it's retired.
 **Backlog** (not scheduled):
 - Draft a node with your own AI: copy the map, paste the proposal back into the Add form. [Issue #3](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/3).
 
+- [ ] Made-up ids and lineage links (seen live 2026-12-02 after the prompt change): the workshop answer cited `(schwaber-sutherland, 2010)` instead of `(scrum)` and said psychological safety is linked to the Agile Manifesto, which the map does not connect. Instructions tightened and graders added; owner to re-run `npm run eval:ask -- --yes --runs 3` before merge.
+
 ## Decisions log
 
 - 2026-12-02: Hosting on Vercel; question box as a Vercel function with a monthly budget. Owner pays.
@@ -92,3 +94,4 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Added a standalone eval for the question box (`npm run eval:ask`): six questions (workshop, lineage path, unmapped topic, prompt injection, quote bait, comparison) × three variants (current instructions at 600 tokens, revised at 600, revised at 1,000), scored by `evals/ask-graders.js`. The live cut-short answer is a test fixture and fails five checks. Not run yet: no Anthropic key in the cloud session.
 - 2026-12-02: Owner ran the eval (about $0.02). Shipped the revised instructions in `api/ask.js`; the eval now compares production with the previous prompt as a baseline. The injection case no longer needs a map citation, since a refusal need not cite a node.
 - 2026-12-02: Codex review of PR #7: `--runs` must be a whole number from 1 to 10, checked before any paid call (`Infinity` was accepted); the eval's "complete" check now fails empty answers and refusals, as the live endpoint does, except where a case allows a refusal (the injection case).
+- 2026-12-02: Follow-up to PR #7: instructions now require every mentioned node to be cited by a real id and links only where the map's edges connect the nodes. New graders `invented-ids` and `invented-links` (a passage that claims a lineage must connect each node it mentions to another by an edge or path; "does not link" is not a claim). New eval case `link-bait`; the baseline is now the prompt live from PR #7. The live answer is a fixture and fails both new checks.

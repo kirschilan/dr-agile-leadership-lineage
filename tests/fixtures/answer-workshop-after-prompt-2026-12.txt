@@ -1,0 +1,9 @@
+Three resources from the map for self-organizing teams:
+
+1. Scrum Guide (schwaber-sutherland, 2010). Listed under the Scrum node, which describes a small cross-functional team that owns the work in short sprints. It is the most direct entry point for the team-ownership side of the topic.
+
+2. Laloux, Reinventing Organizations (2014). The map places it downstream of Tavistock's autonomous work groups and McGregor's shift from control to trust, so it shows how self-management traces back to earlier work on team design. Its applied example is Logan et al., Tribal Leadership (2008), which is useful for discussing how groups build shared purpose.
+
+3. Edmondson, Psychological Safety (1999). Linked to the Agile Manifesto's emphasis on people over process, it covers the condition self-organizing teams need: members must be able to speak up. Lencioni, The Five Dysfunctions of a Team (2002), is a practical follow-on.
+
+Note: the map lists these works but does not contain the book details beyond title and year, so check the editions before printing handouts.
