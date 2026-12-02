@@ -90,11 +90,19 @@
   }
 
   // Link to the repo's "Request to add to the map" issue form, filled in from the node.
+  // Links from the visitor's own unpublished nodes stay on their map: they can't be
+  // validated against the public data, so they go into the request as a note instead.
   function issueUrl(node, edges, known, repo) {
     const byId = new Map(known.map(n => [n.id, n]));
-    const lineage = edges.map(e => `${e.from} -> ${e.to} (${EDGE_LABEL[e.type]})`).join("\n");
+    const isPublic = e => byId.has(e.from) && !byId.get(e.from).local;
+    const publicEdges = edges.filter(isPublic);
+    const privateEdges = edges.filter(e => !isPublic(e));
+    const nameOf = e => (byId.get(e.from) || { name: e.from }).name;
+    const lineage = publicEdges.map(e => `${e.from} -> ${e.to} (${EDGE_LABEL[e.type]})`).join("\n");
     const reason = [node.change, "", "Taglines:", ...node.tags.map(t => "- " + t),
-      ...(edges.length ? ["", "Builds on: " + edges.map(e => (byId.get(e.from) || { name: e.from }).name).join("; ")] : [])
+      ...(publicEdges.length ? ["", "Builds on: " + publicEdges.map(nameOf).join("; ")] : []),
+      ...(privateEdges.length ? ["", "Also linked on my map to my own nodes, which are not on the public map yet: " +
+        privateEdges.map(e => `${nameOf(e)} (${EDGE_LABEL[e.type]})`).join("; ")] : [])
     ].join("\n");
     const q = new URLSearchParams({
       template: "request-node.yml",
@@ -178,8 +186,17 @@
     return out;
   }
 
+  // Timeline span in whole decades: 1900–2020 by default, widened to fit any node.
+  function yearRange(nodes) {
+    const ys = nodes.map(n => n.y).filter(Number.isFinite);
+    return {
+      min: Math.min(1900, Math.floor(Math.min(...ys) / 10) * 10),
+      max: Math.max(2020, Math.ceil(Math.max(...ys) / 10) * 10)
+    };
+  }
+
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY,
-    slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, answerSegments
+    yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, answerSegments
   };
 });

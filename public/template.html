@@ -249,8 +249,7 @@ function matches(n){
 function edgeVisible(e){ return visible(byId[e[0]]) && visible(byId[e[1]]); }
 
 const PX = 26, X0 = 20, PW = 200, PH = 30, ROW = 40, PAD = 14, AXIS = 40;
-const YEAR_MIN = 1900;
-let YEAR_MAX = 2020;
+let YEAR_MIN = 1900, YEAR_MAX = 2020;
 const xOf = y => X0 + (y - YEAR_MIN) * PX;
 
 function layoutTimeline(){
@@ -283,7 +282,7 @@ function el(tag, attrs, parent){
 }
 
 function drawTimeline(){
-  YEAR_MAX = Math.max(2020, Math.ceil(Math.max(...NODES.map(n => n.y)) / 10) * 10);
+  ({min: YEAR_MIN, max: YEAR_MAX} = MapLib.yearRange(NODES));
   const L = layoutTimeline();
 
   axisSvg.innerHTML = "";

@@ -153,3 +153,31 @@ test("several ids in one bracket each become links", () => {
   const segs = lib.answerSegments("See (senge, argyris).", nodes);
   assert.deepEqual(segs.filter(s => s.id).map(s => s.id), ["senge", "argyris"]);
 });
+
+// ── Review fixes (PR #2) ────────────────────────────────────────────────────
+
+test("the timeline range covers every node, including years before 1900 and after 2020", () => {
+  assert.deepEqual(lib.yearRange(nodes), { min: 1900, max: 2020 });
+  assert.deepEqual(lib.yearRange([...nodes, { y: 1800 }]), { min: 1800, max: 2020 });
+  assert.deepEqual(lib.yearRange([...nodes, { y: 1847 }, { y: 2026 }]), { min: 1840, max: 2030 });
+});
+
+test("a proposal leaves out links from the visitor's own unpublished nodes", () => {
+  // Codex repro: link two local nodes, propose only the second one.
+  const a = lib.draftToNode(draft({ name: "My first idea", year: "2010" }), nodes);
+  const known = [...nodes, a.node];
+  const b = lib.draftToNode(draft({ name: "My second idea", year: "2015",
+    links: [{ from: "senge", type: "loo" }, { from: a.node.id, type: "inh" }] }), known);
+  const q = new URL(lib.issueUrl(b.node, b.edges, known, "o/r")).searchParams;
+
+  const proposed = q.get("lineage").split("\n").filter(Boolean).map(line => {
+    const m = line.match(/^(\S+) -> (\S+) \((.+)\)$/);
+    const type = Object.keys(lib.EDGE_LABEL).find(k => lib.EDGE_LABEL[k] === m[3]);
+    return { from: m[1], to: m[2], type };
+  });
+  assert.deepEqual(proposed.map(e => e.from), ["senge"]);
+  assert.deepEqual(validateData([...nodes, JSON.parse(q.get("json"))], [...edges, ...proposed]), []);
+  // The reviewer still learns about the unpublished link, as a note.
+  assert.match(q.get("reason"), /My first idea/);
+  assert.match(q.get("reason"), /not on the public map/);
+});

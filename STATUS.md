@@ -64,6 +64,9 @@ The published artifact still shows the old links until it's retired.
 - [ ] Set `ALLOWED_ORIGIN` to the production domain.
 - [ ] Add the usability and security passes (Copilot) once the site is live.
 
+**Backlog** (not scheduled):
+- Draft a node with your own AI: copy the map, paste the proposal back into the Add form. [Issue #3](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/3).
+
 ## Decisions log
 
 - 2026-12-02: Hosting on Vercel; question box as a Vercel function with a monthly budget. Owner pays.
@@ -79,3 +82,4 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Fixed the empty deployed map: the build left a stray `null` after the embedded data (`const DATA = {...}null;`). Rendering moved to `scripts/build-lib.js` with `tests/build.test.js`. Data verification, first pass: corrected Organizational Choice authors, Out of the Crisis (1986), DevOps start 2009, Dialogic OD start 2009, contingency leadership cited to Fiedler (1967), Theory U first edition (2007), Stacey (1995) source; better citations for Sociocracy, Holacracy, Open Space, Appreciative Inquiry, Lean, Hawthorne.
 - 2026-12-02: Codex review of PR #1: budget now described as a soft cutoff on recorded spend, with the Console limit as the hard cap; `agile → lean-sw` changed from `inh` to `loo` for lack of an explicit source.
 - 2026-12-02: Added "Ask the map" and "+ Add your node" to the page. Logic in `public/map-lib.js` with `tests/map-lib.test.js`; the build passes the public Turnstile site key into the page. Checked in a headless browser with Turnstile and `/api/ask` stubbed: add, reload, propose link, remove, ask, error messages, phone width.
+- 2026-12-02: Codex review of PR #2: the timeline now widens to fit any node year (form allows from 1800); proposals leave out links from the visitor's own unpublished nodes and list them as a note instead. Bring-your-own-AI node drafting logged as backlog issue #3.
