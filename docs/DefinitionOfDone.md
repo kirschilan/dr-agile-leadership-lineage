@@ -1,0 +1,37 @@
+# Definition of Done
+
+The standing bar every change clears before it is called done. Update this file by pull request when a working agreement changes.
+
+For what has been decided, see `STATUS.md`. For how to write a test here, see `.claude/skills/tdd/SKILL.md`.
+
+## 1. Testing
+
+- Every change to `scripts/`, `api/`, or `public/template.html` starts with a **failing test** written before the implementation. The only exception is a structure-only refactor (rename, move, extract) that changes no observable behavior. For a refactor, first confirm existing tests cover the code being moved, and add a characterization test if they don't.
+- Data changes (`data/*.json`) are covered by `npm run validate`. Add a validator rule when a new kind of error could slip through.
+- Before calling anything done, run `npm test` and `npm run build`. Both must pass with zero failures.
+
+## 2. Content
+
+- Every node and work has a citable source in the PR description.
+- Start years are when the idea or work first appeared.
+- Lineage types follow the rules in `CLAUDE.md`. Inherited links need an explicit source that builds on the earlier work.
+
+## 3. Security and cost (question box)
+
+- Any change to `api/ask.js` keeps every guard: origin allow-list, Turnstile, rate limits, monthly budget, input and output caps, fixed system prompt.
+- A change that weakens a guard needs a logged decision in `STATUS.md` before it merges.
+- Logs hold hashes and token counts, never raw IPs or question text.
+
+## 4. Before opening a pull request
+
+Re-read your own diff against this list and fix what it shows:
+
+- Does the diff match what the PR description claims, with no leftover debug code and no wider scope?
+- Does every claim in a comment or doc have a test or a source behind it?
+- Does any new code path reach the paid model without passing every guard first?
+- Does any new JSON field have a validator rule?
+
+## 5. Review
+
+- Codex reviews pull requests. Copilot runs usability and security passes on request.
+- A human approves content changes. Nothing reaches `main` without that approval.

@@ -6,13 +6,15 @@ on:
     branches: [main]
 
 jobs:
-  validate-and-build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Tests (validator rules and question-box guards)
+        run: npm test
       - name: Validate map data (schema, links, forward-in-time edges)
         run: npm run validate
       - name: Build page

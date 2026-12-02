@@ -6,7 +6,8 @@
   "scripts": {
     "validate": "node scripts/validate.js",
     "build": "node scripts/build.js",
-    "test": "node scripts/validate.js"
+    "test": "node --test tests/validate.test.js tests/ask.test.js",
+    "check": "npm run test && npm run validate && npm run build"
   },
   "engines": {
     "node": ">=20"

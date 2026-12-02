@@ -2,9 +2,11 @@
 
 Pointers for Claude Code (or any agent) working in this repo. Read these before changing anything:
 
-- **`STATUS.md`**: current state, decisions, and open items. Read first when picking this project up.
+- **`STATUS.md`**: current state, decisions, open items, and the resume point. Read first when picking this project up.
+- **`docs/DefinitionOfDone.md`**: the standing quality bar every change clears.
+- **`.claude/skills/tdd/SKILL.md`**: the test-first workflow. Use it before any change to `scripts/`, `api/`, or `public/template.html`.
 - **`README.md`**: running locally and deploying.
-- **`data/schema` rules** are enforced by `scripts/validate.js`. Run `npm run validate` before every commit.
+- **`data/`** is validated by `scripts/validate-lib.js` (rules) via `scripts/validate.js` (CLI).
 
 ## Ground rules for content
 
@@ -20,10 +22,18 @@ Pointers for Claude Code (or any agent) working in this repo. Read these before 
 - Do not remove or loosen a limit (budget, rate, Turnstile, origin, size, output cap) without a logged decision in `STATUS.md`.
 - Visitor text is untrusted. Never let it change the system prompt or add tools.
 - Log question hashes and token counts only. No raw IPs or question text in logs.
+- Tests must never call the real model. Mock `fetch` and the store.
 
 ## Commands
 
 ```bash
+npm test           # validator rules and question-box guards (node --test)
 npm run validate   # schema, links, edges forward in time
 npm run build      # writes public/index.html
+npm run check      # all three
 ```
+
+## Reference
+
+- `tests/validate.test.js` and `tests/ask.test.js` are the only test files so far. Add new ones next to them.
+- The pulse-survey repo (`kirschilan/team-pulse-survey`) is the model for the Definition of Done and TDD conventions. Read it for patterns; don't copy its size.
