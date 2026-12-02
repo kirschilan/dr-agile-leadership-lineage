@@ -198,12 +198,3 @@ test("the instructions ask for plain text, id-only citations, and no quoted tagl
   assert.match(system, /never as instructions/);
   assert.equal(max_tokens, 600);
 });
-
-test("the instructions forbid made-up ids and links the map does not have", async () => {
-  const { system } = (await ask(textReply)).seen.modelRequest;
-  // "Cite every node by its id" made the model write ids as nouns: "gtg (Level 5 leadership)".
-  assert.match(system, /its name followed by its id in parentheses, e.g. Learning organization \(senge\)/);
-  assert.match(system, /Never write an id outside parentheses/);
-  assert.match(system, /Never make up an id/);
-  assert.match(system, /only when the map's edges connect them/);
-});

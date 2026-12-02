@@ -75,11 +75,13 @@ function gradeAnswer(answer, opts) {
   }
   add("invented-ids", invented.length === 0, invented.length ? `not node ids: ${invented.join(", ")}` : "none");
 
-  // A sentence claims a lineage when a link word has a node mentioned before it and one after it.
-  // "Before" is the clause leading into the link word, else the sentence so far, else the
-  // sentence just before ("3. Edmondson (1999). Linked to the Agile Manifesto..."). Each node
-  // after must connect to one before, and each node before to one after: by a path of edges in
-  // either direction, or a recorded tension.
+  // Each link word in a sentence is a claim between the nodes before it and after it.
+  //  - Before: the nodes in the clause leading into the link word; else the node mentioned last
+  //    before it ("Scrum (scrum), which draws on..."); else, when the sentence opens with the link
+  //    word or a pronoun ("It links to...", "Linked to..."), the nodes of the sentence before.
+  //  - After: the nodes up to the next clause break ("; ", ", which", ", so", ", but"...).
+  // Each node after must connect to one before, and (unless "before" came from the previous
+  // sentence) each node before to one after: by a path of edges either way, or a tension.
   // Mentions count by id in brackets, bare id, full name, or the author's surname.
   if (!opts.edges) add("invented-links", true, "skipped: no edges given");
   else {
@@ -106,23 +108,36 @@ function gradeAnswer(answer, opts) {
       ...opts.nodes.filter(n => !COMMON_IDS.has(n.id)).map(n => [n.id, bound(escapeRe(n.id)), false]),
       ...[...surnames].filter(([, id]) => id).map(([s, id]) => [id, bound(`${escapeRe(s)}(?:['’]s)?`), false])
     ];
+    // Everyday-word ids ("lean", "ai") count only inside brackets: "(lean)", "(ai, ntl)".
+    for (const id of COMMON_IDS) if (ids.has(id)) finders.push([id, new RegExp(`\\((?:[^()]*,\\s*)?${escapeRe(id)}(?:\\s*,[^()]*)?\\)`), false]);
     const mentions = str => new Set(finders.filter(([, re, lower]) => re.test(lower ? str.toLowerCase() : str)).map(([id]) => id));
+    const lastMention = str => {
+      let best = null, end = -1;
+      for (const [id, re, lower] of finders) {
+        for (const m of (lower ? str.toLowerCase() : str).matchAll(new RegExp(re.source, "g"))) {
+          if (m.index + m[0].length > end) { end = m.index + m[0].length; best = id; }
+        }
+      }
+      return best;
+    };
+    const CLAUSE_BREAK = /[;:]|,\s*(?:so|but|while|which|although|whereas|though)\b/;
+    const REFERS_BACK = /^\s*(?:(?:it|its|this|that|these|they|which)\b|from there\b|$)/i;
     const unlinked = [];
     for (const para of text.split(/\n\s*\n/)) {
       const ss = sentences(para);
       ss.forEach((sen, i) => {
         if (NEGATED.test(sen)) return;
-        const m = LINK.exec(sen);
-        if (!m) return;
-        const lead = sen.slice(0, m.index);
         const prev = i > 0 && !NEGATED.test(ss[i - 1]) ? ss[i - 1] : "";
-        let before = mentions(lead.split(/[,;:]/).pop());
-        if (!before.size) before = mentions(lead);
-        if (!before.size) before = mentions(prev);
-        const after = mentions(sen.slice(m.index + m[0].length));
-        if (!before.size || !after.size) return;
-        for (const a of after) if (![...before].some(b => connected(a, b))) unlinked.push(a);
-        for (const b of before) if (![...after].some(a => connected(a, b))) unlinked.push(b);
+        for (const m of sen.matchAll(new RegExp(LINK.source, "gi"))) {
+          const lead = sen.slice(0, m.index);
+          const after = mentions(sen.slice(m.index + m[0].length).split(CLAUSE_BREAK)[0]);
+          let before = mentions(lead.split(/[,;:]/).pop()), fromPrev = false;
+          if (!before.size && lastMention(lead)) before = new Set([lastMention(lead)]);
+          if (!before.size && REFERS_BACK.test(lead)) { before = mentions(prev); fromPrev = true; }
+          if (!before.size || !after.size) continue;
+          for (const a of after) if (![...before].some(b => connected(a, b))) unlinked.push(a);
+          if (!fromPrev) for (const b of before) if (![...after].some(a => connected(a, b))) unlinked.push(b);
+        }
       });
     }
     add("invented-links", unlinked.length === 0,
