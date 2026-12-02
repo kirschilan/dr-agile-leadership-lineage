@@ -13,13 +13,13 @@
 
   {"id":"follett","y":1925,"band":"roots","p":"dialogic","name":"Dynamic administration","era":"1920s–30s · Mary Parker Follett",
    "tags":["Integrate conflict; do not merely split the difference.","Power-with, not power-over."],
-   "start":"Follett, Dynamic Administration (compiled 1941)",
+   "start":"Follett, Constructive Conflict (lecture, 1925), collected in Metcalf & Urwick (eds.), Dynamic Administration (1941)",
    "change":"Authority comes from the situation and the people in it, not from position alone.",
    "tension":["taylor"],"works":[]},
 
-  {"id":"lewin","y":1945,"band":"roots","p":"humanistic","name":"Field theory & action research","era":"1940s · Kurt Lewin",
+  {"id":"lewin","y":1936,"band":"roots","p":"humanistic","name":"Field theory & action research","era":"1936–46 · Kurt Lewin",
    "tags":["Behaviour is a function of the whole field.","Learn by changing, then reflecting."],
-   "start":"Lewin, Field Theory in Social Science (1951)",
+   "start":"Lewin, Principles of Topological Psychology (1936); action research: Lewin, Action Research and Minority Problems (Journal of Social Issues, 1946)",
    "change":"Change is a process run with the people involved, not a plan delivered to them.",
    "tension":["diagnostic"],"works":[]},
 
@@ -125,9 +125,9 @@
    "change":"Leaders distinguish problems that need expertise from problems that need learning.",
    "tension":["taylor"],"works":[]},
 
-  {"id":"seci","y":1995,"band":"bridges","p":"systems","bridge":true,"name":"Knowledge creation (SECI)","era":"1995 · Nonaka & Takeuchi",
+  {"id":"seci","y":1991,"band":"bridges","p":"systems","bridge":true,"name":"Knowledge creation (SECI)","era":"1991–95 · Nonaka & Takeuchi",
    "tags":["Knowledge spirals between tacit and explicit.","Socialize, externalize, combine, internalize."],
-   "start":"Nonaka & Takeuchi, The Knowledge-Creating Company (1995)",
+   "start":"Nonaka, The Knowledge-Creating Company (Harvard Business Review, 1991); SECI named in Nonaka, A Dynamic Theory of Organizational Knowledge Creation (Organization Science, 1994)",
    "change":"Tacit knowledge becomes a managed flow rather than a personal asset.",
    "tension":["taylor"],"works":[{"t":"Nonaka & Takeuchi, The Knowledge-Creating Company (1995)","k":"theory"}]},
 
@@ -205,7 +205,7 @@
 
   {"id":"sociocracy","y":1970,"band":"modern","p":"practice","name":"Sociocracy","era":"1970s · Gerard Endenburg",
    "tags":["Consent, not consensus.","Circles with double-linked feedback."],
-   "start":"Endenburg, Sociocracy: The Organization of Decision-Making (English edition 1998)",
+   "start":"Endenburg, Sociocratie: het organiseren van de besluitvorming (1981); English: Sociocracy: The Organization of Decision-Making (1998)",
    "change":"Decisions are made by testing for objections, with feedback running both ways.",
    "tension":["holacracy"],"works":[{"t":"Rau & Koch-Gonzalez, Many Voices One Song (2018)","k":"applied"}]},
 
