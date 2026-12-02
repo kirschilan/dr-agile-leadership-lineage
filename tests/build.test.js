@@ -45,3 +45,28 @@ test("data containing </script> cannot close the page's script tag", () => {
 test("a template without the data placeholder is rejected", () => {
   assert.throws(() => renderPage("<html><script>const DATA = 1;\n</script></html>", sample()), /placeholder/);
 });
+
+// Page config: the question box needs the public Turnstile site key at build time.
+const embeddedConfig = html => {
+  const script = inlineScripts(html).find(s => /const CONFIG\s*=/.test(s));
+  assert.ok(script, "page has a script that declares CONFIG");
+  const decl = script.match(/const CONFIG\s*=[\s\S]*?;\s*\n/)[0];
+  return JSON.parse(new vm.Script(`${decl}; JSON.stringify(CONFIG)`).runInNewContext());
+};
+
+test("the Turnstile site key given at build time reaches the page", () => {
+  const html = renderPage(realTemplate, sample(), { turnstileSiteKey: "0x4AAA</script>" });
+  assert.equal(embeddedConfig(html).turnstileSiteKey, "0x4AAA</script>");
+  for (const s of inlineScripts(html)) assert.doesNotThrow(() => new vm.Script(s));
+});
+
+test("without a site key the page still builds and the key is empty", () => {
+  assert.equal(embeddedConfig(renderPage(realTemplate, sample())).turnstileSiteKey, "");
+});
+
+test("the page loads map-lib.js before its own script", () => {
+  const html = renderPage(realTemplate, sample());
+  const lib = html.indexOf('<script src="map-lib.js"></script>');
+  assert.ok(lib > -1, "map-lib.js is loaded");
+  assert.ok(lib < html.indexOf("const DATA"), "map-lib.js loads before the page script");
+});

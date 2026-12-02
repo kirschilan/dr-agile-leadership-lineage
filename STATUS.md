@@ -35,8 +35,9 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 41 nodes and 57 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 16 passing (validator rules, question-box guards, built page). `npm run check` runs tests, validation, and build.
-- Question box: server code and tests written, **not live**. Needs environment variables and a store (see `.env.example`). The page has **no question-box UI yet**: nothing calls `/api/ask` or loads the Turnstile widget.
+- Tests: 36 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
+- Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
 - Contributions: issue template and PR template in place. Requests become GitHub issues, so the backend accepts no public writes.
 
 ## Changes from the published artifact
@@ -56,7 +57,8 @@ The published artifact still shows the old links until it's retired.
 - [ ] Verify start years and citations for every node before workshop use. First pass done 2026-12-02 from general knowledge; a source check is still needed before workshop use.
 - [x] Sociocracy "start here" replaced with Endenburg (1998).
 - [x] Agile split into Scrum (1995) and Agile Manifesto (2001).
-- [ ] Build the question-box UI in `public/template.html` (input, Turnstile widget with the public site key, call to `/api/ask`).
+- [x] Question-box UI ("Ask the map") built 2026-12-02. Needs `TURNSTILE_SITE_KEY` in Vercel to switch on.
+- [x] "Add your node" built 2026-12-02: saved in the visitor's browser; "Propose for the public map" opens the request issue form pre-filled.
 - [ ] `claude-haiku-5-5` thinks by default, and thinking counts against `max_tokens` (600). Answers may be cut short. Test once keys are in; if so, set a low effort in `api/ask.js` (test first) rather than raising the cap.
 - [ ] Add Turnstile, Upstash, and Anthropic keys in Vercel; set the Console spend limit.
 - [ ] Set `ALLOWED_ORIGIN` to the production domain.
@@ -76,3 +78,4 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Validator rules moved into `scripts/validate-lib.js` with tests. Question-box guard tests added. Definition of Done and TDD skill added. Handoff to Claude Code.
 - 2026-12-02: Fixed the empty deployed map: the build left a stray `null` after the embedded data (`const DATA = {...}null;`). Rendering moved to `scripts/build-lib.js` with `tests/build.test.js`. Data verification, first pass: corrected Organizational Choice authors, Out of the Crisis (1986), DevOps start 2009, Dialogic OD start 2009, contingency leadership cited to Fiedler (1967), Theory U first edition (2007), Stacey (1995) source; better citations for Sociocracy, Holacracy, Open Space, Appreciative Inquiry, Lean, Hawthorne.
 - 2026-12-02: Codex review of PR #1: budget now described as a soft cutoff on recorded spend, with the Console limit as the hard cap; `agile → lean-sw` changed from `inh` to `loo` for lack of an explicit source.
+- 2026-12-02: Added "Ask the map" and "+ Add your node" to the page. Logic in `public/map-lib.js` with `tests/map-lib.test.js`; the build passes the public Turnstile site key into the page. Checked in a headless browser with Turnstile and `/api/ask` stubbed: add, reload, propose link, remove, ask, error messages, phone width.

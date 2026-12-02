@@ -1,15 +1,24 @@
-// Renders the page: embeds the map data into public/template.html.
+// Renders the page: embeds the map data and the page config into public/template.html.
 const PLACEHOLDER = "/*__DATA__*/";
+const CONFIG_PLACEHOLDER = "/*__CONFIG__*/";
+const REPO = "kirschilan/dr-agile-leadership-lineage";
 
-function renderPage(template, data) {
+// Escape "<" so the JSON cannot close the surrounding <script> tag.
+const toScriptJson = value => JSON.stringify(value).replace(/</g, "\\u003c");
+
+// The template writes `/*__X__*/null` so it stays valid script on its own; the
+// fallback `null` is replaced too. A replacer function keeps "$&" etc. literal.
+const fill = (html, marker, value) => {
+  const re = new RegExp(marker.replace(/[/*]/g, "\\$&") + "(null\\b)?");
+  return html.replace(re, () => toScriptJson(value));
+};
+
+function renderPage(template, data, options = {}) {
   if (!template.includes(PLACEHOLDER)) {
     throw new Error(`template.html is missing the ${PLACEHOLDER} placeholder`);
   }
-  // Escape "<" so the JSON cannot close the surrounding <script> tag.
-  const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  // The template writes `/*__DATA__*/null` so it stays valid script on its own;
-  // replace the fallback `null` too. A replacer function keeps "$&" etc. literal.
-  return template.replace(/\/\*__DATA__\*\/(null\b)?/, () => json);
+  const config = { turnstileSiteKey: String(options.turnstileSiteKey || ""), repo: REPO };
+  return fill(fill(template, PLACEHOLDER, data), CONFIG_PLACEHOLDER, config);
 }
 
-module.exports = { renderPage, PLACEHOLDER };
+module.exports = { renderPage, PLACEHOLDER, CONFIG_PLACEHOLDER };
