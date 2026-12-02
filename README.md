@@ -4,7 +4,9 @@ An interactive map of how leadership and organization ideas inherit from, borrow
 
 - **Map:** `public/index.html`, built from `public/template.html` and the data in `data/`.
 - **Data:** `data/nodes.json` (ideas and their works), `data/edges.json` (lineage links).
-- **Question box:** `api/ask.js`, a Vercel function with usage limits. Off until configured.
+- **Question box:** "Ask the map" on the page, answered by `api/ask.js`, a Vercel function with usage limits. Off until configured (`TURNSTILE_SITE_KEY` and the keys in `.env.example`).
+- **Your own nodes:** "+ Add your node" adds a node to your own map, saved in your browser only. "Propose for the public map" opens a pre-filled request issue for review.
+- **Page logic:** `public/map-lib.js` (form checks, proposals, saved nodes, answer links), tested in `tests/map-lib.test.js`.
 - **Contributions:** community members suggest additions through the "Request to add to the map" issue template. Approved changes come in as pull requests.
 
 ## Run locally
