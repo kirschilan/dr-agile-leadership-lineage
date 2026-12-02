@@ -15,7 +15,8 @@ const template = fs.readFileSync(path.join(root, "public/template.html"), "utf8"
 
 let html;
 try {
-  html = renderPage(template, { nodes, edges });
+  // The Turnstile site key is public; it lets the question box show its bot check.
+  html = renderPage(template, { nodes, edges }, { turnstileSiteKey: process.env.TURNSTILE_SITE_KEY });
 } catch (err) {
   console.error(err.message);
   process.exit(1);

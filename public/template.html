@@ -8,7 +8,7 @@
 :root{
   --bg:#fafaf7; --ink:#1d1d1b; --muted:#6b6a64; --line:#d9d7cf; --card:#ffffff;
   --humanistic:#2a7f62; --psychodynamic:#7a4e9c; --systems:#2f6fa6; --dialogic:#c2652a; --practice:#8a7a2e;
-  --reaction:#b03a2e; --label-w:150px;
+  --reaction:#b03a2e; --label-w:150px; --mine:#fff6d6;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);line-height:1.45}
@@ -73,6 +73,38 @@ main{max-width:1400px;margin:0 auto;padding:12px 32px 8px}
 .badge.tech{background:#dfe9f5}
 .copy{margin-top:14px;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
 footer{max-width:1400px;margin:0 auto;padding:0 32px 36px;color:var(--muted);font-size:13px}
+/* Your own nodes: kept in this browser only */
+.pill.local rect{fill:var(--mine);stroke-dasharray:2 2}
+.node.local{background:var(--mine)}
+.badge.mine{background:var(--mine);border:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.actions .copy{margin-top:0}
+/* Dialogs: ask the map, add your node */
+.tog.act{font-weight:600}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dlg{padding:20px 24px 22px}
+.dlg h2{font-size:20px;margin:0 0 4px;font-weight:600}
+.dlg .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.dlg label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.dlg label small{font-weight:400;color:var(--muted)}
+.dlg input,.dlg select,.dlg textarea{width:100%;font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.dlg textarea{min-height:64px;resize:vertical}
+.dlg .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg .link-row{display:grid;grid-template-columns:1fr 170px 32px;gap:8px;margin-top:6px}
+.dlg .link-row button{border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font:inherit}
+.dlg .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.btn{display:inline-block;text-decoration:none;font:inherit;font-size:14px;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.errors{color:var(--reaction);font-size:14px;margin:12px 0 0;padding-left:18px}
+.answer{margin-top:16px;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;font-size:15px}
+.answer:empty{display:none}
+.answer .linkchip{margin:0 2px}
+.answer.err{color:var(--reaction)}
+#turnstile{margin-top:12px;min-height:0}
+.count{float:right;font-weight:400;color:var(--muted)}
+@media (max-width:640px){.top,main,#detail,footer{padding-left:16px;padding-right:16px}.dlg .row{grid-template-columns:1fr}.dlg .link-row{grid-template-columns:1fr 120px 32px}}
 </style>
 </head>
 <body>
@@ -92,6 +124,9 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 36px;color:var(--muted);fon
       <button class="chip" data-p="dialogic" aria-pressed="false"><span class="dot" style="background:var(--dialogic)"></span>Dialogic</button>
       <button class="chip" data-p="practice" aria-pressed="false"><span class="dot" style="background:var(--practice)"></span>Practice</button>
       <input type="search" id="q" placeholder="Search">
+      <span class="sep"></span>
+      <button class="tog act" id="openAsk" type="button">Ask the map</button>
+      <button class="tog act" id="openAdd" type="button">+ Add your node</button>
     </div>
     <div class="legend">
       <span><svg width="36" height="8"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--ink)" stroke-width="1.6"/></svg>inherited from</span>
@@ -124,16 +159,57 @@ footer{max-width:1400px;margin:0 auto;padding:0 32px 36px;color:var(--muted);fon
   Dates, start years, and lineage links are from memory and are simplified; several are contested. Verify against primary sources before workshop use.
 </footer>
 
+<dialog id="askDlg" aria-labelledby="askTitle">
+  <form class="dlg" id="askForm">
+    <h2 id="askTitle">Ask the map</h2>
+    <p class="hint">Answers come from the map first. Anything from outside it is marked "Beyond the map (unverified)". Your question is sent to an AI model, so leave out personal details.</p>
+    <label for="askQ">Your question <span class="count" id="askCount">0 / 500</span></label>
+    <textarea id="askQ" maxlength="500" required placeholder="e.g. How did Lewin's action research reach agile teams?"></textarea>
+    <div id="turnstile"></div>
+    <div class="btns">
+      <button class="btn" type="button" data-close>Close</button>
+      <button class="btn primary" type="submit" id="askGo">Ask</button>
+    </div>
+    <div class="answer" id="askOut" aria-live="polite"></div>
+  </form>
+</dialog>
+
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form class="dlg" id="addForm" novalidate>
+    <h2 id="addTitle">Add your node</h2>
+    <p class="hint">Your node is saved in this browser only. Nobody else sees it until you propose it for the public map and it has been reviewed.</p>
+    <label for="fName">Name</label>
+    <input id="fName" maxlength="60" required placeholder="e.g. Liberating Structures">
+    <div class="row">
+      <div><label for="fYear">Start year <small>when the idea first appeared</small></label>
+        <input id="fYear" inputmode="numeric" maxlength="4" required placeholder="e.g. 2014"></div>
+      <div><label for="fLane">Paradigm lane</label><select id="fLane" required></select></div>
+    </div>
+    <label for="fEra">Era and author(s) <small>optional</small></label>
+    <input id="fEra" maxlength="80" placeholder="e.g. 2014 · Lipmanowicz & McCandless">
+    <label for="fSource">Source <small>the work where it first appeared</small></label>
+    <textarea id="fSource" maxlength="300" required placeholder="Author, title, year"></textarea>
+    <label for="fTags">Taglines <small>1 to 3 short phrases in your own words, one per line</small></label>
+    <textarea id="fTags" required></textarea>
+    <label for="fWhy">What it changes in practice</label>
+    <textarea id="fWhy" maxlength="400" required></textarea>
+    <label>Lineage <small>optional: what it builds on, borrows from, or reacts against</small></label>
+    <div id="fLinks"></div>
+    <button class="btn" type="button" id="fAddLink" style="margin-top:8px">+ Add a link</button>
+    <ul class="errors" id="fErrors" aria-live="assertive"></ul>
+    <div class="btns">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Add to my map</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="map-lib.js"></script>
 <script>
 const DATA = /*__DATA__*/null;
+const CONFIG = /*__CONFIG__*/null;
 
-const PARADIGMS = {
-  humanistic:{label:"Humanistic / process", color:"var(--humanistic)"},
-  psychodynamic:{label:"Psychodynamic", color:"var(--psychodynamic)"},
-  systems:{label:"Systems & learning", color:"var(--systems)"},
-  dialogic:{label:"Dialogic & complexity", color:"var(--dialogic)"},
-  practice:{label:"Practice / applied", color:"var(--practice)"}
-};
+const PARADIGMS = MapLib.PARADIGMS;
 const LANES = ["humanistic","psychodynamic","systems","dialogic","practice"];
 const BANDS = [
   {id:"roots", title:"Roots (to 1950s)"},
@@ -142,10 +218,18 @@ const BANDS = [
   {id:"modern", title:"Modern practice (1980s–now)"}
 ];
 
-const NODES = DATA.nodes;
-const EDGES = DATA.edges.map(e => [e.from, e.to, e.type]);
-const EDGE_LABEL = {inh:"inherited from", loo:"loosely inspired by", rea:"reacted against"};
-const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+// The public map plus this visitor's own nodes, which live only in their browser.
+const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+const noStore = {getItem: () => null, setItem: () => { throw new Error("storage unavailable"); }};
+let mine = MapLib.loadLocal(store || noStore, DATA.nodes);
+let NODES = [], EDGES = [], byId = {};
+function rebuildData(){
+  NODES = DATA.nodes.concat(mine.map(m => m.node));
+  EDGES = DATA.edges.concat(...mine.map(m => m.edges)).map(e => [e.from, e.to, e.type]);
+  byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+}
+rebuildData();
+const EDGE_LABEL = MapLib.EDGE_LABEL;
 const state = {view:"timeline", lens:false, p:null, q:"", sel:null};
 const panel = document.getElementById("panel");
 const svg = document.getElementById("timeline");
@@ -165,7 +249,7 @@ function matches(n){
 function edgeVisible(e){ return visible(byId[e[0]]) && visible(byId[e[1]]); }
 
 const PX = 26, X0 = 20, PW = 200, PH = 30, ROW = 40, PAD = 14, AXIS = 40;
-const YEAR_MIN = 1900, YEAR_MAX = 2020;
+let YEAR_MIN = 1900, YEAR_MAX = 2020;
 const xOf = y => X0 + (y - YEAR_MIN) * PX;
 
 function layoutTimeline(){
@@ -198,6 +282,7 @@ function el(tag, attrs, parent){
 }
 
 function drawTimeline(){
+  ({min: YEAR_MIN, max: YEAR_MAX} = MapLib.yearRange(NODES));
   const L = layoutTimeline();
 
   axisSvg.innerHTML = "";
@@ -251,12 +336,12 @@ function drawTimeline(){
   NODES.forEach(n => {
     const p = L.pos[n.id];
     if (!p || !visible(n)) return;
-    const g = el("g", {class:"pill" + (n.bridge ? " bridge" : ""), "data-id":n.id}, svg);
+    const g = el("g", {class:"pill" + (n.bridge ? " bridge" : "") + (n.local ? " local" : ""), "data-id":n.id}, svg);
     g.style.setProperty("--c", PARADIGMS[n.p].color);
     el("rect", {x:p.x, y:p.y, width:p.w, height:p.h, rx:15}, g);
     const t = el("text", {x:p.x + 12, y:p.y + p.h/2 + 4}, g);
     t.textContent = n.name.length > 27 ? n.name.slice(0, 26) + "…" : n.name;
-    const tt = el("title", {}, g); tt.textContent = `${n.name} · ${n.era}`;
+    const tt = el("title", {}, g); tt.textContent = `${n.name} · ${n.era}` + (n.local ? " · your node" : "");
     g.addEventListener("click", () => select(n.id));
     if (!matches(n)) g.classList.add("dim");
   });
@@ -282,16 +367,16 @@ function buildCards(){
     const h = document.createElement("h2"); h.textContent = b.title; col.appendChild(h);
     NODES.filter(n => n.band === b.id).sort((x,y) => x.y - y.y).forEach(n => {
       const btn = document.createElement("button");
-      btn.className = "node" + (n.bridge ? " bridge" : "");
+      btn.className = "node" + (n.bridge ? " bridge" : "") + (n.local ? " local" : "");
       btn.style.setProperty("--c", PARADIGMS[n.p].color);
       btn.dataset.id = n.id;
       btn.setAttribute("aria-selected", "false");
       const s1 = document.createElement("span"); s1.className = "name"; s1.textContent = n.name;
       const s2 = document.createElement("span"); s2.className = "era"; s2.textContent = n.era;
       btn.append(s1, s2);
-      if (n.bridge || n.tech) {
+      if (n.bridge || n.tech || n.local) {
         const s3 = document.createElement("span"); s3.className = "note";
-        s3.textContent = [n.bridge ? "bridge work" : "", n.tech ? "tech" : ""].filter(Boolean).join(" · ");
+        s3.textContent = [n.bridge ? "bridge work" : "", n.tech ? "tech" : "", n.local ? "your node" : ""].filter(Boolean).join(" · ");
         btn.appendChild(s3);
       }
       btn.addEventListener("click", () => select(n.id));
@@ -356,6 +441,12 @@ function select(id){
   const m = document.createElement("div"); m.className = "meta";
   m.textContent = n.era + " · " + PARADIGMS[n.p].label + (n.bridge ? " · bridge work" : "") + (n.tech ? " · tech" : "");
   panel.append(h, m);
+  if (n.local) {
+    const note = document.createElement("p"); note.className = "rel";
+    const b = document.createElement("span"); b.className = "badge mine"; b.textContent = "your node";
+    note.append(b, document.createTextNode("Saved in this browser only. Propose it to have it reviewed for the public map."));
+    panel.appendChild(note);
+  }
 
   const add = (title) => { const h4 = document.createElement("h4"); h4.textContent = title; panel.appendChild(h4); };
   const para = (txt) => { const p = document.createElement("p"); p.style.margin = "0"; p.textContent = txt; panel.appendChild(p); };
@@ -376,10 +467,12 @@ function select(id){
     para("No mapped lineage links yet.");
   }
 
-  add("Tension with");
-  const tw = document.createElement("div");
-  n.tension.forEach(t => tw.appendChild(linkChip(t)));
-  panel.appendChild(tw);
+  if (n.tension.length) {
+    add("Tension with");
+    const tw = document.createElement("div");
+    n.tension.forEach(t => tw.appendChild(linkChip(t)));
+    panel.appendChild(tw);
+  }
 
   const works = n.works.filter(w => state.lens || !w.tech);
   if (works.length) {
@@ -402,11 +495,42 @@ function select(id){
       "Start here: " + n.start, "In practice: " + n.change,
       "Inherited from: " + (inh.map(i => byId[i].name).join("; ") || "none mapped"),
       "Loosely inspired by: " + (loo.map(i => byId[i].name).join("; ") || "none mapped"),
-      "Tension with: " + n.tension.map(t => byId[t].name).join("; ")];
+      "Tension with: " + (n.tension.map(t => byId[t].name).join("; ") || "none mapped")];
     try { await navigator.clipboard.writeText(lines.join("\n")); copy.textContent = "Copied"; }
     catch (err) { copy.textContent = "Copy not available here"; }
   });
-  panel.appendChild(copy);
+  const actions = document.createElement("div"); actions.className = "actions";
+  actions.appendChild(copy);
+  if (n.local) {
+    const entry = mine.find(m => m.node.id === n.id);
+    const propose = document.createElement("a");
+    propose.className = "btn primary";
+    propose.textContent = "Propose for the public map";
+    propose.href = MapLib.issueUrl(n, entry ? entry.edges : [], NODES, CONFIG.repo);
+    propose.target = "_blank"; propose.rel = "noopener";
+    propose.title = "Opens a pre-filled request on GitHub. A reviewer checks the source before it reaches the map.";
+    const remove = document.createElement("button");
+    remove.className = "btn"; remove.type = "button";
+    remove.textContent = "Remove from my map";
+    remove.addEventListener("click", () => {
+      if (!confirm(`Remove "${n.name}" from your map? This can't be undone.`)) return;
+      mine = mine.filter(m => m.node.id !== n.id)
+        .map(m => ({node: m.node, edges: m.edges.filter(e => e.from !== n.id)}));
+      MapLib.saveLocal(store || noStore, mine);
+      afterMineChanged(null);
+    });
+    actions.append(propose, remove);
+  }
+  panel.appendChild(actions);
+}
+
+function afterMineChanged(selectId){
+  rebuildData();
+  buildCards();
+  state.sel = null;
+  render();
+  if (selectId) select(selectId);
+  else panel.innerHTML = "<p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p>";
 }
 
 function setView(v){
@@ -435,6 +559,152 @@ document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () =
   render();
 }));
 document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+
+document.querySelectorAll("dialog [data-close]").forEach(b =>
+  b.addEventListener("click", () => b.closest("dialog").close()));
+
+// ── Ask the map ─────────────────────────────────────────────────────────────
+// Posts to /api/ask, which holds every limit (bot check, rate, budget, size).
+// Answers are shown as text only; node ids in brackets become links.
+const askDlg = document.getElementById("askDlg");
+const askForm = document.getElementById("askForm");
+const askQ = document.getElementById("askQ");
+const askOut = document.getElementById("askOut");
+const askGo = document.getElementById("askGo");
+const askCount = document.getElementById("askCount");
+let tsToken = "", tsWidget = null, tsLoading = false;
+
+function showAnswer(text, isErr){
+  askOut.className = "answer" + (isErr ? " err" : "");
+  askOut.textContent = "";
+  if (isErr) { askOut.textContent = text; return; }
+  MapLib.answerSegments(text, NODES).forEach(s => {
+    if (!s.id) { askOut.appendChild(document.createTextNode(s.text)); return; }
+    const b = linkChip(s.id);
+    b.type = "button";
+    b.textContent = s.text;
+    b.addEventListener("click", () => askDlg.close());
+    askOut.appendChild(b);
+  });
+}
+const sentence = s => { s = String(s || ""); return s ? s[0].toUpperCase() + s.slice(1) + "." : s; };
+
+function ensureTurnstile(){
+  if (tsWidget !== null || tsLoading) return;
+  tsLoading = true;
+  window.onTurnstileLoad = () => {
+    tsWidget = window.turnstile.render("#turnstile", {
+      sitekey: CONFIG.turnstileSiteKey,
+      callback: t => { tsToken = t; },
+      "expired-callback": () => { tsToken = ""; },
+      "error-callback": () => { tsToken = ""; }
+    });
+  };
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit";
+  s.async = true;
+  s.onerror = () => { tsLoading = false; showAnswer("The bot check couldn't load. Check your connection and try again.", true); };
+  document.head.appendChild(s);
+}
+
+document.getElementById("openAsk").addEventListener("click", () => {
+  askDlg.showModal();
+  if (!CONFIG.turnstileSiteKey) {
+    askGo.disabled = true;
+    showAnswer("The question box isn't switched on yet. The map itself works as usual.", true);
+    return;
+  }
+  ensureTurnstile();
+  askQ.focus();
+});
+askQ.addEventListener("input", () => { askCount.textContent = `${askQ.value.length} / 500`; });
+
+askForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const question = askQ.value.trim();
+  if (!question || askGo.disabled) return;
+  if (!tsToken) { showAnswer("Complete the check above, then ask again.", true); return; }
+  askGo.disabled = true;
+  askOut.className = "answer";
+  askOut.textContent = "Looking through the map…";
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question, turnstileToken: tsToken})
+    });
+    let body = {};
+    try { body = await res.json(); } catch (err) { /* not JSON */ }
+    if (res.ok && body.answer) showAnswer(body.answer, false);
+    else if (res.ok) showAnswer("The answer came back empty. Try rephrasing the question.", true);
+    else showAnswer(body.error ? sentence(body.error) : "Something went wrong. Try again in a moment.", true);
+  } catch (err) {
+    showAnswer("Couldn't reach the server. Check your connection and try again.", true);
+  } finally {
+    askGo.disabled = false;
+    tsToken = "";  // each bot-check token works once
+    if (window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget);
+  }
+});
+
+// ── Add your node ───────────────────────────────────────────────────────────
+// Saved in this browser only. "Propose for the public map" (in the node's panel)
+// opens the repo's request-to-add issue form, so nothing is written publicly here.
+const addDlg = document.getElementById("addDlg");
+const addForm = document.getElementById("addForm");
+const fLinks = document.getElementById("fLinks");
+const fErrors = document.getElementById("fErrors");
+const fLane = document.getElementById("fLane");
+fLane.append(new Option("Choose a lane…", ""), ...LANES.map(p => new Option(PARADIGMS[p].label, p)));
+
+function addLinkRow(){
+  const row = document.createElement("div"); row.className = "link-row";
+  const from = document.createElement("select");
+  from.setAttribute("aria-label", "Earlier node");
+  from.append(new Option("Earlier node…", ""),
+    ...NODES.slice().sort((a, b) => a.name.localeCompare(b.name)).map(n => new Option(`${n.name} (${n.y})`, n.id)));
+  const type = document.createElement("select");
+  type.setAttribute("aria-label", "Link type");
+  type.append(...Object.entries(EDGE_LABEL).map(([k, v]) => new Option(v, k, k === "loo", k === "loo")));
+  const del = document.createElement("button");
+  del.type = "button"; del.textContent = "×"; del.setAttribute("aria-label", "Remove this link");
+  del.addEventListener("click", () => row.remove());
+  row.append(from, type, del);
+  fLinks.appendChild(row);
+}
+document.getElementById("fAddLink").addEventListener("click", addLinkRow);
+// Errors describe the last attempt; clear them once the visitor starts fixing the form.
+addForm.addEventListener("input", () => { fErrors.innerHTML = ""; });
+
+document.getElementById("openAdd").addEventListener("click", () => {
+  addForm.reset(); fLinks.innerHTML = ""; fErrors.innerHTML = "";
+  addDlg.showModal();
+  document.getElementById("fName").focus();
+});
+
+addForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value;
+  const draft = {
+    name: v("fName"), year: v("fYear"), p: v("fLane"), era: v("fEra"),
+    source: v("fSource"), tagline: v("fTags"), why: v("fWhy"),
+    links: [...fLinks.querySelectorAll(".link-row")].map(r => {
+      const [from, type] = r.querySelectorAll("select");
+      return {from: from.value, type: type.value};
+    })
+  };
+  const r = MapLib.draftToNode(draft, NODES);
+  fErrors.innerHTML = "";
+  if (r.errors.length) {
+    r.errors.forEach(m => { const li = document.createElement("li"); li.textContent = m; fErrors.appendChild(li); });
+    return;
+  }
+  mine = mine.concat([{node: r.node, edges: r.edges}]);
+  const saved = MapLib.saveLocal(store || noStore, mine);
+  addDlg.close();
+  afterMineChanged(r.node.id);
+  if (!saved) alert("Your browser isn't letting this page save, so your node will disappear when you leave. Use \"Propose for the public map\" to keep it.");
+});
 
 buildCards();
 setView("timeline");
