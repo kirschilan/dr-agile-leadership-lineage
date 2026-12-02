@@ -59,7 +59,7 @@ The published artifact still shows the old links until it's retired.
 - [x] Agile split into Scrum (1995) and Agile Manifesto (2001).
 - [x] Question-box UI ("Ask the map") built 2026-12-02. Needs `TURNSTILE_SITE_KEY` in Vercel to switch on.
 - [x] "Add your node" built 2026-12-02: saved in the visitor's browser; "Propose for the public map" opens the request issue form pre-filled.
-- [ ] `claude-haiku-5-5` thinks by default, and thinking counts against `max_tokens` (600). Answers may be cut short. Test once keys are in; if so, set a low effort in `api/ask.js` (test first) rather than raising the cap.
+- [x] Empty answers: seen live 2026-12-02 (bot check passed, answer empty). `claude-haiku-5-5` reasons by default and that used up the 600-token cap. Fixed by turning reasoning off in `api/ask.js`; the cap is unchanged.
 - [ ] Add Turnstile, Upstash, and Anthropic keys in Vercel; set the Console spend limit.
 - [ ] Set `ALLOWED_ORIGIN` to the production domain.
 - [ ] Add the usability and security passes (Copilot) once the site is live.
@@ -73,6 +73,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Suggestions via GitHub issues and pull requests. No public write endpoint.
 - 2026-12-02: Definition of Done and test-first workflow adopted, modelled on `team-pulse-survey`.
 - 2026-12-02: Cynefin node anchored on Snowden (1999), not Weick. Agile split into Scrum (1995) and Agile Manifesto (2001). Owner decisions.
+- 2026-12-02: Question box turns the model's reasoning down (`thinking: disabled` for the default Haiku 5.5; the accepted option per model for overrides, after Codex review of PR #5), so the 600-token output cap goes to the answer. Tightens, doesn't loosen, the limits. Empty replies now return an error (cost still counted); answers cut at the cap say so; refusals are reported.
 - 2026-12-02: `ASK_PRICE_*` set to the `claude-haiku-5-5` prices (0.10 / 0.50 per million tokens). Anthropic key on the owner's individual account.
 
 ## Session log
@@ -83,3 +84,4 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Codex review of PR #1: budget now described as a soft cutoff on recorded spend, with the Console limit as the hard cap; `agile → lean-sw` changed from `inh` to `loo` for lack of an explicit source.
 - 2026-12-02: Added "Ask the map" and "+ Add your node" to the page. Logic in `public/map-lib.js` with `tests/map-lib.test.js`; the build passes the public Turnstile site key into the page. Checked in a headless browser with Turnstile and `/api/ask` stubbed: add, reload, propose link, remove, ask, error messages, phone width.
 - 2026-12-02: Codex review of PR #2: the timeline now widens to fit any node year (form allows from 1800); proposals leave out links from the visitor's own unpublished nodes and list them as a note instead. Bring-your-own-AI node drafting logged as backlog issue #3.
+- 2026-12-02: Question box live end to end after fixing two setup issues: `TURNSTILE_SITE_KEY` missing at build, and testing on a deployment URL instead of the production hostname (Turnstile error 110200). First real question came back empty; fixed in `api/ask.js` with tests for the model's reply.

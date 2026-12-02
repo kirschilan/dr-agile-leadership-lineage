@@ -28,8 +28,21 @@ const SYSTEM = [
   "Answer from the map first and cite node ids in parentheses, e.g. (senge). Show the path through the lineage when relevant.",
   "If you use general knowledge outside the map, put it under a heading 'Beyond the map (unverified)' and say so.",
   "If the map has no connection, say it is not mapped yet and name the nearest nodes.",
-  "Do not invent citations, dates, or works. Keep answers under 350 words."
+  "Do not invent citations, dates, or works. Keep answers under 350 words.",
+  "Do not include internal or system XML tags in your response."
 ].join("\n");
+
+// Hidden reasoning would spend the output cap before any answer text is written
+// (seen live as empty answers), and map look-ups don't need it. Models differ in
+// how it is turned down, and some reject options others need, so each model gets
+// only what it accepts. An unrecognised ASK_MODEL gets no reasoning options.
+const REASONING_OFF = ["claude-haiku-5-5", "claude-sonnet-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7"];
+function reasoningOptions(model) {
+  if (REASONING_OFF.includes(model)) return { thinking: { type: "disabled" } };
+  if (model === "claude-sonnet-5-5") return { thinking: { type: "between_tools" } };
+  if (model === "claude-opus-5-5" || /^claude-(fable|mythos)-/.test(model)) return { output_config: { effort: "low" } };
+  return {};
+}
 
 function mapContext() {
   const raw = fs.readFileSync(path.join(__dirname, "..", "data", "nodes.json"), "utf8");
@@ -126,6 +139,7 @@ module.exports = async function handler(req, res) {
     body: JSON.stringify({
       model: MODEL,
       max_tokens: MAX_OUTPUT_TOKENS,
+      ...reasoningOptions(MODEL),
       system: SYSTEM,
       messages: [{
         role: "user",
@@ -136,12 +150,22 @@ module.exports = async function handler(req, res) {
   if (!apiRes.ok) return send(res, 502, { error: "the model is unavailable right now" });
 
   const data = await apiRes.json();
-  const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n");
+  const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+  // Every paid call counts against the budget, including ones that produce no answer.
   const cost = ((data.usage?.input_tokens || 0) * PRICE_IN + (data.usage?.output_tokens || 0) * PRICE_OUT) / 1e6;
   try {
     await redis([["INCRBY", monthKey, Math.ceil(cost * 1e6)], ["EXPIRE", monthKey, 60 * 60 * 24 * 40]]);
   } catch { /* usage logging failed; the answer is still returned */ }
 
+  if (data.stop_reason === "refusal") {
+    return send(res, 422, { error: "the model declined to answer this question; try asking it differently" });
+  }
+  if (!text) {
+    return send(res, 502, { error: "the model returned no answer; try a shorter or more specific question" });
+  }
+  if (data.stop_reason === "max_tokens") {
+    return send(res, 200, { answer: text + "\n\n(Answer cut short at the length limit. Ask a narrower question for the rest.)" });
+  }
   return send(res, 200, { answer: text });
 };
 
