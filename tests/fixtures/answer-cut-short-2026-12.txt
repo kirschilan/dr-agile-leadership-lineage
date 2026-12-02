@@ -1,0 +1,10 @@
+Here are three resources from the map that suit a workshop on agile self-organizing teams, with the lineage reasoning for each.
+
+**1. Scrum Guide (Schwaber & Sutherland, 2010) (scrum; works: "Schwaber & Sutherland, The Scrum Guide (2010)")**
+Scrum is the map's clearest case of a self-organizing team: "a small cross-functional team owns the work" and works in "short, fixed-length cycles" (Scrum). It is the most direct practical text for participants to read and test. It also sits downstream of Schwaber's 1995 workshop paper (Scrum), so you can show how the practice was first named before it was codified.
+
+**2. Agile Manifesto (Beck et al., 2001) (agile; works: "Minnaar & de Morree, Corporate Rebels (2020)" as an applied follow-on)**
+The manifesto is the values anchor: "Respond to change over following a plan" and "Value people and working results over process." The map shows it moving from Scrum (scrum → agile) and feeding into DevOps and lean software (agile → lean-sw, agile → devops). For a workshop, it gives a shared vocabulary and a point to debate: does the team's autonomy follow from these values or from the practices?
+
+**3. Psychological Safety (Edmondson, 1999) (edmondson; works: "Lencioni, The Five Dysfunctions of a Team (2002)")**
+Self-organization fails without voice. Edmondson's paper argues that "teams learn when speaking up is safe," and the map links it to team design (Psychological safety). Pairing it with Lencioni's applied book gives participants a practical bridge from theory to team behaviour. Its lineage through Argyris and McGregor (argyris → edmondson, mcgregor → edmondson) also shows that the idea has roots

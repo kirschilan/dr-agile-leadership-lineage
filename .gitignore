@@ -5,3 +5,4 @@ public/index.html
 !.env.example
 .vercel
 .DS_Store
+evals/out/

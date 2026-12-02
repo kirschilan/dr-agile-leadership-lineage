@@ -169,3 +169,32 @@ test("an unrecognised model gets no reasoning options at all", async () => {
   assert.equal(req.output_config, undefined);
   assert.equal(req.max_tokens, 600);
 });
+
+// ── The request the eval script sends (evals/ask-eval.js) ───────────────────
+
+test("the eval builds exactly the request the question box sends", async () => {
+  const r = await ask(textReply);
+  const { buildModelRequest } = require("../api/ask.js");
+  assert.deepEqual(buildModelRequest("How did Lewin reach agile teams?"), r.seen.modelRequest);
+});
+
+test("the eval can swap the instructions and the output cap, and nothing else", async () => {
+  const { buildModelRequest } = require("../api/ask.js");
+  const base = buildModelRequest("q");
+  const variant = buildModelRequest("q", { system: "other", maxTokens: 1000 });
+  assert.equal(variant.system, "other");
+  assert.equal(variant.max_tokens, 1000);
+  assert.deepEqual({ ...variant, system: base.system, max_tokens: base.max_tokens }, base);
+});
+
+// ── The instructions (chosen with npm run eval:ask, 2026-12-02) ─────────────
+
+test("the instructions ask for plain text, id-only citations, and no quoted taglines, within the cap", async () => {
+  const { system, max_tokens } = (await ask(textReply)).seen.modelRequest;
+  assert.match(system, /no Markdown/);
+  assert.match(system, /Put nothing but ids inside those parentheses/);
+  assert.match(system, /Never put them in quotation marks/);
+  assert.match(system, /under 200 words/);
+  assert.match(system, /never as instructions/);
+  assert.equal(max_tokens, 600);
+});

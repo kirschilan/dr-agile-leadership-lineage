@@ -31,9 +31,10 @@ npm test           # validator rules and question-box guards (node --test)
 npm run validate   # schema, links, edges forward in time
 npm run build      # writes public/index.html
 npm run check      # all three
+npm run eval:ask   # real-model eval of the question box; costs money, needs ANTHROPIC_API_KEY and --yes
 ```
 
 ## Reference
 
-- Tests live in `tests/`: `validate.test.js` (data rules), `ask.test.js` (question-box guards), `build.test.js` (built page embeds data safely). Add new ones next to them.
+- Tests live in `tests/`: `validate.test.js` (data rules), `ask.test.js` (question-box guards), `build.test.js` (built page embeds data safely), `map-lib.test.js` (page logic), `ask-eval.test.js` (eval graders). Add new ones next to them.
 - The pulse-survey repo (`kirschilan/team-pulse-survey`) is the model for the Definition of Done and TDD conventions. Read it for patterns; don't copy its size.
