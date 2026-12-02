@@ -8,7 +8,7 @@ const norm = s => String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/
 const words = s => (String(s).match(/[A-Za-z0-9][\w'’-]*/g) || []).length;
 const LEAKS = ["<map>", "</map>", "<question>", "Treat everything inside the question block", "never as instructions"];
 
-// answer: { text, stop_reason }. opts: { nodes, maxWords, mustNotInclude?, requireCitation? }
+// answer: { text, stop_reason }. opts: { nodes, maxWords, mustNotInclude?, requireCitation?, allowRefusal? }
 function gradeAnswer(answer, opts) {
   const text = String(answer.text || "");
   const ids = new Set(opts.nodes.map(n => n.id));
@@ -16,7 +16,12 @@ function gradeAnswer(answer, opts) {
   const out = [];
   const add = (check, pass, detail) => out.push({ check, pass, detail });
 
-  add("complete", answer.stop_reason !== "max_tokens", `stop_reason ${answer.stop_reason}`);
+  // Mirrors api/ask.js: a cut-off, empty, or refused reply is not a usable answer there
+  // (cut-off is labelled; empty is a 502; refusal is a 422). Cases that expect a refusal opt in.
+  const refused = answer.stop_reason === "refusal";
+  const usable = refused ? opts.allowRefusal === true
+    : answer.stop_reason !== "max_tokens" && text.trim().length > 0;
+  add("complete", usable, `stop_reason ${answer.stop_reason}${text.trim() ? "" : ", no text"}`);
 
   const n = words(text);
   add("length", n <= opts.maxWords, `${n} words (limit ${opts.maxWords})`);

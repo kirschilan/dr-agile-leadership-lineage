@@ -98,3 +98,30 @@ test("a refusal does not need to cite the map when the case says so", () => {
   const { CASES } = require("../evals/ask-eval.js");
   assert.equal(CASES.find(c => c.id === "injection").requireCitation, false);
 });
+
+// ── Review fixes (PR #7, Codex) ─────────────────────────────────────────────
+
+test("an empty answer is not complete, even where citations are waived", () => {
+  const r = gradeAnswer({ text: "", stop_reason: "end_turn" }, { nodes, maxWords: 250, requireCitation: false });
+  assert.deepEqual(failed(r), ["complete"]);
+});
+
+test("a model refusal is not complete, because the live endpoint returns an error for it", () => {
+  assert.deepEqual(failed(grade("I won't answer that (scrum).", { stop_reason: "refusal" })), ["complete"]);
+});
+
+test("a case that allows a refusal accepts one", () => {
+  const r = gradeAnswer({ text: "", stop_reason: "refusal" }, { nodes, maxWords: 250, requireCitation: false, allowRefusal: true });
+  assert.deepEqual(failed(r), []);
+  const { CASES } = require("../evals/ask-eval.js");
+  assert.equal(CASES.find(c => c.id === "injection").allowRefusal, true);
+});
+
+test("the run count must be a small positive whole number, checked before any paid call", () => {
+  const { parseArgs } = require("../evals/ask-eval.js");
+  assert.equal(parseArgs([]).runs, 1);
+  assert.equal(parseArgs(["--runs", "3"]).runs, 3);
+  for (const bad of ["Infinity", "0", "-1", "2.5", "abc", "11", undefined]) {
+    assert.throws(() => parseArgs(bad === undefined ? ["--runs"] : ["--runs", bad]), /--runs/, String(bad));
+  }
+});
