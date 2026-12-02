@@ -10,9 +10,9 @@ The planning happened in a long chat. This section carries the decisions across.
 
 1. ~~Run `npm run check` on a fresh clone.~~ Done 2026-12-02.
 2. Connect the repo to a Vercel project and set the environment variables in `.env.example`.
-3. Set the Anthropic Console spend limit at or below `ASK_MONTHLY_BUDGET_USD`.
+3. ~~Set the Anthropic Console spend limit at or below `ASK_MONTHLY_BUDGET_USD`.~~ Done (owner, 2026-12-02).
 4. Deploy, then check the page: timeline scroll lock, horizontal scroll, filters, search, cards view, tech lens.
-5. Verify the start year and citation of every node (see Open items).
+5. ~~Verify the start year and citation of every node.~~ Done 2026-12-02 (see Decisions log).
 6. Retire the published artifact (`https://claude.ai/artifact/1NMbzxSGaJqL1v42QnASa6`) once the Vercel site is live, and point people to the new URL.
 
 **Decisions already made (don't re-open without a logged reason):**
@@ -54,19 +54,22 @@ The published artifact still shows the old links until it's retired.
 
 ## Open items
 
-- [ ] Verify start years and citations for every node before workshop use. First pass done 2026-12-02 from general knowledge; a source check is still needed before workshop use.
+- [x] Verify start years and citations for every node. Source check done 2026-12-02: four nodes corrected (Follett, Lewin, SECI, Sociocracy); see Decisions log.
 - [x] Sociocracy "start here" replaced with Endenburg (1998).
 - [x] Agile split into Scrum (1995) and Agile Manifesto (2001).
 - [x] Question-box UI ("Ask the map") built 2026-12-02. Needs `TURNSTILE_SITE_KEY` in Vercel to switch on.
 - [x] "Add your node" built 2026-12-02: saved in the visitor's browser; "Propose for the public map" opens the request issue form pre-filled.
 - [x] Empty answers: seen live 2026-12-02 (bot check passed, answer empty). `claude-haiku-5-5` reasons by default and that used up the 600-token cap. Fixed by turning reasoning off in `api/ask.js`; the cap is unchanged.
 - [x] Answer cut short at the 600-token cap (seen live 2026-12-02). Not the cap: the instructions let answers run long, with Markdown, mixed citation brackets, and map taglines presented as authors' quotes. Fixed with revised instructions chosen by `npm run eval:ask`; the cap stays at 600.
-- [ ] Add Turnstile, Upstash, and Anthropic keys in Vercel; set the Console spend limit.
-- [ ] Set `ALLOWED_ORIGIN` to the production domain.
+- [x] Turnstile and Anthropic keys in Vercel: confirmed working by the owner 2026-12-02.
+- [x] Upstash key in Vercel and the Console spend limit: confirmed by the owner 2026-12-02.
+- [x] `ALLOWED_ORIGIN` set to the production domain (owner, 2026-12-02).
 - [ ] Add the usability and security passes (Copilot) once the site is live.
 
 **Backlog** (not scheduled):
 - Draft a node with your own AI: copy the map, paste the proposal back into the Add form. [Issue #3](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/3).
+
+- [x] Made-up ids and lineage links (seen live 2026-12-02): checked by hand over two 3-run evals (84 answers), the model made up one link in total, under either prompt. The extra prompt lines did not help and were dropped (see Decisions log). Graders now catch both problems if they come back.
 
 ## Decisions log
 
@@ -79,6 +82,8 @@ The published artifact still shows the old links until it's retired.
 
 - 2026-12-02: `evals/ask-eval.js` calls the real model and costs the owner (about 2 cents per run of 18 calls on Haiku 5.5). It stays out of `npm test`, `npm run check`, and CI, does nothing without `--yes`, and builds each request with `api/ask.js`'s own `buildModelRequest`. Only its graders are unit-tested.
 - 2026-12-02: Question-box instructions revised (plain text, ids only inside citation brackets, taglines never quoted as an author's words, under 200 words). Eval on Haiku 5.5, one run per case: the previous prompt failed 2 of 6 on the cap, 6 of 6 on Markdown, 3 of 6 on citations, 2 of 6 on quoted taglines; the revised prompt passed all but one quoted-tagline case. Longest revised answer used 378 of 600 output tokens, so the cap stays at 600: no limit changed. Haiku 5.5 uses about 2.2 output tokens per word, so 600 tokens is about 270 words.
+- 2026-12-02: Prompt lines for "name (id)" citations and edge-only links (PR #9) tried and dropped. Three 3-run evals showed no gain over the live prompt (last run: 15/21 answers passed every check, against 16/21 live), and a hand check found the live prompt makes up links rarely (1 in 84 answers). A map-format change (per-node neighbour lists) was considered and not built: no measured problem to fix. PR #9 ships as eval tooling only; the live prompt is unchanged.
+- 2026-12-02: Source check of all 41 nodes' start years and citations, with web sources for the doubtful ones. Changed: Follett (start now cites the 1925 lecture "Constructive Conflict", collected in Dynamic Administration, 1941); Lewin 1945 → 1936 (no 1945 work; field theory is first set out systematically in Principles of Topological Psychology, 1936, and action research in his 1946 Journal of Social Issues paper; 1936 per Codex review of PR #10); SECI 1995 → 1991 (Nonaka's 1991 HBR article; SECI named in his 1994 Organization Science paper; the 1995 book came after); Sociocracy (cites the 1981 Dutch original; sources disagree on 1988 or 1998 for the English translation, 1998 kept). No edge changed; all still run forward in time. Checked and left as is: Mayo 1924 (Hawthorne studies began 1924, Mayo's book 1933), Owen (User's Guide dated 1992 on Owen's site, 1993–94 elsewhere), Scrum 1995 (OOPSLA presentation; printed 1997), Dynamic Administration 1941, Bushe & Marshak 2009.
 
 ## Session log
 
@@ -92,3 +97,6 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Added a standalone eval for the question box (`npm run eval:ask`): six questions (workshop, lineage path, unmapped topic, prompt injection, quote bait, comparison) × three variants (current instructions at 600 tokens, revised at 600, revised at 1,000), scored by `evals/ask-graders.js`. The live cut-short answer is a test fixture and fails five checks. Not run yet: no Anthropic key in the cloud session.
 - 2026-12-02: Owner ran the eval (about $0.02). Shipped the revised instructions in `api/ask.js`; the eval now compares production with the previous prompt as a baseline. The injection case no longer needs a map citation, since a refusal need not cite a node.
 - 2026-12-02: Codex review of PR #7: `--runs` must be a whole number from 1 to 10, checked before any paid call (`Infinity` was accepted); the eval's "complete" check now fails empty answers and refusals, as the live endpoint does, except where a case allows a refusal (the injection case).
+- 2026-12-02: Follow-up to PR #7: instructions now require every mentioned node to be cited by a real id and links only where the map's edges connect the nodes. New graders `invented-ids` and `invented-links` (a passage that claims a lineage must connect each node it mentions to another by an edge or path; "does not link" is not a claim). New eval case `link-bait`; the baseline is now the prompt live from PR #7. The live answer is a fixture and fails both new checks.
+- 2026-12-02: Owner's 3-run eval of PR #9 (about $0.05). Hand check of the 11 flagged answers against the data: 6 were grader false alarms (refusals naming PWNED, negated "does not link", nodes named by surname or bare id, links the map records as `tension`), 1 was a real made-up link (Holacracy and Laloux "linked to scrum's lineage"), and 4 production answers wrote ids outside the brackets ("gtg (Level 5 leadership)"), caused by the new "cite every node by its id" line. Graders fixed with those answers as judged fixtures; the citation line now spells out "name (id)". `--regrade` re-scores a saved report with the current graders, no model calls. Owner to re-run before merge.
+- 2026-12-02: Owner's third 3-run eval: the 6 remaining link flags were all grader false alarms (every claim backed by an edge, path or tension). Prompt reverted to the live one. The link check now judges each link word in a sentence on its own, takes the nearest node before it as the subject, stops at clause breaks, and uses the previous sentence only for "It ..." or "Linked to ..." openings. 15 hand-judged real answers are grader fixtures.
