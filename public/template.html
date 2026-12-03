@@ -30,9 +30,17 @@ input[type=search]{flex:1;min-width:180px;max-width:280px;padding:6px 10px;borde
 .lgd[aria-pressed="false"] svg{opacity:.3}
 .lgd[aria-pressed="false"] .lbl{text-decoration:line-through}
 .vcount{margin-left:auto;font-size:12px;color:var(--muted)}
-.tracechip{font-size:12px;border:1px solid var(--ink);border-radius:999px;padding:2px 4px 2px 10px;background:var(--card);display:inline-flex;align-items:center;gap:4px}
-.tracechip[hidden]{display:none}
-.tracechip button{border:0;background:none;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);padding:0 4px;line-height:1}
+.lenses{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.lenses[hidden]{display:none}
+.lenses h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px;font-weight:600}
+.lenses .opts{display:flex;flex-wrap:wrap;gap:6px}
+.lenses .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.active{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;font-size:12px}
+.active[hidden]{display:none}
+.active .lbl{color:var(--muted)}
+.fchip{font-size:12px;border:1px solid var(--ink);border-radius:999px;padding:2px 4px 2px 10px;background:var(--card);display:inline-flex;align-items:center;gap:4px}
+.fchip button{border:0;background:none;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);padding:0 4px;line-height:1}
+.clearall{border:0;background:none;font:inherit;font-size:12px;color:var(--ink);text-decoration:underline;cursor:pointer;padding:2px 4px}
 .actions .depth{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 main{max-width:1400px;margin:0 auto;padding:12px 32px 8px}
 .tl-wrap{position:relative;height:min(72vh,760px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
@@ -121,33 +129,40 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <body>
 <div class="top">
   <h1>Leadership & Organization Lineage</h1>
-  <p class="sub">Time runs left to right. Lanes are paradigms. Solid lines show direct inheritance, dashed lines loose inspiration, and red dotted lines a reaction against. Click a line type in the legend to show or hide it. Scroll inside the map: the years and paradigm lanes stay in place. Click any node for its reading, taglines, and lineage. The tech lens adds software and DevOps threads.</p>
+  <p class="sub">Time runs left to right. Lanes are paradigms. Solid lines show direct inheritance, dashed lines loose inspiration, and red dotted lines a reaction against. Click a line type in the legend to show or hide it, and open Lenses to pick lanes, eras, bridge works or tech threads. Scroll inside the map: the years and paradigm lanes stay in place. Click any node for its reading, taglines, and lineage.</p>
   <div class="toolbar">
     <div class="controls">
       <button class="tog" id="vTimeline" aria-pressed="true">Timeline</button>
       <button class="tog" id="vCards" aria-pressed="false">Cards</button>
       <span class="sep"></span>
-      <button class="tog" id="lens" aria-pressed="false">Tech lens: off</button>
-      <span class="sep"></span>
-      <button class="chip" data-p="humanistic" aria-pressed="false"><span class="dot" style="background:var(--humanistic)"></span>Humanistic</button>
-      <button class="chip" data-p="psychodynamic" aria-pressed="false"><span class="dot" style="background:var(--psychodynamic)"></span>Psychodynamic</button>
-      <button class="chip" data-p="systems" aria-pressed="false"><span class="dot" style="background:var(--systems)"></span>Systems</button>
-      <button class="chip" data-p="dialogic" aria-pressed="false"><span class="dot" style="background:var(--dialogic)"></span>Dialogic</button>
-      <button class="chip" data-p="practice" aria-pressed="false"><span class="dot" style="background:var(--practice)"></span>Practice</button>
-      <input type="search" id="q" placeholder="Search">
+      <input type="search" id="q" placeholder="Search" aria-label="Search the map">
+      <button class="tog" id="openLenses" type="button" aria-expanded="false" aria-controls="lenses">Lenses ▾</button>
       <span class="sep"></span>
       <button class="tog act" id="openAsk" type="button">Ask the map</button>
       <button class="tog act" id="openAdd" type="button">+ Add your node</button>
       <button class="tog act" id="openSug" type="button">Suggest to the map</button>
+    </div>
+    <div class="lenses" id="lenses" hidden>
+      <div role="group" aria-labelledby="hLanes"><h3 id="hLanes">Lanes</h3><div class="opts" id="lLanes"></div></div>
+      <div role="group" aria-labelledby="hEra"><h3 id="hEra">Era</h3><div class="opts" id="lBands"></div></div>
+      <div role="group" aria-labelledby="hShow"><h3 id="hShow">Show</h3><div class="opts">
+        <button class="tog" type="button" id="lBridge" aria-pressed="false">Bridge works only</button>
+        <button class="tog" type="button" id="lMine" aria-pressed="true">My nodes</button>
+        <button class="tog" type="button" id="lens" aria-pressed="false">Tech threads</button>
+      </div></div>
+      <div role="group" aria-labelledby="hDisp"><h3 id="hDisp">Filtered-out nodes</h3><div class="opts">
+        <button class="tog" type="button" id="lDim" aria-pressed="true">Dim</button>
+        <button class="tog" type="button" id="lHide" aria-pressed="false">Hide</button>
+      </div><p class="hint">Hide also collapses lanes you didn't pick. Search always dims.</p></div>
     </div>
     <div class="legend" role="group" aria-label="Link types: click to show or hide">
       <button class="lgd" type="button" data-link="inh" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--ink)" stroke-width="1.6"/></svg><span class="lbl">inherited from</span></button>
       <button class="lgd" type="button" data-link="loo" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6 4"/></svg><span class="lbl">loosely inspired by</span></button>
       <button class="lgd" type="button" data-link="rea" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--reaction)" stroke-width="2" stroke-dasharray="2 3"/></svg><span class="lbl">reacted against</span></button>
       <span><svg width="36" height="12"><rect x="1" y="1" width="34" height="10" rx="5" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 2"/></svg>bridge work</span>
-      <span class="tracechip" id="traceChip" hidden><span id="traceText"></span><button type="button" id="traceClear" aria-label="Stop tracing">×</button></span>
       <span class="vcount" id="vcount" aria-live="polite"></span>
     </div>
+    <div class="active" id="active" role="group" aria-label="Active filters" hidden></div>
   </div>
 </div>
 
@@ -260,12 +275,7 @@ const CONFIG = /*__CONFIG__*/null;
 
 const PARADIGMS = MapLib.PARADIGMS;
 const LANES = ["humanistic","psychodynamic","systems","dialogic","practice"];
-const BANDS = [
-  {id:"roots", title:"Roots (to 1950s)"},
-  {id:"verticals", title:"1950s–60s verticals"},
-  {id:"bridges", title:"Bridges (1980s–2000s)"},
-  {id:"modern", title:"Modern practice (1980s–now)"}
-];
+const BANDS = MapLib.BANDS;
 
 // The public map plus this visitor's own nodes, which live only in their browser.
 const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
@@ -279,7 +289,8 @@ function rebuildData(){
 }
 rebuildData();
 const EDGE_LABEL = MapLib.EDGE_LABEL;
-const state = {view:"timeline", lens:false, p:null, q:"", sel:null, links:["inh","loo","rea"],
+const state = {view:"timeline", lens:false, q:"", sel:null, links:["inh","loo","rea"],
+  lanes:[], bands:[], bridge:false, mine:true, hide:false,  // the Lenses panel
   trace:null, traceSet:null};  // trace: {id, depth} while tracing a lineage; traceSet: its node ids
 const panel = document.getElementById("panel");
 const svg = document.getElementById("timeline");
@@ -290,21 +301,19 @@ const cardsEl = document.getElementById("cards");
 const NS = "http://www.w3.org/2000/svg";
 
 // Filtering rules live in MapLib (tested); these adapt them to the page's state.
-const filters = () => ({tech: state.lens, links: state.links, q: state.q, p: state.p, trace: state.traceSet});
-const DEPTH_LABEL = {1: "1 step", 2: "2 steps", all: "all steps"};
+const filters = () => ({tech: state.lens, links: state.links, q: state.q, lanes: state.lanes, bands: state.bands,
+  bridge: state.bridge, mine: state.mine, hide: state.hide, trace: state.traceSet,
+  tracing: state.trace && {id: state.trace.id, name: byId[state.trace.id].name, depth: state.trace.depth}});
+const DEPTH_LABEL = MapLib.DEPTH_LABEL;
 // Tracing follows only the links currently on view (link types on, tech lens respected).
 function computeTrace(){
   if (!state.trace || !byId[state.trace.id]) { state.trace = null; state.traceSet = null; }
   else {
-    const base = {tech: state.lens, links: state.links};
+    const base = {tech: state.lens, links: state.links, mine: state.mine};
     const onView = EDGES.map(([from, to, type]) => ({from, to, type}))
       .filter(e => MapLib.edgeShown(e, new Map(NODES.map(n => [n.id, n])), base));
     state.traceSet = MapLib.lineageOf(state.trace.id, onView, state.trace.depth);
   }
-  const chip = document.getElementById("traceChip");
-  chip.hidden = !state.trace;
-  if (state.trace) document.getElementById("traceText").textContent =
-    `Tracing: ${byId[state.trace.id].name} · ${DEPTH_LABEL[state.trace.depth]}`;
 }
 // focusId: the panel control the visitor used. The panel is rebuilt, so focus moves to its replacement.
 function setTrace(t, focusId){
@@ -330,7 +339,7 @@ function layoutTimeline(){
   const pos = {};
   let top = 0;
   const laneBox = {};
-  LANES.forEach(lane => {
+  MapLib.lanesOnView(LANES, filters()).forEach(lane => {
     const items = NODES.filter(n => n.p === lane && visible(n)).sort((a,b) => a.y - b.y);
     const rowEnds = [];
     items.forEach(n => {
@@ -371,7 +380,7 @@ function drawTimeline(){
 
   laneCol.innerHTML = "";
   laneCol.style.height = L.height + "px";
-  LANES.forEach(lane => {
+  MapLib.lanesOnView(LANES, filters()).forEach(lane => {
     const b = L.laneBox[lane];
     const d = document.createElement("div");
     d.className = "lane-label";
@@ -384,7 +393,7 @@ function drawTimeline(){
   svg.innerHTML = "";
   svg.setAttribute("width", L.width);
   svg.setAttribute("height", L.height);
-  LANES.forEach((lane, i) => {
+  MapLib.lanesOnView(LANES, filters()).forEach((lane, i) => {
     const b = L.laneBox[lane];
     el("rect", {x:0, y:b.top, width:L.width, height:b.h, fill: i % 2 ? "transparent" : "rgba(0,0,0,0.025)"}, svg);
     el("line", {x1:0, x2:L.width, y1:b.top, y2:b.top, stroke:"var(--line)"}, svg);
@@ -610,7 +619,6 @@ function select(id){
   actions.append(trace, depth);
   panel.appendChild(actions);
 }
-document.getElementById("traceClear").addEventListener("click", () => setTrace(null));
 
 function afterMineChanged(selectId){
   rebuildData();
@@ -635,28 +643,101 @@ function render(){
   computeTrace();
   if (state.view === "timeline") drawTimeline(); else refreshCards();
   updateCount();
+  syncControls();
 }
 document.querySelectorAll(".lgd").forEach(b => b.addEventListener("click", () => {
   const t = b.dataset.link, on = !state.links.includes(t);
   state.links = on ? state.links.concat(t) : state.links.filter(x => x !== t);
-  b.setAttribute("aria-pressed", String(on));
-  render();
+  refresh();
 }));
 document.getElementById("vTimeline").addEventListener("click", () => setView("timeline"));
 document.getElementById("vCards").addEventListener("click", () => setView("cards"));
-document.getElementById("lens").addEventListener("click", e => {
-  state.lens = !state.lens;
-  e.currentTarget.setAttribute("aria-pressed", String(state.lens));
-  e.currentTarget.textContent = "Tech lens: " + (state.lens ? "on" : "off");
+// ── Lenses ──────────────────────────────────────────────────────────────────
+// Every control changes `state`, then refresh() redraws; render() keeps the controls and chips in step.
+function refresh(){
   render();
-});
-document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
-  const p = c.dataset.p;
-  state.p = state.p === p ? null : p;
-  document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.p === state.p)));
-  render();
-}));
+  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel);
+}
+const toggleIn = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v);
+const lensBtn = (label, onClick, dot) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", "false");
+  if (dot) { const d = document.createElement("span"); d.className = "dot"; d.style.background = dot; b.appendChild(d); }
+  b.append(label);
+  b.addEventListener("click", onClick);
+  return b;
+};
+const laneBtns = LANES.map(p => { const b = lensBtn(PARADIGMS[p].label, () => { state.lanes = toggleIn(state.lanes, p); refresh(); }, PARADIGMS[p].color); b.dataset.p = p; return b; });
+document.getElementById("lLanes").append(...laneBtns);
+const bandBtns = BANDS.map(x => { const b = lensBtn(x.title, () => { state.bands = toggleIn(state.bands, x.id); refresh(); }); b.dataset.band = x.id; return b; });
+document.getElementById("lBands").append(...bandBtns);
+document.getElementById("lBridge").addEventListener("click", () => { state.bridge = !state.bridge; refresh(); });
+document.getElementById("lMine").addEventListener("click", () => { state.mine = !state.mine; refresh(); });
+document.getElementById("lens").addEventListener("click", () => { state.lens = !state.lens; refresh(); });
+document.getElementById("lDim").addEventListener("click", () => { state.hide = false; refresh(); });
+document.getElementById("lHide").addEventListener("click", () => { state.hide = true; refresh(); });
 document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+
+const lensesEl = document.getElementById("lenses");
+const openLenses = document.getElementById("openLenses");
+function showLenses(on){
+  lensesEl.hidden = !on;
+  openLenses.setAttribute("aria-expanded", String(on));
+  openLenses.textContent = on ? "Lenses ▴" : "Lenses ▾";
+}
+openLenses.addEventListener("click", () => showLenses(lensesEl.hidden));
+lensesEl.addEventListener("keydown", e => { if (e.key === "Escape") { showLenses(false); openLenses.focus(); } });
+
+// Put a filter object from MapLib (a chip removed, Clear all) back into the page's state.
+function applyFilters(g){
+  state.lens = !!g.tech; state.links = g.links.slice(); state.q = g.q || "";
+  state.lanes = g.lanes.slice(); state.bands = g.bands.slice();
+  state.bridge = !!g.bridge; state.mine = g.mine !== false;
+  if (!g.tracing) state.trace = null;
+  refresh();
+}
+const pressed = (b, on) => b.setAttribute("aria-pressed", String(!!on));
+function syncControls(){
+  laneBtns.forEach(b => pressed(b, state.lanes.includes(b.dataset.p)));
+  bandBtns.forEach(b => pressed(b, state.bands.includes(b.dataset.band)));
+  pressed(document.getElementById("lBridge"), state.bridge);
+  pressed(document.getElementById("lMine"), state.mine);
+  pressed(document.getElementById("lens"), state.lens);
+  pressed(document.getElementById("lDim"), !state.hide);
+  pressed(document.getElementById("lHide"), state.hide);
+  document.querySelectorAll(".lgd").forEach(b => pressed(b, state.links.includes(b.dataset.link)));
+  const q = document.getElementById("q");
+  if (q.value !== state.q) q.value = state.q;
+  renderActive();
+}
+// Active-filter chips, each removable, plus Clear all, so a visitor can see why something is missing.
+function renderActive(){
+  const box = document.getElementById("active");
+  const chips = MapLib.activeFilters(filters());
+  box.innerHTML = "";
+  box.hidden = !chips.length;
+  if (!chips.length) return;
+  const lbl = document.createElement("span"); lbl.className = "lbl"; lbl.textContent = "Active:";
+  box.appendChild(lbl);
+  chips.forEach((c, i) => {
+    const span = document.createElement("span"); span.className = "fchip";
+    const x = document.createElement("button");
+    x.type = "button"; x.textContent = "×"; x.dataset.i = i;
+    x.setAttribute("aria-label", "Remove filter: " + c.label);
+    x.addEventListener("click", () => { applyFilters(MapLib.clearFilter(filters(), c.key)); refocusChip(i); });
+    span.append(c.label, x);
+    box.appendChild(span);
+  });
+  const all = document.createElement("button");
+  all.type = "button"; all.className = "clearall"; all.textContent = "Clear all";
+  all.addEventListener("click", () => { applyFilters(MapLib.clearAll(filters())); openLenses.focus(); });
+  box.appendChild(all);
+}
+// The removed chip's button is gone; keep the keyboard nearby (the next chip, or the Lenses button).
+function refocusChip(i){
+  const xs = document.querySelectorAll("#active .fchip button");
+  (xs[Math.min(i, xs.length - 1)] || openLenses).focus();
+}
 
 document.querySelectorAll("dialog [data-close]").forEach(b =>
   b.addEventListener("click", () => b.closest("dialog").close()));
