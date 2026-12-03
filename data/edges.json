@@ -12,6 +12,7 @@
   {"from":"sociocracy","to":"holacracy","type":"inh"},
   {"from":"mayo","to":"mcgregor","type":"inh"},
   {"from":"scrum","to":"agile","type":"inh"},
+  {"from":"rugby","to":"scrum","type":"inh"},
   {"from":"xp","to":"agile","type":"inh"},
 
   {"from":"simon","to":"contingency","type":"loo"},
@@ -30,6 +31,7 @@
   {"from":"bion","to":"heifetz","type":"loo"},
   {"from":"deming","to":"senge","type":"loo"},
   {"from":"deming","to":"scrum","type":"loo"},
+  {"from":"rugby","to":"seci","type":"loo"},
   {"from":"drucker","to":"senge","type":"loo"},
   {"from":"drucker","to":"gtg","type":"loo"},
   {"from":"holacracy","to":"laloux","type":"loo"},

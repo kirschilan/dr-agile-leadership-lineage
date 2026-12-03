@@ -12,3 +12,4 @@ Closes #
 - [ ] Lineage type is right: inherited only when the source explicitly builds on the earlier work; otherwise "loosely inspired by" or "reacted against"
 - [ ] Taglines are 1–3 short phrases, in our own words
 - [ ] Nothing copied from a copyrighted source beyond a short phrase
+- [ ] If this implements a request issue: the reply to post on it (what changed, what differs and why, by whom) is drafted below
