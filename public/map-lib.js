@@ -376,6 +376,16 @@
   // emoji is never split), with any lone half of a surrogate pair dropped so it can be encoded.
   // It keeps spaces as typed (the search box holds it while the visitor types); trimming
   // happens only when matching and when sharing.
+  // Ask the map works only from the origins in ALLOWED_ORIGIN (api/ask.js rejects the rest,
+  // and the Turnstile widget fails on other hostnames). Exact match, as the server checks it.
+  function askGate(origin, allowed) {
+    const list = Array.isArray(allowed) ? allowed : [];
+    return { ok: list.includes(origin), official: list[0] || "" };
+  }
+  function officialLink(official, hash) {
+    return official + "/" + (hash || "");
+  }
+
   function capQuery(q) {
     const raw = typeof q === "string" ? q : q == null ? "" : String(q);
     return Array.from(raw).filter(ch => !/^[\uD800-\uDFFF]$/.test(ch)).slice(0, MAX_Q).join("");
@@ -470,7 +480,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, askGate, officialLink,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

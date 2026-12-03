@@ -17,7 +17,12 @@ function renderPage(template, data, options = {}) {
   if (!template.includes(PLACEHOLDER)) {
     throw new Error(`template.html is missing the ${PLACEHOLDER} placeholder`);
   }
-  const config = { turnstileSiteKey: String(options.turnstileSiteKey || ""), repo: REPO };
+  const config = {
+    turnstileSiteKey: String(options.turnstileSiteKey || ""),
+    // Same parsing as api/ask.js, so the page knows where the question box will work.
+    askOrigins: String(options.allowedOrigin || "").split(",").map(s => s.trim()).filter(Boolean),
+    repo: REPO
+  };
   return fill(fill(template, PLACEHOLDER, data), CONFIG_PLACEHOLDER, config);
 }
 

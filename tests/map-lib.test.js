@@ -697,3 +697,31 @@ test("typing a multi-word search key by key keeps its spaces (Codex re-review of
   assert.equal(lib.filtersToHash({ ...defaultView, q: "   " }), "", "a search of only spaces is no search");
   assert.ok(lib.nodeMatches(nodes.find(n => n.id === "scrum"), { q: "scrum " }), "matching ignores spaces at the ends");
 });
+
+// ── Ask the map: only from the official origin ─────────────────────────────
+const OFFICIAL = "https://dr-agile-leadership-lineage.vercel.app";
+
+test("the question box is open on an origin in the allowed list", () => {
+  assert.deepEqual(lib.askGate(OFFICIAL, [OFFICIAL]), { ok: true, official: OFFICIAL });
+});
+
+test("on a preview or other deployment URL the question box is closed and points to the official site", () => {
+  const preview = "https://dr-agile-leadership-line-git-5ae29d-ilan-kirschenbaums-projects.vercel.app";
+  assert.deepEqual(lib.askGate(preview, [OFFICIAL]), { ok: false, official: OFFICIAL });
+  assert.equal(lib.askGate("http://localhost:8765", [OFFICIAL]).ok, false);
+});
+
+test("the origin must match exactly, as api/ask.js checks it", () => {
+  assert.equal(lib.askGate(OFFICIAL, [OFFICIAL + "/"]).ok, false);
+  assert.equal(lib.askGate("http://dr-agile-leadership-lineage.vercel.app", [OFFICIAL]).ok, false);
+});
+
+test("with no allowed origins configured the question box is closed, with no link to offer", () => {
+  assert.deepEqual(lib.askGate(OFFICIAL, []), { ok: false, official: "" });
+  assert.deepEqual(lib.askGate(OFFICIAL, undefined), { ok: false, official: "" });
+});
+
+test("the official link keeps the visitor's view", () => {
+  assert.equal(lib.officialLink(OFFICIAL, "#view=cards&q=lewin"), OFFICIAL + "/#view=cards&q=lewin");
+  assert.equal(lib.officialLink(OFFICIAL, ""), OFFICIAL + "/");
+});

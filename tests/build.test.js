@@ -120,3 +120,14 @@ test("both issue forms tell contributors their suggestion is shared under CC BY 
     assert.match(text, /CC BY 4\.0/, file);
   }
 });
+
+// The question box only works from the origins in ALLOWED_ORIGIN (api/ask.js rejects the rest),
+// so the build hands the same list to the page, parsed the same way.
+test("the allowed origins given at build time reach the page as a trimmed list", () => {
+  const html = renderPage(realTemplate, sample(), { allowedOrigin: " https://a.example , ,https://b.example" });
+  assert.deepEqual(embeddedConfig(html).askOrigins, ["https://a.example", "https://b.example"]);
+});
+
+test("without allowed origins the page gets an empty list", () => {
+  assert.deepEqual(embeddedConfig(renderPage(realTemplate, sample())).askOrigins, []);
+});
