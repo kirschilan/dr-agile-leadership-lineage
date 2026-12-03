@@ -251,3 +251,449 @@ test("removing a local node also removes every link to or from it (Codex review 
   const nowKnown = new Set([...nodes, ...left.map(m => m.node)].map(n => n.id));
   assert.ok(left.flatMap(m => m.edges).every(e => nowKnown.has(e.from) && nowKnown.has(e.to)));
 });
+
+// ── Quick "Suggest to the map" (issue #14) ──────────────────────────────────
+// A short request that goes straight to the issue form: no node is built or saved.
+
+const sug = (over = {}) => ({ kind: "node", name: "Liberating Structures", year: "2014",
+  source: "Lipmanowicz & McCandless, The Surprising Power of Liberating Structures (2014)",
+  why: "Small facilitation patterns that spread participation.", ...over });
+const params = r => new URL(r.url).searchParams;
+const str = v => (v == null ? "" : String(v)).trim();
+
+// Reads an issue form's fields (id, required, dropdown options) from its YAML. The
+// forms are simple and hand-written, so a line scan is enough; no YAML dependency.
+function formFields(file) {
+  const text = fs.readFileSync(path.join(root, ".github/ISSUE_TEMPLATE", file), "utf8");
+  return text.split(/\n  - type: /).slice(1).map(block => ({
+    type: block.split("\n")[0].trim(),
+    id: (block.match(/\n    id: (\S+)/) || [])[1],
+    required: /\n      required: true/.test(block),
+    options: [...block.matchAll(/\n        - (.+)/g)].map(m => m[1].trim())
+  })).filter(f => f.id);
+}
+const suggestForm = formFields("suggest.yml");
+
+test("every suggestion kind matches an option in the short suggestion form exactly", () => {
+  const kindField = suggestForm.find(f => f.id === "kind");
+  for (const k of Object.keys(lib.SUGGESTION_KINDS)) {
+    assert.ok(kindField.options.includes(lib.SUGGESTION_KINDS[k]), k);
+  }
+  assert.deepEqual(Object.keys(lib.SUGGESTION_KINDS).sort(), ["correction", "link", "node", "work"]);
+});
+
+test("a new-node suggestion opens the issue form with kind, name, year, source and reason", () => {
+  const r = lib.suggestionUrl(sug(), nodes, "o/r");
+  assert.deepEqual(r.errors, []);
+  const q = params(r);
+  assert.ok(r.url.startsWith("https://github.com/o/r/issues/new?"));
+  assert.equal(q.get("template"), "suggest.yml");
+  assert.equal(q.get("kind"), lib.SUGGESTION_KINDS.node);
+  assert.equal(q.get("title"), "[map] Liberating Structures");
+  assert.equal(q.get("name"), "Liberating Structures");
+  assert.equal(q.get("year"), "2014");
+  assert.match(q.get("source"), /Lipmanowicz/);
+  assert.match(q.get("reason"), /Small facilitation patterns/);
+  assert.equal(q.get("json"), null);
+});
+
+test("a new node or work needs a name, a valid year, a source and a reason", () => {
+  for (const kind of ["node", "work"]) {
+    const extra = kind === "work" ? { node: "scrum" } : {};
+    const r = lib.suggestionUrl(sug({ kind, ...extra, name: " ", year: "99", source: "", why: "" }), nodes, "o/r");
+    assert.equal(r.url, null);
+    for (const re of [/name/i, /year/i, /source/i, /why/i]) assert.ok(r.errors.some(e => re.test(e)), `${kind}: ${re}`);
+  }
+});
+
+test("a new work names the existing node it belongs to", () => {
+  const r = lib.suggestionUrl(sug({ kind: "work", name: "The Scrum Guide", year: "2010", node: "scrum" }), nodes, "o/r");
+  assert.deepEqual(r.errors, []);
+  assert.equal(params(r).get("kind"), lib.SUGGESTION_KINDS.work);
+  assert.equal(params(r).get("title"), "[map] Work for Scrum: The Scrum Guide");
+  assert.match(params(r).get("reason"), /For node: Scrum \(scrum\)/);
+  assert.ok(lib.suggestionUrl(sug({ kind: "work", node: "" }), nodes, "o/r").errors.some(e => /node/i.test(e)));
+  assert.ok(lib.suggestionUrl(sug({ kind: "work", node: "nope" }), nodes, "o/r").errors.some(e => /node/i.test(e)));
+});
+
+test("a new link between existing nodes goes into lineage and passes the repo's rules", () => {
+  const r = lib.suggestionUrl({ kind: "link", from: "deming", to: "agile", type: "loo",
+    source: "Some citation (2001)", why: "Shewhart cycle behind iterations." }, nodes, "o/r");
+  assert.deepEqual(r.errors, []);
+  const q = params(r);
+  assert.equal(q.get("kind"), lib.SUGGESTION_KINDS.link);
+  assert.equal(q.get("lineage"), "deming -> agile (loosely inspired by)");
+  assert.match(q.get("title"), /Link: .+ → Agile Manifesto/);
+  assert.deepEqual(validateData(nodes, [...edges, { from: "deming", to: "agile", type: "loo" }]), []);
+});
+
+test("a link must join two different known nodes, run forward in time, have a type and a source", () => {
+  const link = (o) => lib.suggestionUrl({ kind: "link", from: "deming", to: "agile", type: "loo", source: "S", why: "W", ...o }, nodes, "o/r");
+  assert.ok(link({ from: "nope" }).errors.some(e => /unknown|choose/i.test(e)));
+  assert.ok(link({ to: "deming" }).errors.some(e => /different/i.test(e)));
+  assert.ok(link({ from: "agile", to: "deming" }).errors.some(e => /forward in time/.test(e)));
+  assert.ok(link({ type: "xyz" }).errors.some(e => /type/i.test(e)));
+  assert.ok(link({ source: "" }).errors.some(e => /source/i.test(e)));
+});
+
+test("a correction names an existing node and says what is wrong; a source is optional", () => {
+  const r = lib.suggestionUrl({ kind: "correction", node: "lewin", source: "", why: "Start year should be 1936." }, nodes, "o/r");
+  assert.deepEqual(r.errors, []);
+  assert.equal(params(r).get("kind"), lib.SUGGESTION_KINDS.correction);
+  assert.match(params(r).get("title"), /Correction: Field theory/);
+  assert.equal(params(r).get("name"), nodes.find(n => n.id === "lewin").name);
+  assert.ok(lib.suggestionUrl({ kind: "correction", node: "", why: "x" }, nodes, "o/r").errors.some(e => /node/i.test(e)));
+  assert.ok(lib.suggestionUrl({ kind: "correction", node: "lewin", why: "" }, nodes, "o/r").errors.some(e => /wrong|why/i.test(e)));
+});
+
+test("an unknown kind is rejected", () => {
+  assert.ok(lib.suggestionUrl(sug({ kind: "poem" }), nodes, "o/r").errors.some(e => /kind/i.test(e)));
+});
+
+test("the visitor's own unpublished nodes can't be picked in a suggestion", () => {
+  const mineNode = { ...nodes.find(n => n.id === "scrum"), id: "my-idea", name: "My idea", local: true };
+  const r = lib.suggestionUrl({ kind: "correction", node: "my-idea", why: "x" }, [...nodes, mineNode], "o/r");
+  assert.ok(r.errors.some(e => /node/i.test(e)));
+});
+
+test("long text is refused before the link gets too long for GitHub", () => {
+  const ok = lib.suggestionUrl(sug({ source: "a".repeat(lib.SUGGESTION_LIMITS.source), why: "b".repeat(lib.SUGGESTION_LIMITS.why) }), nodes, "o/r");
+  assert.deepEqual(ok.errors, []);
+  assert.ok(ok.url.length < 8000);
+  assert.ok(lib.suggestionUrl(sug({ why: "b".repeat(lib.SUGGESTION_LIMITS.why + 1) }), nodes, "o/r").errors.some(e => /under/i.test(e)));
+  // Within the character limits but non-ASCII text grows when encoded in the URL.
+  const wide = lib.suggestionUrl(sug({ source: "—".repeat(lib.SUGGESTION_LIMITS.source), why: "—".repeat(lib.SUGGESTION_LIMITS.why) }), nodes, "o/r");
+  assert.equal(wide.url, null);
+  assert.ok(wide.errors.some(e => /shorten/i.test(e)));
+});
+
+// ── Handoff to GitHub (Codex review of PR #18) ──────────────────────────────
+// Checks the form the link opens, not just the link: every field that form requires
+// must arrive filled, so the visitor isn't asked on GitHub for what the page left out.
+
+const SAMPLES = {
+  node: sug(),
+  work: sug({ kind: "work", name: "The Scrum Guide", year: "2010", node: "scrum" }),
+  link: { kind: "link", from: "deming", to: "agile", type: "loo", source: "S (2001)", why: "W" },
+  correction: { kind: "correction", node: "lewin", source: "", why: "Start year should be 1936." }
+};
+
+test("every suggestion kind opens the short form with all of its required fields filled", () => {
+  for (const [kind, s] of Object.entries(SAMPLES)) {
+    const r = lib.suggestionUrl(s, nodes, "o/r");
+    assert.deepEqual(r.errors, [], kind);
+    const q = params(r);
+    assert.equal(q.get("template"), "suggest.yml", kind);
+    for (const f of suggestForm.filter(f => f.required)) {
+      assert.ok(str(q.get(f.id)), `${kind}: required field "${f.id}" is empty`);
+    }
+    for (const id of q.keys()) {
+      if (!["template", "title"].includes(id)) assert.ok(suggestForm.some(f => f.id === id), `${kind}: "${id}" is not a field of suggest.yml`);
+    }
+  }
+});
+
+test("the short form only requires what every kind provides (no era, lane, year or source)", () => {
+  const required = suggestForm.filter(f => f.required).map(f => f.id).sort();
+  assert.deepEqual(required, ["kind", "name", "reason"]);
+});
+
+test("the full Add flow opens request-node.yml with all of its required fields filled", () => {
+  const full = formFields("request-node.yml");
+  const { node, edges: e } = lib.draftToNode(draft({ era: "" }), nodes);
+  const q = new URL(lib.issueUrl(node, e, nodes, "o/r")).searchParams;
+  for (const f of full.filter(f => f.required)) assert.ok(str(q.get(f.id)), `required field "${f.id}" is empty`);
+  for (const f of full.filter(f => f.type === "dropdown")) {
+    if (q.get(f.id)) assert.ok(f.options.includes(q.get(f.id)), `"${q.get(f.id)}" is not an option of ${f.id}`);
+  }
+});
+
+// ── Map filters, phase 1 (issue #19): link types and the shown count ────────
+
+const ALL_LINKS = ["inh", "loo", "rea"];
+const techIds = new Set(nodes.filter(n => n.tech).map(n => n.id));
+const nonTechEdges = edges.filter(e => !techIds.has(e.from) && !techIds.has(e.to));
+
+test("with every link type on and the tech lens on, every node and link is shown", () => {
+  const c = lib.viewCounts(nodes, edges, { tech: true, links: ALL_LINKS });
+  assert.deepEqual(c, { nodes: nodes.length, totalNodes: nodes.length, links: edges.length, totalLinks: edges.length });
+});
+
+test("with the tech lens off, tech nodes and their links are not shown", () => {
+  const c = lib.viewCounts(nodes, edges, { tech: false, links: ALL_LINKS });
+  assert.equal(c.nodes, nodes.length - techIds.size);
+  assert.equal(c.links, nonTechEdges.length);
+});
+
+test("turning off 'loosely inspired by' drops exactly those links", () => {
+  const f = { tech: true, links: ["inh", "rea"] };
+  const shown = edges.filter(e => lib.edgeShown(e, nodes, f));
+  assert.equal(shown.length, edges.length - edges.filter(e => e.type === "loo").length);
+  assert.ok(shown.every(e => e.type !== "loo"));
+  assert.equal(lib.viewCounts(nodes, edges, f).nodes, nodes.length, "nodes stay on the map");
+});
+
+test("with no link types on, no links are shown", () => {
+  assert.equal(lib.viewCounts(nodes, edges, { tech: true, links: [] }).links, 0);
+});
+
+test("search and lane count only matching nodes; links are counted by what is drawn", () => {
+  const f = { tech: true, links: ALL_LINKS, q: "scrum" };
+  const c = lib.viewCounts(nodes, edges, f);
+  assert.equal(c.nodes, nodes.filter(n => lib.nodeMatches(n, f)).length);
+  assert.ok(c.nodes >= 1 && c.nodes < nodes.length);
+  assert.equal(c.links, edges.length);
+  const lane = lib.viewCounts(nodes, edges, { tech: true, links: ALL_LINKS, lanes: ["psychodynamic"] });
+  assert.equal(lane.nodes, nodes.filter(n => n.p === "psychodynamic").length);
+});
+
+test("search matches name, era and taglines, ignoring case", () => {
+  const scrum = nodes.find(n => n.id === "scrum");
+  assert.ok(lib.nodeMatches(scrum, { q: "SCHWABER" }));
+  assert.ok(lib.nodeMatches(scrum, { q: "sprints" }));
+  assert.ok(!lib.nodeMatches(scrum, { q: "zzzz" }));
+  assert.ok(lib.nodeMatches(scrum, {}));
+});
+
+test("the count mentions links only on the timeline, since Cards draws no lines (Codex review of PR #20)", () => {
+  const c = { nodes: 38, totalNodes: 42, links: 48, totalLinks: 59 };
+  assert.equal(lib.countLabel(c, "timeline"), "Showing 38 of 42 nodes · 48 of 59 links");
+  assert.equal(lib.countLabel(c, "cards"), "Showing 38 of 42 nodes");
+});
+
+// ── Map filters, phase 2 (issue #19): trace a node's lineage ────────────────
+// Ancestors (what it came from) and descendants (what came from it), followed
+// along links; siblings that merely share an ancestor are not part of it.
+
+test("tracing one step gives the node and its direct neighbours", () => {
+  const t = lib.lineageOf("scrum", edges, 1);
+  assert.deepEqual([...t].sort(), ["agile", "deming", "rugby", "scrum", "tavistock"]);
+});
+
+test("tracing all steps follows ancestors and descendants, not siblings", () => {
+  const t = lib.lineageOf("scrum", edges, "all");
+  for (const id of ["scrum", "rugby", "tavistock", "deming", "agile", "devops", "lean-sw"]) assert.ok(t.has(id), id);
+  assert.ok(!t.has("lean"), "Lean shares an ancestor (Deming) but is neither upstream nor downstream of Scrum");
+  assert.ok(!t.has("senge"));
+});
+
+test("tracing two steps stops after two links in each direction", () => {
+  const two = lib.lineageOf("rugby", edges, 2);
+  assert.ok(two.has("scrum") && two.has("agile"));
+  assert.ok(!two.has("devops"), "devops is three links down from rugby");
+  assert.ok(lib.lineageOf("rugby", edges, "all").has("devops"));
+});
+
+test("tracing only follows the links it is given", () => {
+  const noLoo = edges.filter(e => e.type !== "loo");
+  const t = lib.lineageOf("scrum", noLoo, "all");
+  assert.ok(t.has("rugby") && t.has("agile"));
+  assert.ok(!t.has("tavistock") && !t.has("deming"), "those reach Scrum only by 'loosely inspired' links");
+});
+
+test("while tracing, nodes outside the lineage are not shown and the count follows", () => {
+  const f = { tech: true, links: ALL_LINKS, trace: lib.lineageOf("scrum", edges, 1) };
+  const c = lib.viewCounts(nodes, edges, f);
+  assert.equal(c.nodes, 5);
+  assert.ok(edges.filter(e => lib.edgeShown(e, nodes, f)).every(e => f.trace.has(e.from) && f.trace.has(e.to)));
+  assert.equal(lib.nodeVisible(nodes.find(n => n.id === "senge"), f), false);
+});
+
+// ── Map filters, phase 3 (issue #19): the Lenses panel ──────────────────────
+const lensBase = (over = {}) => ({ tech: true, links: ALL_LINKS, ...over });
+const local = { id: "mine-1", name: "My idea", y: 2015, p: "practice", band: "modern", era: "2015", tags: ["x"], local: true };
+
+test("several lanes can be picked at once; a node in any of them matches", () => {
+  const f = lensBase({ lanes: ["systems", "dialogic"] });
+  const c = lib.viewCounts(nodes, edges, f);
+  assert.equal(c.nodes, nodes.filter(n => n.p === "systems" || n.p === "dialogic").length);
+  assert.ok(lib.nodeMatches(nodes.find(n => n.p === "systems"), f));
+  assert.ok(!lib.nodeMatches(nodes.find(n => n.p === "practice"), f));
+});
+
+test("era bands and lanes combine: a node must be in a picked lane and a picked band", () => {
+  const f = lensBase({ lanes: ["practice"], bands: ["modern"] });
+  const want = nodes.filter(n => n.p === "practice" && n.band === "modern");
+  assert.ok(want.length > 0);
+  assert.equal(lib.viewCounts(nodes, edges, f).nodes, want.length);
+  assert.ok(!lib.nodeMatches(nodes.find(n => n.p === "practice" && n.band !== "modern"), f));
+});
+
+test("dim mode keeps filtered-out nodes and their links on the map; hide mode removes them", () => {
+  const out = nodes.find(n => n.p !== "systems");
+  const dim = lensBase({ lanes: ["systems"] });
+  const hide = lensBase({ lanes: ["systems"], hide: true });
+  assert.equal(lib.nodeVisible(out, dim), true);
+  assert.equal(lib.nodeMatches(out, dim), false);
+  assert.equal(lib.nodeVisible(out, hide), false);
+  assert.equal(lib.viewCounts(nodes, edges, dim).links, edges.length);
+  const hidden = lib.viewCounts(nodes, edges, hide);
+  assert.equal(hidden.links, edges.filter(e => [e.from, e.to].every(id => nodes.find(n => n.id === id).p === "systems")).length);
+});
+
+test("search only dims, even in hide mode", () => {
+  const n = nodes.find(x => x.id === "senge");
+  const f = lensBase({ q: "zzzz", hide: true });
+  assert.equal(lib.nodeVisible(n, f), true);
+  assert.equal(lib.nodeMatches(n, f), false);
+});
+
+test("bridge works only shows the 11 bridge works", () => {
+  const f = lensBase({ bridge: true, hide: true });
+  assert.equal(nodes.filter(n => n.bridge).length, 11);
+  assert.equal(lib.viewCounts(nodes, edges, f).nodes, 11);
+});
+
+test("turning off my nodes hides the visitor's own nodes but no public ones", () => {
+  const all = nodes.concat([local]);
+  assert.equal(lib.viewCounts(all, edges, lensBase()).nodes, nodes.length + 1);
+  assert.equal(lib.viewCounts(all, edges, lensBase({ mine: false })).nodes, nodes.length);
+  assert.equal(lib.nodeVisible(local, lensBase({ mine: false })), false);
+});
+
+test("hide mode collapses lanes that were not picked; dim mode keeps every lane", () => {
+  const lanes = ["humanistic", "psychodynamic", "systems", "dialogic", "practice"];
+  assert.deepEqual(lib.lanesOnView(lanes, lensBase({ lanes: ["practice", "systems"], hide: true })), ["systems", "practice"]);
+  assert.deepEqual(lib.lanesOnView(lanes, lensBase({ lanes: ["practice"] })), lanes);
+  assert.deepEqual(lib.lanesOnView(lanes, lensBase({ hide: true })), lanes);
+});
+
+test("each active filter gets a chip naming it, and no chips when nothing is filtered", () => {
+  assert.deepEqual(lib.activeFilters(lensBase({ tech: false })), []);
+  const chips = lib.activeFilters({
+    tech: true, links: ["inh", "rea"], lanes: ["systems"], bands: ["roots"], bridge: true, mine: false, q: "lewin",
+    tracing: { id: "scrum", name: "Scrum", depth: "all" }
+  });
+  const labels = chips.map(c => c.label);
+  assert.deepEqual(labels, [
+    "Lane: Systems & learning", "Era: Roots (to 1950s)", "Bridge works only", "My nodes hidden", "Tech threads on",
+    "No links: loosely inspired by", "Search: lewin", "Tracing: Scrum · all steps"
+  ]);
+  assert.equal(new Set(chips.map(c => c.key)).size, chips.length, "each chip has its own key");
+});
+
+test("removing one chip clears just that filter, and Clear all returns to the default view", () => {
+  const f = { tech: true, links: ["inh"], lanes: ["systems", "practice"], bands: ["roots"], bridge: true, mine: false, q: "x",
+    tracing: { id: "scrum", name: "Scrum", depth: 1 }, trace: new Set(["scrum"]), hide: true };
+  const chips = lib.activeFilters(f);
+  const lane = lib.clearFilter(f, chips.find(c => c.key === "lane:systems").key);
+  assert.deepEqual(lane.lanes, ["practice"]);
+  assert.deepEqual(lane.bands, ["roots"], "other filters stay");
+  const loo = lib.clearFilter(f, chips.find(c => c.label === "No links: loosely inspired by").key);
+  assert.deepEqual(loo.links.slice().sort(), ["inh", "loo"]);
+  const untraced = lib.clearFilter(f, chips.find(c => /^Tracing/.test(c.label)).key);
+  assert.equal(untraced.tracing, null);
+  assert.equal(untraced.trace, null);
+  assert.equal(f.lanes.length, 2, "the original is not changed");
+  const clear = lib.clearAll(f);
+  assert.deepEqual(lib.activeFilters(clear), []);
+  assert.equal(clear.hide, true, "dim or hide is a display setting, not a filter, so it stays");
+});
+
+test("bands are listed in time order with their titles", () => {
+  assert.deepEqual(lib.BANDS.map(b => b.id), ["roots", "verticals", "bridges", "modern"]);
+  assert.ok(nodes.every(n => lib.BANDS.some(b => b.id === n.band)));
+});
+
+test("in hide mode, tracing follows only links between nodes still on view (Codex review of PR #22)", () => {
+  const f = lensBase({ tech: false, lanes: ["psychodynamic", "dialogic"], hide: true });
+  const set = lib.lineageOnView("follett", "all", nodes, edges, f);
+  assert.ok(!set.has("heifetz"), "Heifetz is only reached through hidden Practice and Humanistic nodes");
+  assert.ok(!set.has("taylor") && !set.has("greenleaf"));
+  assert.ok(set.has("dialogic-od"));
+  // In dim mode the same lenses hide nothing, so the trace still goes through them.
+  assert.ok(lib.lineageOnView("follett", "all", nodes, edges, { ...f, hide: false }).has("heifetz"));
+  // An earlier trace set never narrows the next one.
+  assert.ok(lib.lineageOnView("follett", "all", nodes, edges, { ...f, hide: false, trace: new Set(["follett"]) }).has("heifetz"));
+});
+
+// ── Map filters, phase 4 (issue #19): shareable view in the URL hash ────────
+const hashKnown = { ids: nodes.map(n => n.id) };
+const defaultView = lib.filtersFromHash("", hashKnown);
+
+test("the default view has an empty hash, and an empty hash gives the default view", () => {
+  assert.equal(lib.filtersToHash(defaultView), "");
+  assert.deepEqual(defaultView, {
+    view: "timeline", lanes: [], bands: [], links: ["inh", "loo", "rea"], bridge: false, mine: true,
+    tech: false, hide: false, q: "", trace: null
+  });
+});
+
+test("a view round-trips through the hash", () => {
+  const v = { view: "cards", lanes: ["systems", "practice"], bands: ["modern"], links: ["inh", "rea"], bridge: true,
+    mine: false, tech: true, hide: true, q: "action research & more", trace: { id: "scrum", depth: 2 } };
+  const h = lib.filtersToHash(v);
+  assert.ok(!h.startsWith("#"));
+  assert.deepEqual(lib.filtersFromHash(h, hashKnown), v);
+  assert.deepEqual(lib.filtersFromHash("#" + h, hashKnown), v, "a leading # is fine");
+});
+
+test("the issue's example link opens the view it describes", () => {
+  const v = lib.filtersFromHash("#lanes=systems,practice&links=inh,rea&trace=scrum", hashKnown);
+  assert.deepEqual(v.lanes, ["systems", "practice"]);
+  assert.deepEqual(v.links, ["inh", "rea"]);
+  assert.deepEqual(v.trace, { id: "scrum", depth: "all" });
+});
+
+test("unknown or tampered values in the hash are ignored, never kept", () => {
+  const v = lib.filtersFromHash("#lanes=systems,<script>,astrology&eras=roots,jurassic&links=inh,zzz&trace=nobody&depth=9" +
+    "&view=graph&bridge=yes&tech=1&q=" + "x".repeat(300) + "&evil=1", hashKnown);
+  assert.deepEqual(v.lanes, ["systems"]);
+  assert.deepEqual(v.bands, ["roots"]);
+  assert.deepEqual(v.links, ["inh"]);
+  assert.equal(v.trace, null, "a trace of an unknown node is dropped");
+  assert.equal(v.view, "timeline");
+  assert.equal(v.bridge, false, "only 1 turns a switch on");
+  assert.equal(v.tech, true);
+  assert.equal(v.q.length, 100, "search is capped");
+  assert.ok(!("evil" in v));
+  assert.deepEqual(lib.filtersFromHash("#trace=scrum&depth=9", hashKnown).trace, { id: "scrum", depth: "all" });
+});
+
+test("a broken hash never throws", () => {
+  for (const h of ["#%E0%A4%A", "#q=%", "#&&==&", "#lanes", "#=x", null, undefined, 42]) {
+    assert.doesNotThrow(() => lib.filtersFromHash(h, hashKnown), String(h));
+  }
+  assert.deepEqual(lib.filtersFromHash("#%E0%A4%A&lanes=systems", hashKnown).lanes, ["systems"]);
+});
+
+test("all link types off is kept as an empty list, not reset to all", () => {
+  const h = lib.filtersToHash({ ...defaultView, links: [] });
+  assert.equal(h, "links=");
+  assert.deepEqual(lib.filtersFromHash(h, hashKnown).links, []);
+});
+
+test("search is capped by characters, never splitting an emoji, and the cap is the same live and in the hash (Codex review of PR #23)", () => {
+  const edge = "a".repeat(99) + "😀";
+  assert.equal(lib.capQuery(edge), edge, "100 characters, one of them an emoji, fit");
+  assert.equal(lib.capQuery("a".repeat(99) + "😀😀"), edge);
+  assert.equal(lib.capQuery("x\uD800y"), "xy", "a lone half of a pair is dropped");
+  assert.doesNotThrow(() => lib.filtersToHash({ ...defaultView, q: edge }));
+  assert.equal(lib.filtersFromHash(lib.filtersToHash({ ...defaultView, q: edge }), hashKnown).q, edge);
+  assert.doesNotThrow(() => lib.filtersToHash({ ...defaultView, q: "a\uDC00" }));
+  const long = "b".repeat(150);
+  assert.equal(lib.filtersFromHash(lib.filtersToHash({ ...defaultView, q: lib.capQuery(long) }), hashKnown).q, lib.capQuery(long),
+    "a capped live query reopens as the same query");
+});
+
+test("when Hide or a trace narrows the map, the timeline spans only the decades still shown (phone report, PR #23)", () => {
+  // Psychodynamic alone in Hide mode: Bion (1961) and Heifetz (1994), not 1900–2020.
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ tech: false, lanes: ["psychodynamic"], hide: true })), { min: 1960, max: 2000 });
+  const scrumOnly = lib.viewRange(nodes, lensBase({ trace: new Set(["scrum"]) }));
+  assert.deepEqual(scrumOnly, { min: 1990, max: 2000 }, "a single year still gets one decade");
+  // Without narrowing (dim mode, or nothing picked) the full 1900–2020 axis stays.
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ lanes: ["psychodynamic"] })), { min: 1900, max: 2020 });
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ hide: true })), { min: 1900, max: 2020 });
+  // Nothing left on view: fall back to the full axis rather than an empty one.
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ trace: new Set(["no-such-node"]) })), { min: 1900, max: 2020 });
+});
+
+test("typing a multi-word search key by key keeps its spaces (Codex re-review of PR #23)", () => {
+  let box = "";
+  for (const ch of "theory u") box = lib.capQuery(box + ch);  // what the search box does on every keystroke
+  assert.equal(box, "theory u");
+  assert.equal(lib.capQuery("  lean  "), "  lean  ", "the editable text is kept as typed");
+  assert.equal(lib.filtersToHash({ ...defaultView, q: "theory " }), "q=theory", "spaces at the ends are trimmed when shared");
+  assert.equal(lib.filtersToHash({ ...defaultView, q: "   " }), "", "a search of only spaces is no search");
+  assert.ok(lib.nodeMatches(nodes.find(n => n.id === "scrum"), { q: "scrum " }), "matching ignores spaces at the ends");
+});

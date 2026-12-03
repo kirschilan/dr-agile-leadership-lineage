@@ -93,6 +93,74 @@
     return { node, edges, errors: [] };
   }
 
+  // Quick "Suggest to the map" (issue #14): a short request sent straight to the issue
+  // form (suggest.yml), with no node built or saved. Kind texts must match that form exactly,
+  // or GitHub won't pre-select them.
+  const SUGGESTION_KINDS = {
+    node: NEW_NODE_KIND,
+    work: "New work (book, paper, or applied case) for an existing node",
+    link: "New lineage link between two existing nodes",
+    correction: "Correction to an existing entry"
+  };
+  const SUGGESTION_LIMITS = { name: 100, source: 300, why: 600 };
+  const MAX_URL = 7500; // GitHub refuses issue links of about 8 KB
+
+  function suggestionUrl(s, known, repo) {
+    const errors = [];
+    const pub = new Map(known.filter(n => !n.local).map(n => [n.id, n]));
+    const kind = str(s && s.kind);
+    if (!SUGGESTION_KINDS[kind]) return { url: null, errors: ["Choose what kind of suggestion this is."] };
+    const name = str(s.name), source = str(s.source), why = str(s.why), yearText = str(s.year);
+    const pick = (id, what) => {
+      const n = pub.get(str(id));
+      if (!n) errors.push(str(id) ? `Unknown node "${str(id)}". Choose ${what} from the list.` : `Choose ${what}.`);
+      return n;
+    };
+    const cap = (v, key, label) => {
+      if (v.length > SUGGESTION_LIMITS[key]) errors.push(`Keep ${label} under ${SUGGESTION_LIMITS[key]} characters.`);
+    };
+
+    const fields = { template: "suggest.yml", kind: SUGGESTION_KINDS[kind] };
+    let title = "", reason = why;
+    if (kind === "node" || kind === "work") {
+      if (!name) errors.push(kind === "node" ? "Give the idea a name." : "Give the work's name (its title).");
+      cap(name, "name", "the name");
+      if (!(/^\d{4}$/.test(yearText) && +yearText >= 1800 && +yearText <= maxYear()))
+        errors.push(`Start year must be a year between 1800 and ${maxYear()}.`);
+      const node = kind === "work" ? pick(s.node, "the node this work belongs to") : null;
+      Object.assign(fields, { name, year: yearText });
+      title = kind === "node" ? name : `Work for ${node ? node.name : ""}: ${name}`;
+      if (node) reason = `For node: ${node.name} (${node.id})\n\n${why}`;
+    } else if (kind === "link") {
+      const from = pick(s.from, "the earlier node"), to = pick(s.to, "the later node");
+      const type = str(s.type);
+      if (!EDGE_LABEL[type]) errors.push("Choose a link type.");
+      if (from && to && from.id === to.id) errors.push("Choose two different nodes.");
+      else if (from && to && from.y > to.y)
+        errors.push(`"${from.name}" starts in ${from.y}, later than "${to.name}" (${to.y}). Links run forward in time.`);
+      if (from && to) {
+        fields.name = `${from.name} → ${to.name}`;
+        title = `Link: ${fields.name}`;
+        if (EDGE_LABEL[type]) fields.lineage = `${from.id} -> ${to.id} (${EDGE_LABEL[type]})`;
+      }
+    } else {
+      const node = pick(s.node, "the node to correct");
+      if (node) { fields.name = node.name; title = `Correction: ${node.name}`; }
+    }
+    if (kind !== "correction" && !source) errors.push("Add a source: the work that shows this.");
+    cap(source, "source", "the source");
+    if (!why) errors.push(kind === "correction" ? "Say what is wrong and what it should be." : "Say why it belongs on the map.");
+    cap(why, "why", "the explanation");
+    if (errors.length) return { url: null, errors };
+
+    if (source) fields.source = source;
+    fields.reason = reason;
+    const q = new URLSearchParams({ title: `[map] ${title}`, ...fields });
+    const url = `https://github.com/${repo}/issues/new?${q.toString()}`;
+    if (url.length > MAX_URL) return { url: null, errors: ["This is too long to send as a link. Shorten the source or the explanation."] };
+    return { url, errors: [] };
+  }
+
   // A node in the repo's data/nodes.json shape, without browser-only fields.
   function publicShape(node) {
     const { local, ...rest } = node;
@@ -208,7 +276,190 @@
     return out;
   }
 
+  // Map filters (issue #19). `f` holds the current view: tech (bool), links (the link
+  // types switched on), q (search text) and p (a lane). Visibility hides; matching dims.
+  // f.trace, when set, is the Set of ids from lineageOf(): only those nodes are shown.
+  // Era bands, in time order (the Cards view's columns and the Era lens).
+  const BANDS = [
+    { id: "roots", title: "Roots (to 1950s)" },
+    { id: "verticals", title: "1950s–60s verticals" },
+    { id: "bridges", title: "Bridges (1980s–2000s)" },
+    { id: "modern", title: "Modern practice (1980s–now)" }
+  ];
+  const LINK_TYPES = ["inh", "loo", "rea"];
+  const DEPTH_LABEL = { 1: "1 step", 2: "2 steps", all: "all steps" };
+  const list = v => (Array.isArray(v) ? v : []);
+
+  // The lenses (lanes, era bands, bridge works only). Search is separate: it only dims.
+  function lensMatch(n, f) {
+    const lanes = list(f.lanes), bands = list(f.bands);
+    return (!lanes.length || lanes.includes(n.p)) && (!bands.length || bands.includes(n.band)) && (!f.bridge || !!n.bridge);
+  }
+  // Visible = drawn at all. Tech, my nodes and trace always hide; the lenses hide only in hide mode.
+  function nodeVisible(n, f) {
+    return (!!f.tech || !n.tech) && (f.mine !== false || !n.local) && (!f.trace || f.trace.has(n.id)) &&
+      (!f.hide || lensMatch(n, f));
+  }
+  // Lanes that take space on the timeline: in hide mode, only the picked ones.
+  function lanesOnView(lanes, f) {
+    const picked = list(f.lanes);
+    return f.hide && picked.length ? lanes.filter(l => picked.includes(l)) : lanes.slice();
+  }
+  // One chip per active filter, in a fixed order. Display settings (dim or hide) are not filters.
+  function activeFilters(f) {
+    const chips = [];
+    for (const p of list(f.lanes)) chips.push({ key: "lane:" + p, label: "Lane: " + (PARADIGMS[p] ? PARADIGMS[p].label : p) });
+    for (const b of list(f.bands)) {
+      const band = BANDS.find(x => x.id === b);
+      chips.push({ key: "band:" + b, label: "Era: " + (band ? band.title : b) });
+    }
+    if (f.bridge) chips.push({ key: "bridge", label: "Bridge works only" });
+    if (f.mine === false) chips.push({ key: "mine", label: "My nodes hidden" });
+    if (f.tech) chips.push({ key: "tech", label: "Tech threads on" });
+    for (const t of LINK_TYPES) if (!list(f.links).includes(t)) chips.push({ key: "link:" + t, label: "No links: " + EDGE_LABEL[t] });
+    if (str(f.q).trim()) chips.push({ key: "q", label: "Search: " + str(f.q).trim() });
+    if (f.tracing) chips.push({ key: "trace", label: `Tracing: ${f.tracing.name} · ${DEPTH_LABEL[f.tracing.depth] || f.tracing.depth}` });
+    return chips;
+  }
+  // A copy of the filters with the one named by `key` turned off.
+  function clearFilter(f, key) {
+    const g = { ...f, lanes: list(f.lanes).slice(), bands: list(f.bands).slice(), links: list(f.links).slice() };
+    const [kind, val] = String(key).split(":");
+    if (kind === "lane") g.lanes = g.lanes.filter(x => x !== val);
+    else if (kind === "band") g.bands = g.bands.filter(x => x !== val);
+    else if (kind === "link" && LINK_TYPES.includes(val) && !g.links.includes(val)) g.links.push(val);
+    else if (kind === "bridge") g.bridge = false;
+    else if (kind === "mine") g.mine = true;
+    else if (kind === "tech") g.tech = false;
+    else if (kind === "q") g.q = "";
+    else if (kind === "trace") { g.tracing = null; g.trace = null; }
+    return g;
+  }
+  function clearAll(f) {
+    return activeFilters(f).reduce((g, c) => clearFilter(g, c.key), f);
+  }
+
+  // The node, its ancestors (followed upstream) and its descendants (followed
+  // downstream), up to `depth` links each way (a number, or "all"). Siblings that
+  // only share an ancestor are left out. Only the given edges are followed.
+  function lineageOf(id, edges, depth) {
+    const max = depth === "all" ? Infinity : Number(depth);
+    const out = new Set([id]);
+    const walk = (from, next) => {
+      let frontier = [from], seen = new Set([from]);
+      for (let step = 0; step < max && frontier.length; step++) {
+        const nxt = [];
+        for (const cur of frontier) for (const e of edges) {
+          const other = next(e, cur);
+          if (other && !seen.has(other)) { seen.add(other); out.add(other); nxt.push(other); }
+        }
+        frontier = nxt;
+      }
+    };
+    walk(id, (e, cur) => (e.to === cur ? e.from : null));
+    walk(id, (e, cur) => (e.from === cur ? e.to : null));
+    return out;
+  }
+  // The lineage of `id` through the links on view: the same rules as drawing (tech, my nodes,
+  // link types, and in hide mode the lenses), so a trace never passes through a hidden node.
+  function lineageOnView(id, depth, nodes, edges, f) {
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    const base = { ...f, trace: null };
+    return lineageOf(id, edges.filter(e => edgeShown(e, byId, base)), depth);
+  }
+  // ── The view in the URL hash, so a prepared view can be shared ────────────
+  // Defaults are left out, so the default view has an empty hash. Reading is
+  // strict: only known lanes, bands, link types and node ids are kept.
+  const LANE_IDS = Object.keys(PARADIGMS);
+  const MAX_Q = 100;
+  // The one search limit, used live and in the hash: 100 characters (code points, so an
+  // emoji is never split), with any lone half of a surrogate pair dropped so it can be encoded.
+  // It keeps spaces as typed (the search box holds it while the visitor types); trimming
+  // happens only when matching and when sharing.
+  function capQuery(q) {
+    const raw = typeof q === "string" ? q : q == null ? "" : String(q);
+    return Array.from(raw).filter(ch => !/^[\uD800-\uDFFF]$/.test(ch)).slice(0, MAX_Q).join("");
+  }
+  function filtersToHash(v) {
+    const parts = [];
+    const add = (k, val) => parts.push(k + "=" + encodeURIComponent(val));
+    if (v.view === "cards") add("view", "cards");
+    if (list(v.lanes).length) parts.push("lanes=" + list(v.lanes).join(","));
+    if (list(v.bands).length) parts.push("eras=" + list(v.bands).join(","));
+    if (!LINK_TYPES.every(t => list(v.links).includes(t))) parts.push("links=" + LINK_TYPES.filter(t => list(v.links).includes(t)).join(","));
+    if (v.bridge) add("bridge", 1);
+    if (v.mine === false) add("mine", 0);
+    if (v.tech) add("tech", 1);
+    if (v.hide) add("hide", 1);
+    const q = capQuery(v.q).trim();
+    if (q) add("q", q);
+    if (v.trace) {
+      parts.push("trace=" + encodeURIComponent(v.trace.id));
+      if (v.trace.depth !== "all") add("depth", v.trace.depth);
+    }
+    return parts.join("&");
+  }
+  function filtersFromHash(hash, known) {
+    const ids = new Set(list(known && known.ids));
+    const raw = {};
+    for (const part of str(hash).replace(/^#/, "").split("&")) {
+      const i = part.indexOf("=");
+      if (i < 1) continue;
+      let val;
+      try { val = decodeURIComponent(part.slice(i + 1).replace(/\+/g, " ")); } catch (e) { continue; }
+      raw[part.slice(0, i)] = val;
+    }
+    const pick = (key, allowed) => (key in raw ? raw[key].split(",").filter((x, j, a) => allowed.includes(x) && a.indexOf(x) === j) : null);
+    const depth = raw.depth === "1" ? 1 : raw.depth === "2" ? 2 : "all";
+    return {
+      view: raw.view === "cards" ? "cards" : "timeline",
+      lanes: pick("lanes", LANE_IDS) || [],
+      bands: pick("eras", BANDS.map(b => b.id)) || [],
+      links: pick("links", LINK_TYPES) || LINK_TYPES.slice(),
+      bridge: raw.bridge === "1",
+      mine: raw.mine !== "0",
+      tech: raw.tech === "1",
+      hide: raw.hide === "1",
+      q: capQuery(raw.q).trim(),
+      trace: raw.trace && ids.has(raw.trace) ? { id: raw.trace, depth } : null
+    };
+  }
+  function nodeMatches(n, f) {
+    const q = str(f.q).toLowerCase();
+    const textHit = !q || [n.name, n.era, ...(n.tags || [])].join(" ").toLowerCase().includes(q);
+    return textHit && lensMatch(n, f);
+  }
+  function edgeShown(e, nodes, f) {
+    const byId = nodes instanceof Map ? nodes : new Map(nodes.map(n => [n.id, n]));
+    const a = byId.get(e.from), b = byId.get(e.to);
+    return !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f) && (f.links || []).includes(e.type);
+  }
+  function viewCounts(nodes, edges, f) {
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    return {
+      nodes: nodes.filter(n => nodeVisible(n, f) && nodeMatches(n, f)).length,
+      totalNodes: nodes.length,
+      links: edges.filter(e => edgeShown(e, byId, f)).length,
+      totalLinks: edges.length
+    };
+  }
+
+  // Cards draws no lines, so links are counted only on the timeline.
+  function countLabel(c, view) {
+    const nodesPart = `Showing ${c.nodes} of ${c.totalNodes} nodes`;
+    return view === "timeline" ? `${nodesPart} · ${c.links} of ${c.totalLinks} links` : nodesPart;
+  }
+
   // Timeline span in whole decades: 1900–2020 by default, widened to fit any node.
+  // The timeline's span for the current view. When Hide mode or a trace narrows the map,
+  // it fits the decades still shown, so they don't sit far off screen; otherwise the full axis.
+  function viewRange(nodes, f) {
+    const narrowed = !!f.trace || (!!f.hide && (list(f.lanes).length > 0 || list(f.bands).length > 0 || !!f.bridge));
+    const ys = narrowed ? nodes.filter(n => nodeVisible(n, f)).map(n => n.y).filter(Number.isFinite) : [];
+    if (!ys.length) return yearRange(nodes);
+    const min = Math.floor(Math.min(...ys) / 10) * 10;
+    return { min, max: Math.max(min + 10, Math.ceil(Math.max(...ys) / 10) * 10) };
+  }
   function yearRange(nodes) {
     const ys = nodes.map(n => n.y).filter(Number.isFinite);
     return {
@@ -218,7 +469,8 @@
   }
 
   return {
-    PARADIGMS, EDGE_LABEL, STORAGE_KEY,
+    PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });
