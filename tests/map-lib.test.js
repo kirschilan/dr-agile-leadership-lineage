@@ -606,3 +606,94 @@ test("in hide mode, tracing follows only links between nodes still on view (Code
   // An earlier trace set never narrows the next one.
   assert.ok(lib.lineageOnView("follett", "all", nodes, edges, { ...f, hide: false, trace: new Set(["follett"]) }).has("heifetz"));
 });
+
+// ── Map filters, phase 4 (issue #19): shareable view in the URL hash ────────
+const hashKnown = { ids: nodes.map(n => n.id) };
+const defaultView = lib.filtersFromHash("", hashKnown);
+
+test("the default view has an empty hash, and an empty hash gives the default view", () => {
+  assert.equal(lib.filtersToHash(defaultView), "");
+  assert.deepEqual(defaultView, {
+    view: "timeline", lanes: [], bands: [], links: ["inh", "loo", "rea"], bridge: false, mine: true,
+    tech: false, hide: false, q: "", trace: null
+  });
+});
+
+test("a view round-trips through the hash", () => {
+  const v = { view: "cards", lanes: ["systems", "practice"], bands: ["modern"], links: ["inh", "rea"], bridge: true,
+    mine: false, tech: true, hide: true, q: "action research & more", trace: { id: "scrum", depth: 2 } };
+  const h = lib.filtersToHash(v);
+  assert.ok(!h.startsWith("#"));
+  assert.deepEqual(lib.filtersFromHash(h, hashKnown), v);
+  assert.deepEqual(lib.filtersFromHash("#" + h, hashKnown), v, "a leading # is fine");
+});
+
+test("the issue's example link opens the view it describes", () => {
+  const v = lib.filtersFromHash("#lanes=systems,practice&links=inh,rea&trace=scrum", hashKnown);
+  assert.deepEqual(v.lanes, ["systems", "practice"]);
+  assert.deepEqual(v.links, ["inh", "rea"]);
+  assert.deepEqual(v.trace, { id: "scrum", depth: "all" });
+});
+
+test("unknown or tampered values in the hash are ignored, never kept", () => {
+  const v = lib.filtersFromHash("#lanes=systems,<script>,astrology&eras=roots,jurassic&links=inh,zzz&trace=nobody&depth=9" +
+    "&view=graph&bridge=yes&tech=1&q=" + "x".repeat(300) + "&evil=1", hashKnown);
+  assert.deepEqual(v.lanes, ["systems"]);
+  assert.deepEqual(v.bands, ["roots"]);
+  assert.deepEqual(v.links, ["inh"]);
+  assert.equal(v.trace, null, "a trace of an unknown node is dropped");
+  assert.equal(v.view, "timeline");
+  assert.equal(v.bridge, false, "only 1 turns a switch on");
+  assert.equal(v.tech, true);
+  assert.equal(v.q.length, 100, "search is capped");
+  assert.ok(!("evil" in v));
+  assert.deepEqual(lib.filtersFromHash("#trace=scrum&depth=9", hashKnown).trace, { id: "scrum", depth: "all" });
+});
+
+test("a broken hash never throws", () => {
+  for (const h of ["#%E0%A4%A", "#q=%", "#&&==&", "#lanes", "#=x", null, undefined, 42]) {
+    assert.doesNotThrow(() => lib.filtersFromHash(h, hashKnown), String(h));
+  }
+  assert.deepEqual(lib.filtersFromHash("#%E0%A4%A&lanes=systems", hashKnown).lanes, ["systems"]);
+});
+
+test("all link types off is kept as an empty list, not reset to all", () => {
+  const h = lib.filtersToHash({ ...defaultView, links: [] });
+  assert.equal(h, "links=");
+  assert.deepEqual(lib.filtersFromHash(h, hashKnown).links, []);
+});
+
+test("search is capped by characters, never splitting an emoji, and the cap is the same live and in the hash (Codex review of PR #23)", () => {
+  const edge = "a".repeat(99) + "😀";
+  assert.equal(lib.capQuery(edge), edge, "100 characters, one of them an emoji, fit");
+  assert.equal(lib.capQuery("a".repeat(99) + "😀😀"), edge);
+  assert.equal(lib.capQuery("x\uD800y"), "xy", "a lone half of a pair is dropped");
+  assert.doesNotThrow(() => lib.filtersToHash({ ...defaultView, q: edge }));
+  assert.equal(lib.filtersFromHash(lib.filtersToHash({ ...defaultView, q: edge }), hashKnown).q, edge);
+  assert.doesNotThrow(() => lib.filtersToHash({ ...defaultView, q: "a\uDC00" }));
+  const long = "b".repeat(150);
+  assert.equal(lib.filtersFromHash(lib.filtersToHash({ ...defaultView, q: lib.capQuery(long) }), hashKnown).q, lib.capQuery(long),
+    "a capped live query reopens as the same query");
+});
+
+test("when Hide or a trace narrows the map, the timeline spans only the decades still shown (phone report, PR #23)", () => {
+  // Psychodynamic alone in Hide mode: Bion (1961) and Heifetz (1994), not 1900–2020.
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ tech: false, lanes: ["psychodynamic"], hide: true })), { min: 1960, max: 2000 });
+  const scrumOnly = lib.viewRange(nodes, lensBase({ trace: new Set(["scrum"]) }));
+  assert.deepEqual(scrumOnly, { min: 1990, max: 2000 }, "a single year still gets one decade");
+  // Without narrowing (dim mode, or nothing picked) the full 1900–2020 axis stays.
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ lanes: ["psychodynamic"] })), { min: 1900, max: 2020 });
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ hide: true })), { min: 1900, max: 2020 });
+  // Nothing left on view: fall back to the full axis rather than an empty one.
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ trace: new Set(["no-such-node"]) })), { min: 1900, max: 2020 });
+});
+
+test("typing a multi-word search key by key keeps its spaces (Codex re-review of PR #23)", () => {
+  let box = "";
+  for (const ch of "theory u") box = lib.capQuery(box + ch);  // what the search box does on every keystroke
+  assert.equal(box, "theory u");
+  assert.equal(lib.capQuery("  lean  "), "  lean  ", "the editable text is kept as typed");
+  assert.equal(lib.filtersToHash({ ...defaultView, q: "theory " }), "q=theory", "spaces at the ends are trimmed when shared");
+  assert.equal(lib.filtersToHash({ ...defaultView, q: "   " }), "", "a search of only spaces is no search");
+  assert.ok(lib.nodeMatches(nodes.find(n => n.id === "scrum"), { q: "scrum " }), "matching ignores spaces at the ends");
+});

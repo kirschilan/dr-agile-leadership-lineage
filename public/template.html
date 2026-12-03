@@ -45,7 +45,7 @@ input[type=search]{flex:1;min-width:180px;max-width:280px;padding:6px 10px;borde
 .clearall{border:0;background:none;font:inherit;font-size:12px;color:var(--ink);text-decoration:underline;cursor:pointer;padding:2px 4px}
 .actions .depth{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 main{max-width:1400px;margin:0 auto;padding:12px 32px 8px}
-.tl-wrap{position:relative;height:min(72vh,760px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tl-wrap{position:relative;max-height:min(72vh,760px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .tl-axis{position:sticky;top:0;z-index:8;display:flex;width:max-content;background:var(--card);border-bottom:1px solid var(--line)}
 .axis-spacer{width:var(--label-w);flex:none;position:sticky;left:0;z-index:9;background:var(--card);border-right:1px solid var(--line)}
 .tl-body{display:flex;align-items:flex-start;width:max-content}
@@ -125,6 +125,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .answer.err{color:var(--reaction)}
 #turnstile{margin-top:12px;min-height:0}
 .count{float:right;font-weight:400;color:var(--muted)}
+.sheet-done,.lens-backdrop{display:none}
+@media (max-width:640px){
+  .lenses{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;max-height:78vh;overflow:auto;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:14px 16px 16px}
+  .lens-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.28)}
+  .sheet-done{display:block;width:100%;margin-top:4px}
+}
 @media (max-width:640px){.top,main,#detail,footer{padding-left:16px;padding-right:16px}.dlg .row{grid-template-columns:1fr}.dlg .link-row{grid-template-columns:1fr 1fr 32px}.dlg .link-row .link-node{grid-column:1/-1;grid-row:1}}
 </style>
 </head>
@@ -156,7 +162,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         <button class="tog" type="button" id="lDim" aria-pressed="true">Dim</button>
         <button class="tog" type="button" id="lHide" aria-pressed="false">Hide</button>
       </div><p class="hint">Hide also collapses lanes you didn't pick. Search always dims.</p></div>
+      <button class="btn primary sheet-done" type="button" id="lensDone">Done</button>
     </div>
+    <div class="lens-backdrop" id="lensBackdrop" hidden></div>
     <div class="legend" role="group" aria-label="Link types: click to show or hide">
       <button class="lgd" type="button" data-link="inh" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--ink)" stroke-width="1.6"/></svg><span class="lbl">inherited from</span></button>
       <button class="lgd" type="button" data-link="loo" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6 4"/></svg><span class="lbl">loosely inspired by</span></button>
@@ -365,7 +373,7 @@ function el(tag, attrs, parent){
 }
 
 function drawTimeline(){
-  ({min: YEAR_MIN, max: YEAR_MAX} = MapLib.yearRange(NODES));
+  ({min: YEAR_MIN, max: YEAR_MAX} = MapLib.viewRange(NODES, filters()));
   const L = layoutTimeline();
 
   axisSvg.innerHTML = "";
@@ -644,7 +652,28 @@ function render(){
   if (state.view === "timeline") drawTimeline(); else refreshCards();
   updateCount();
   syncControls();
+  writeHash();
 }
+// ── The view in the URL hash (MapLib.filtersToHash / filtersFromHash) ─────────
+// Every change rewrites the hash in place (no new history entry), so the address
+// bar can be copied to share the view. Opening or editing such a link restores it.
+const viewForHash = () => ({view: state.view, lanes: state.lanes, bands: state.bands, links: state.links,
+  bridge: state.bridge, mine: state.mine, tech: state.lens, hide: state.hide, q: state.q, trace: state.trace});
+function writeHash(){
+  const h = MapLib.filtersToHash(viewForHash());
+  if (h === location.hash.replace(/^#/, "")) return;
+  try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) { /* sandboxed: skip */ }
+}
+function readHash(){
+  const v = MapLib.filtersFromHash(location.hash, {ids: NODES.map(n => n.id)});
+  Object.assign(state, {lanes: v.lanes, bands: v.bands, links: v.links, bridge: v.bridge, mine: v.mine,
+    lens: v.tech, hide: v.hide, q: v.q, trace: v.trace});
+  return v;
+}
+window.addEventListener("hashchange", () => {
+  setView(readHash().view);
+  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel);
+});
 document.querySelectorAll(".lgd").forEach(b => b.addEventListener("click", () => {
   const t = b.dataset.link, on = !state.links.includes(t);
   state.links = on ? state.links.concat(t) : state.links.filter(x => x !== t);
@@ -676,17 +705,63 @@ document.getElementById("lMine").addEventListener("click", () => { state.mine = 
 document.getElementById("lens").addEventListener("click", () => { state.lens = !state.lens; refresh(); });
 document.getElementById("lDim").addEventListener("click", () => { state.hide = false; refresh(); });
 document.getElementById("lHide").addEventListener("click", () => { state.hide = true; refresh(); });
-document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+document.getElementById("q").addEventListener("input", e => {
+  const q = MapLib.capQuery(e.target.value);  // the same limit as a shared link, so it reopens unchanged
+  if (q !== e.target.value) e.target.value = q;
+  state.q = q; render();
+});
 
 const lensesEl = document.getElementById("lenses");
 const openLenses = document.getElementById("openLenses");
+// On a phone the panel is a bottom sheet over the map, with a backdrop and Done.
+// Changes apply as they are made; Done (or the backdrop, or Esc) only closes it.
+const asSheet = () => window.matchMedia("(max-width:640px)").matches;
+const lensBackdrop = document.getElementById("lensBackdrop");
+// As a sheet it is modal: everything else is inert, Tab stays inside, Esc closes from anywhere.
+let inerted = [];
+function setModal(on){
+  inerted.forEach(x => { x.inert = false; });
+  inerted = [];
+  if (!on) return;
+  for (let n = lensesEl; n && n !== document.body; n = n.parentElement) {
+    for (const sib of n.parentElement.children) {
+      if (sib === n || sib === lensBackdrop || sib.contains(lensesEl) || sib.tagName === "SCRIPT" || sib.inert) continue;
+      sib.inert = true; inerted.push(sib);
+    }
+  }
+}
+let sheetOpen = false;
 function showLenses(on){
+  sheetOpen = on && asSheet();
   lensesEl.hidden = !on;
+  lensBackdrop.hidden = !sheetOpen;
+  setModal(sheetOpen);
   openLenses.setAttribute("aria-expanded", String(on));
   openLenses.textContent = on ? "Lenses ▴" : "Lenses ▾";
+  if (sheetOpen) {
+    lensesEl.setAttribute("role", "dialog"); lensesEl.setAttribute("aria-modal", "true"); lensesEl.setAttribute("aria-label", "Lenses");
+    lensesEl.querySelector("button").focus();
+  } else {
+    lensesEl.removeAttribute("role"); lensesEl.removeAttribute("aria-modal"); lensesEl.removeAttribute("aria-label");
+  }
 }
+const closeLenses = () => { showLenses(false); openLenses.focus(); };
 openLenses.addEventListener("click", () => showLenses(lensesEl.hidden));
-lensesEl.addEventListener("keydown", e => { if (e.key === "Escape") { showLenses(false); openLenses.focus(); } });
+lensesEl.addEventListener("keydown", e => { if (e.key === "Escape") closeLenses(); });
+document.addEventListener("keydown", e => {
+  if (!sheetOpen) return;
+  if (e.key === "Escape" && !lensesEl.contains(e.target)) { closeLenses(); return; }
+  if (e.key !== "Tab") return;
+  const items = [...lensesEl.querySelectorAll("button")].filter(b => b.offsetParent !== null);
+  const first = items[0], last = items[items.length - 1];
+  if (!lensesEl.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+// Rotating a phone past the breakpoint turns the sheet back into a panel (or the reverse).
+window.matchMedia("(max-width:640px)").addEventListener("change", () => { if (!lensesEl.hidden) showLenses(true); });
+document.getElementById("lensDone").addEventListener("click", closeLenses);
+lensBackdrop.addEventListener("click", closeLenses);
 
 // Put a filter object from MapLib (a chip removed, Clear all) back into the page's state.
 function applyFilters(g){
@@ -941,7 +1016,9 @@ sugForm.addEventListener("submit", e => {
 });
 
 buildCards();
-setView("timeline");
+setView(readHash().view);
+// A shared link that traces a node opens that node's panel too.
+if (state.trace && visible(byId[state.trace.id])) select(state.trace.id);
 </script>
 </body>
 </html>

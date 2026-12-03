@@ -367,6 +367,63 @@
     const base = { ...f, trace: null };
     return lineageOf(id, edges.filter(e => edgeShown(e, byId, base)), depth);
   }
+  // ── The view in the URL hash, so a prepared view can be shared ────────────
+  // Defaults are left out, so the default view has an empty hash. Reading is
+  // strict: only known lanes, bands, link types and node ids are kept.
+  const LANE_IDS = Object.keys(PARADIGMS);
+  const MAX_Q = 100;
+  // The one search limit, used live and in the hash: 100 characters (code points, so an
+  // emoji is never split), with any lone half of a surrogate pair dropped so it can be encoded.
+  // It keeps spaces as typed (the search box holds it while the visitor types); trimming
+  // happens only when matching and when sharing.
+  function capQuery(q) {
+    const raw = typeof q === "string" ? q : q == null ? "" : String(q);
+    return Array.from(raw).filter(ch => !/^[\uD800-\uDFFF]$/.test(ch)).slice(0, MAX_Q).join("");
+  }
+  function filtersToHash(v) {
+    const parts = [];
+    const add = (k, val) => parts.push(k + "=" + encodeURIComponent(val));
+    if (v.view === "cards") add("view", "cards");
+    if (list(v.lanes).length) parts.push("lanes=" + list(v.lanes).join(","));
+    if (list(v.bands).length) parts.push("eras=" + list(v.bands).join(","));
+    if (!LINK_TYPES.every(t => list(v.links).includes(t))) parts.push("links=" + LINK_TYPES.filter(t => list(v.links).includes(t)).join(","));
+    if (v.bridge) add("bridge", 1);
+    if (v.mine === false) add("mine", 0);
+    if (v.tech) add("tech", 1);
+    if (v.hide) add("hide", 1);
+    const q = capQuery(v.q).trim();
+    if (q) add("q", q);
+    if (v.trace) {
+      parts.push("trace=" + encodeURIComponent(v.trace.id));
+      if (v.trace.depth !== "all") add("depth", v.trace.depth);
+    }
+    return parts.join("&");
+  }
+  function filtersFromHash(hash, known) {
+    const ids = new Set(list(known && known.ids));
+    const raw = {};
+    for (const part of str(hash).replace(/^#/, "").split("&")) {
+      const i = part.indexOf("=");
+      if (i < 1) continue;
+      let val;
+      try { val = decodeURIComponent(part.slice(i + 1).replace(/\+/g, " ")); } catch (e) { continue; }
+      raw[part.slice(0, i)] = val;
+    }
+    const pick = (key, allowed) => (key in raw ? raw[key].split(",").filter((x, j, a) => allowed.includes(x) && a.indexOf(x) === j) : null);
+    const depth = raw.depth === "1" ? 1 : raw.depth === "2" ? 2 : "all";
+    return {
+      view: raw.view === "cards" ? "cards" : "timeline",
+      lanes: pick("lanes", LANE_IDS) || [],
+      bands: pick("eras", BANDS.map(b => b.id)) || [],
+      links: pick("links", LINK_TYPES) || LINK_TYPES.slice(),
+      bridge: raw.bridge === "1",
+      mine: raw.mine !== "0",
+      tech: raw.tech === "1",
+      hide: raw.hide === "1",
+      q: capQuery(raw.q).trim(),
+      trace: raw.trace && ids.has(raw.trace) ? { id: raw.trace, depth } : null
+    };
+  }
   function nodeMatches(n, f) {
     const q = str(f.q).toLowerCase();
     const textHit = !q || [n.name, n.era, ...(n.tags || [])].join(" ").toLowerCase().includes(q);
@@ -394,6 +451,15 @@
   }
 
   // Timeline span in whole decades: 1900–2020 by default, widened to fit any node.
+  // The timeline's span for the current view. When Hide mode or a trace narrows the map,
+  // it fits the decades still shown, so they don't sit far off screen; otherwise the full axis.
+  function viewRange(nodes, f) {
+    const narrowed = !!f.trace || (!!f.hide && (list(f.lanes).length > 0 || list(f.bands).length > 0 || !!f.bridge));
+    const ys = narrowed ? nodes.filter(n => nodeVisible(n, f)).map(n => n.y).filter(Number.isFinite) : [];
+    if (!ys.length) return yearRange(nodes);
+    const min = Math.floor(Math.min(...ys) / 10) * 10;
+    return { min, max: Math.max(min + 10, Math.ceil(Math.max(...ys) / 10) * 10) };
+  }
   function yearRange(nodes) {
     const ys = nodes.map(n => n.y).filter(Number.isFinite);
     return {
@@ -404,7 +470,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });
