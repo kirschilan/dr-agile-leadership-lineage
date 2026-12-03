@@ -378,9 +378,9 @@
   // happens only when matching and when sharing.
   // Ask the map works only from the origins in ALLOWED_ORIGIN (api/ask.js rejects the rest,
   // and the Turnstile widget fails on other hostnames). Exact match, as the server checks it.
-  function askGate(origin, allowed) {
+  function askGate(origin, allowed, fallback) {
     const list = Array.isArray(allowed) ? allowed : [];
-    return { ok: list.includes(origin), official: list[0] || "" };
+    return { ok: list.includes(origin), official: list[0] || fallback || "" };
   }
   function officialLink(official, hash) {
     return official + "/" + (hash || "");

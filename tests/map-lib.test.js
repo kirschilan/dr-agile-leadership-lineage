@@ -725,3 +725,8 @@ test("the official link keeps the visitor's view", () => {
   assert.equal(lib.officialLink(OFFICIAL, "#view=cards&q=lewin"), OFFICIAL + "/#view=cards&q=lewin");
   assert.equal(lib.officialLink(OFFICIAL, ""), OFFICIAL + "/");
 });
+
+test("with no allowed origins, the official link falls back to the URL the build was given", () => {
+  assert.deepEqual(lib.askGate("https://preview.example", [], OFFICIAL), { ok: false, official: OFFICIAL });
+  assert.deepEqual(lib.askGate(OFFICIAL, [OFFICIAL], "https://other.example"), { ok: true, official: OFFICIAL });
+});

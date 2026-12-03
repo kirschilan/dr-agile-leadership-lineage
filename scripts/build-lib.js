@@ -17,10 +17,14 @@ function renderPage(template, data, options = {}) {
   if (!template.includes(PLACEHOLDER)) {
     throw new Error(`template.html is missing the ${PLACEHOLDER} placeholder`);
   }
+  // Same parsing as api/ask.js, so the page knows where the question box will work.
+  const askOrigins = String(options.allowedOrigin || "").split(",").map(s => s.trim()).filter(Boolean);
+  const host = String(options.productionHost || "").trim();
   const config = {
     turnstileSiteKey: String(options.turnstileSiteKey || ""),
-    // Same parsing as api/ask.js, so the page knows where the question box will work.
-    askOrigins: String(options.allowedOrigin || "").split(",").map(s => s.trim()).filter(Boolean),
+    askOrigins,
+    // Where to send visitors from other URLs: the first allowed origin, else Vercel's production host.
+    officialUrl: askOrigins[0] || (host ? "https://" + host : ""),
     repo: REPO
   };
   return fill(fill(template, PLACEHOLDER, data), CONFIG_PLACEHOLDER, config);

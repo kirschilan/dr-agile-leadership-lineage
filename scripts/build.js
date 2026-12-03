@@ -19,7 +19,9 @@ try {
   // ALLOWED_ORIGIN is public too: off those origins the page says to use the official site.
   html = renderPage(template, { nodes, edges }, {
     turnstileSiteKey: process.env.TURNSTILE_SITE_KEY,
-    allowedOrigin: process.env.ALLOWED_ORIGIN
+    allowedOrigin: process.env.ALLOWED_ORIGIN,
+    // Set by Vercel in every environment (host name only), so previews can link to production.
+    productionHost: process.env.VERCEL_PROJECT_PRODUCTION_URL
   });
 } catch (err) {
   console.error(err.message);
