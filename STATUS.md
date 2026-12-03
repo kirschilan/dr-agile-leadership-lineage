@@ -67,9 +67,9 @@ The published artifact still shows the old links until it's retired.
 - [x] `ALLOWED_ORIGIN` set to the production domain (owner, 2026-12-02).
 - [ ] Add the usability and security passes (Copilot) once the site is live.
 - [x] Add your node: allow successor links (an existing node built on the new one). [Issue #13](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/13). Built 2026-12-03.
-- [x] Quick "Suggest to the map" path, including links between existing nodes and corrections, without building a node first. [Issue #14](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/14). Built 2026-12-03.
-- [ ] Retest "Suggest to the map" on production once `suggest.yml` is on `main` (owner). GitHub reads issue forms only from the default branch, so on previews the link falls back to a blank issue with the title only.
-- [ ] Map congestion: more filters and a revised Lenses bar. [Issue #19](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/19). Four phases; phase 1 (legend toggles and count), phase 2 (trace lineage) and phase 3 (Lenses panel and active-filter chips) and phase 4 (URL hash state, phone bottom sheet) built 2026-12-03. Reply on the issue and close it once it reaches main.
+- [x] Quick "Suggest to the map" path, including links between existing nodes and corrections, without building a node first. [Issue #14](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/14). Built 2026-12-03; released in #24, replied and closed.
+- [ ] Retest "Suggest to the map" on production (owner). `suggest.yml` has been on `main` since release #24, and the live form builds a `template=suggest.yml` link with every field filled; that GitHub then shows the short form needs a signed-in check. GitHub reads issue forms only from the default branch, so on previews the link falls back to a blank issue with the title only.
+- [x] Map congestion: more filters and a revised Lenses bar. [Issue #19](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/19). Four phases (#20–#23) built 2026-12-03; released in #24, replied and closed.
 
 **Backlog** (not scheduled):
 - Draft a node with your own AI: copy the map, paste the proposal back into the Add form. [Issue #3](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/3).
@@ -120,6 +120,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-03: Issue #19, phase 4 review (Codex, PR #23): search has one Unicode-safe limit, used live and in the hash (`MapLib.capQuery`: 100 code points, lone surrogates dropped), so an emoji at the limit no longer makes the hash throw and a shared search reopens unchanged. The phone sheet is modal: the rest of the page is inert, Tab wraps inside, Esc closes from anywhere, and focus returns to Lenses.
 - 2026-12-03: Owner's phone report: with only Psychodynamic shown in Hide mode, the map looked blank behind a white block. Cause: the axis still ran 1900–2020, so the two nodes (1961, 1994) were far off screen, and the map box kept its full height below a single lane. Fix: when Hide mode or a trace narrows the map, the axis fits the decades still shown (`MapLib.viewRange`, 1 new test), and the map box shrinks to its content (`max-height`).
 - 2026-12-03: Codex re-review of PR #23: the search cap trimmed spaces on every keystroke, so "theory u" typed key by key became "theoryu". `capQuery` now keeps the text as typed; trimming happens only when matching and in the shared hash (1 new test).
+- 2026-12-03: Release #24 (staging → main): Suggest to the map (#14) and map filters (#19). Checked on production in a headless browser at desktop and phone width: shared link, Lenses, Hide fitting the timeline, and the suggest link (template `suggest.yml`, all fields filled). Replies posted on #14 and #19; both closed.
   - Lanes: several at a time.
   - Era: the four bands.
   - Show: bridge works only, my nodes, tech threads.
