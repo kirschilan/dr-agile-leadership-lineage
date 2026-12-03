@@ -697,3 +697,41 @@ test("typing a multi-word search key by key keeps its spaces (Codex re-review of
   assert.equal(lib.filtersToHash({ ...defaultView, q: "   " }), "", "a search of only spaces is no search");
   assert.ok(lib.nodeMatches(nodes.find(n => n.id === "scrum"), { q: "scrum " }), "matching ignores spaces at the ends");
 });
+
+// ── Ask the map: only from the official origin ─────────────────────────────
+const OFFICIAL = "https://dr-agile-leadership-lineage.vercel.app";
+
+test("the question box is open on an origin in the allowed list", () => {
+  assert.deepEqual(lib.askGate(OFFICIAL, [OFFICIAL]), { ok: true, official: OFFICIAL, here: false });
+});
+
+test("on a preview or other deployment URL the question box is closed and points to the official site", () => {
+  const preview = "https://dr-agile-leadership-line-git-5ae29d-ilan-kirschenbaums-projects.vercel.app";
+  assert.deepEqual(lib.askGate(preview, [OFFICIAL]), { ok: false, official: OFFICIAL, here: false });
+  assert.equal(lib.askGate("http://localhost:8765", [OFFICIAL]).ok, false);
+});
+
+test("the origin must match exactly, as api/ask.js checks it", () => {
+  assert.equal(lib.askGate(OFFICIAL, [OFFICIAL + "/"]).ok, false);
+  assert.equal(lib.askGate("http://dr-agile-leadership-lineage.vercel.app", [OFFICIAL]).ok, false);
+});
+
+test("with no allowed origins configured the question box is closed, with no link to offer", () => {
+  assert.deepEqual(lib.askGate(OFFICIAL, []), { ok: false, official: "", here: false });
+  assert.deepEqual(lib.askGate(OFFICIAL, undefined), { ok: false, official: "", here: false });
+});
+
+test("the official link keeps the visitor's view", () => {
+  assert.equal(lib.officialLink(OFFICIAL, "#view=cards&q=lewin"), OFFICIAL + "/#view=cards&q=lewin");
+  assert.equal(lib.officialLink(OFFICIAL, ""), OFFICIAL + "/");
+});
+
+test("with no allowed origins, the official link falls back to the URL the build was given", () => {
+  assert.deepEqual(lib.askGate("https://preview.example", [], OFFICIAL), { ok: false, official: OFFICIAL, here: false });
+  assert.deepEqual(lib.askGate(OFFICIAL, [OFFICIAL], "https://other.example"), { ok: true, official: OFFICIAL, here: false });
+});
+
+test("on the official site itself with no allowed origins, the box is off with no link back to the same page (Codex review of PR #30)", () => {
+  assert.deepEqual(lib.askGate(OFFICIAL, [], OFFICIAL), { ok: false, official: "", here: true });
+  assert.equal(lib.askGate("https://preview.example", [], OFFICIAL).here, false);
+});

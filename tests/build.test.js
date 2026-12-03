@@ -120,3 +120,24 @@ test("both issue forms tell contributors their suggestion is shared under CC BY 
     assert.match(text, /CC BY 4\.0/, file);
   }
 });
+
+// The question box only works from the origins in ALLOWED_ORIGIN (api/ask.js rejects the rest),
+// so the build hands the same list to the page, parsed the same way.
+test("the allowed origins given at build time reach the page as a trimmed list", () => {
+  const html = renderPage(realTemplate, sample(), { allowedOrigin: " https://a.example , ,https://b.example" });
+  assert.deepEqual(embeddedConfig(html).askOrigins, ["https://a.example", "https://b.example"]);
+});
+
+test("without allowed origins the page gets an empty list", () => {
+  assert.deepEqual(embeddedConfig(renderPage(realTemplate, sample())).askOrigins, []);
+});
+
+// Owner's report on PR #30: Vercel previews had neither ALLOWED_ORIGIN nor the site key, so the
+// box said "isn't switched on yet". The link to the official site falls back to Vercel's own
+// VERCEL_PROJECT_PRODUCTION_URL (a host name, set in every environment).
+test("the official URL is the first allowed origin, else Vercel's production host", () => {
+  const cfg = o => embeddedConfig(renderPage(realTemplate, sample(), o));
+  assert.equal(cfg({ allowedOrigin: "https://a.example,https://b.example", productionHost: "p.example" }).officialUrl, "https://a.example");
+  assert.equal(cfg({ productionHost: "p.example" }).officialUrl, "https://p.example");
+  assert.equal(cfg({}).officialUrl, "");
+});

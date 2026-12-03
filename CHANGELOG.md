@@ -2,6 +2,10 @@
 
 Each release merges `staging` into `main` and goes live on https://dr-agile-leadership-lineage.vercel.app/. The newest is first. Each entry links its release pull request, which lists the changes in detail.
 
+## Unreleased
+
+- "Ask the map" on a preview or any other non-official URL now says it only works on the official site, links there with your view kept, and disables asking. Before, the bot check failed there with "Unable to connect".
+
 ## 2026-12-03: Terms and licenses, deselect, trace fix ([#29](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/29))
 
 - Terms, release notes and licenses: the footer now has a Terms section (accuracy, no warranty, how "Ask the map" and "+ Add your node" handle your input). The code is under the MIT License and the content under CC BY 4.0. The issue forms say that suggestions are shared under CC BY 4.0.

@@ -130,6 +130,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .answer .linkchip{margin:0 2px}
 .answer.err{color:var(--reaction)}
 #turnstile{margin-top:12px;min-height:0}
+.offorigin{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:14px}
 .count{float:right;font-weight:400;color:var(--muted)}
 .sheet-done,.lens-backdrop{display:none}
 @media (max-width:640px){
@@ -906,10 +907,33 @@ function ensureTurnstile(){
   document.head.appendChild(s);
 }
 
+// On a preview or any other non-official URL: no bot check, no asking, a link to the official site.
+function showOffOrigin(official){
+  askGo.disabled = true;
+  askQ.disabled = true;
+  const box = document.getElementById("turnstile");
+  box.textContent = "";
+  const p = document.createElement("p");
+  p.className = "offorigin";
+  p.append("Ask the map only works on the official site");
+  if (official) {
+    const a = document.createElement("a");
+    a.href = MapLib.officialLink(official, location.hash);
+    a.textContent = official.replace(/^https?:\/\//, "");
+    p.append(": ", a);
+  }
+  p.append(". The rest of the map works here as usual.");
+  box.appendChild(p);
+}
+
 document.getElementById("openAsk").addEventListener("click", () => {
   askDlg.showModal();
-  if (!CONFIG.turnstileSiteKey) {
+  // Off the official URL first: previews may lack the keys too, and this is the real reason.
+  const gate = MapLib.askGate(location.origin, CONFIG.askOrigins, CONFIG.officialUrl);
+  if (!gate.ok && !gate.here) { showOffOrigin(gate.official); return; }
+  if (gate.here || !CONFIG.turnstileSiteKey) {
     askGo.disabled = true;
+    askQ.disabled = true;
     showAnswer("The question box isn't switched on yet. The map itself works as usual.", true);
     return;
   }
