@@ -251,3 +251,159 @@ test("removing a local node also removes every link to or from it (Codex review 
   const nowKnown = new Set([...nodes, ...left.map(m => m.node)].map(n => n.id));
   assert.ok(left.flatMap(m => m.edges).every(e => nowKnown.has(e.from) && nowKnown.has(e.to)));
 });
+
+// ── Quick "Suggest to the map" (issue #14) ──────────────────────────────────
+// A short request that goes straight to the issue form: no node is built or saved.
+
+const sug = (over = {}) => ({ kind: "node", name: "Liberating Structures", year: "2014",
+  source: "Lipmanowicz & McCandless, The Surprising Power of Liberating Structures (2014)",
+  why: "Small facilitation patterns that spread participation.", ...over });
+const params = r => new URL(r.url).searchParams;
+const str = v => (v == null ? "" : String(v)).trim();
+
+// Reads an issue form's fields (id, required, dropdown options) from its YAML. The
+// forms are simple and hand-written, so a line scan is enough; no YAML dependency.
+function formFields(file) {
+  const text = fs.readFileSync(path.join(root, ".github/ISSUE_TEMPLATE", file), "utf8");
+  return text.split(/\n  - type: /).slice(1).map(block => ({
+    type: block.split("\n")[0].trim(),
+    id: (block.match(/\n    id: (\S+)/) || [])[1],
+    required: /\n      required: true/.test(block),
+    options: [...block.matchAll(/\n        - (.+)/g)].map(m => m[1].trim())
+  })).filter(f => f.id);
+}
+const suggestForm = formFields("suggest.yml");
+
+test("every suggestion kind matches an option in the short suggestion form exactly", () => {
+  const kindField = suggestForm.find(f => f.id === "kind");
+  for (const k of Object.keys(lib.SUGGESTION_KINDS)) {
+    assert.ok(kindField.options.includes(lib.SUGGESTION_KINDS[k]), k);
+  }
+  assert.deepEqual(Object.keys(lib.SUGGESTION_KINDS).sort(), ["correction", "link", "node", "work"]);
+});
+
+test("a new-node suggestion opens the issue form with kind, name, year, source and reason", () => {
+  const r = lib.suggestionUrl(sug(), nodes, "o/r");
+  assert.deepEqual(r.errors, []);
+  const q = params(r);
+  assert.ok(r.url.startsWith("https://github.com/o/r/issues/new?"));
+  assert.equal(q.get("template"), "suggest.yml");
+  assert.equal(q.get("kind"), lib.SUGGESTION_KINDS.node);
+  assert.equal(q.get("title"), "[map] Liberating Structures");
+  assert.equal(q.get("name"), "Liberating Structures");
+  assert.equal(q.get("year"), "2014");
+  assert.match(q.get("source"), /Lipmanowicz/);
+  assert.match(q.get("reason"), /Small facilitation patterns/);
+  assert.equal(q.get("json"), null);
+});
+
+test("a new node or work needs a name, a valid year, a source and a reason", () => {
+  for (const kind of ["node", "work"]) {
+    const extra = kind === "work" ? { node: "scrum" } : {};
+    const r = lib.suggestionUrl(sug({ kind, ...extra, name: " ", year: "99", source: "", why: "" }), nodes, "o/r");
+    assert.equal(r.url, null);
+    for (const re of [/name/i, /year/i, /source/i, /why/i]) assert.ok(r.errors.some(e => re.test(e)), `${kind}: ${re}`);
+  }
+});
+
+test("a new work names the existing node it belongs to", () => {
+  const r = lib.suggestionUrl(sug({ kind: "work", name: "The Scrum Guide", year: "2010", node: "scrum" }), nodes, "o/r");
+  assert.deepEqual(r.errors, []);
+  assert.equal(params(r).get("kind"), lib.SUGGESTION_KINDS.work);
+  assert.equal(params(r).get("title"), "[map] Work for Scrum: The Scrum Guide");
+  assert.match(params(r).get("reason"), /For node: Scrum \(scrum\)/);
+  assert.ok(lib.suggestionUrl(sug({ kind: "work", node: "" }), nodes, "o/r").errors.some(e => /node/i.test(e)));
+  assert.ok(lib.suggestionUrl(sug({ kind: "work", node: "nope" }), nodes, "o/r").errors.some(e => /node/i.test(e)));
+});
+
+test("a new link between existing nodes goes into lineage and passes the repo's rules", () => {
+  const r = lib.suggestionUrl({ kind: "link", from: "deming", to: "agile", type: "loo",
+    source: "Some citation (2001)", why: "Shewhart cycle behind iterations." }, nodes, "o/r");
+  assert.deepEqual(r.errors, []);
+  const q = params(r);
+  assert.equal(q.get("kind"), lib.SUGGESTION_KINDS.link);
+  assert.equal(q.get("lineage"), "deming -> agile (loosely inspired by)");
+  assert.match(q.get("title"), /Link: .+ → Agile Manifesto/);
+  assert.deepEqual(validateData(nodes, [...edges, { from: "deming", to: "agile", type: "loo" }]), []);
+});
+
+test("a link must join two different known nodes, run forward in time, have a type and a source", () => {
+  const link = (o) => lib.suggestionUrl({ kind: "link", from: "deming", to: "agile", type: "loo", source: "S", why: "W", ...o }, nodes, "o/r");
+  assert.ok(link({ from: "nope" }).errors.some(e => /unknown|choose/i.test(e)));
+  assert.ok(link({ to: "deming" }).errors.some(e => /different/i.test(e)));
+  assert.ok(link({ from: "agile", to: "deming" }).errors.some(e => /forward in time/.test(e)));
+  assert.ok(link({ type: "xyz" }).errors.some(e => /type/i.test(e)));
+  assert.ok(link({ source: "" }).errors.some(e => /source/i.test(e)));
+});
+
+test("a correction names an existing node and says what is wrong; a source is optional", () => {
+  const r = lib.suggestionUrl({ kind: "correction", node: "lewin", source: "", why: "Start year should be 1936." }, nodes, "o/r");
+  assert.deepEqual(r.errors, []);
+  assert.equal(params(r).get("kind"), lib.SUGGESTION_KINDS.correction);
+  assert.match(params(r).get("title"), /Correction: Field theory/);
+  assert.equal(params(r).get("name"), nodes.find(n => n.id === "lewin").name);
+  assert.ok(lib.suggestionUrl({ kind: "correction", node: "", why: "x" }, nodes, "o/r").errors.some(e => /node/i.test(e)));
+  assert.ok(lib.suggestionUrl({ kind: "correction", node: "lewin", why: "" }, nodes, "o/r").errors.some(e => /wrong|why/i.test(e)));
+});
+
+test("an unknown kind is rejected", () => {
+  assert.ok(lib.suggestionUrl(sug({ kind: "poem" }), nodes, "o/r").errors.some(e => /kind/i.test(e)));
+});
+
+test("the visitor's own unpublished nodes can't be picked in a suggestion", () => {
+  const mineNode = { ...nodes.find(n => n.id === "scrum"), id: "my-idea", name: "My idea", local: true };
+  const r = lib.suggestionUrl({ kind: "correction", node: "my-idea", why: "x" }, [...nodes, mineNode], "o/r");
+  assert.ok(r.errors.some(e => /node/i.test(e)));
+});
+
+test("long text is refused before the link gets too long for GitHub", () => {
+  const ok = lib.suggestionUrl(sug({ source: "a".repeat(lib.SUGGESTION_LIMITS.source), why: "b".repeat(lib.SUGGESTION_LIMITS.why) }), nodes, "o/r");
+  assert.deepEqual(ok.errors, []);
+  assert.ok(ok.url.length < 8000);
+  assert.ok(lib.suggestionUrl(sug({ why: "b".repeat(lib.SUGGESTION_LIMITS.why + 1) }), nodes, "o/r").errors.some(e => /under/i.test(e)));
+  // Within the character limits but non-ASCII text grows when encoded in the URL.
+  const wide = lib.suggestionUrl(sug({ source: "—".repeat(lib.SUGGESTION_LIMITS.source), why: "—".repeat(lib.SUGGESTION_LIMITS.why) }), nodes, "o/r");
+  assert.equal(wide.url, null);
+  assert.ok(wide.errors.some(e => /shorten/i.test(e)));
+});
+
+// ── Handoff to GitHub (Codex review of PR #18) ──────────────────────────────
+// Checks the form the link opens, not just the link: every field that form requires
+// must arrive filled, so the visitor isn't asked on GitHub for what the page left out.
+
+const SAMPLES = {
+  node: sug(),
+  work: sug({ kind: "work", name: "The Scrum Guide", year: "2010", node: "scrum" }),
+  link: { kind: "link", from: "deming", to: "agile", type: "loo", source: "S (2001)", why: "W" },
+  correction: { kind: "correction", node: "lewin", source: "", why: "Start year should be 1936." }
+};
+
+test("every suggestion kind opens the short form with all of its required fields filled", () => {
+  for (const [kind, s] of Object.entries(SAMPLES)) {
+    const r = lib.suggestionUrl(s, nodes, "o/r");
+    assert.deepEqual(r.errors, [], kind);
+    const q = params(r);
+    assert.equal(q.get("template"), "suggest.yml", kind);
+    for (const f of suggestForm.filter(f => f.required)) {
+      assert.ok(str(q.get(f.id)), `${kind}: required field "${f.id}" is empty`);
+    }
+    for (const id of q.keys()) {
+      if (!["template", "title"].includes(id)) assert.ok(suggestForm.some(f => f.id === id), `${kind}: "${id}" is not a field of suggest.yml`);
+    }
+  }
+});
+
+test("the short form only requires what every kind provides (no era, lane, year or source)", () => {
+  const required = suggestForm.filter(f => f.required).map(f => f.id).sort();
+  assert.deepEqual(required, ["kind", "name", "reason"]);
+});
+
+test("the full Add flow opens request-node.yml with all of its required fields filled", () => {
+  const full = formFields("request-node.yml");
+  const { node, edges: e } = lib.draftToNode(draft({ era: "" }), nodes);
+  const q = new URL(lib.issueUrl(node, e, nodes, "o/r")).searchParams;
+  for (const f of full.filter(f => f.required)) assert.ok(str(q.get(f.id)), `required field "${f.id}" is empty`);
+  for (const f of full.filter(f => f.type === "dropdown")) {
+    if (q.get(f.id)) assert.ok(f.options.includes(q.get(f.id)), `"${q.get(f.id)}" is not an option of ${f.id}`);
+  }
+});

@@ -35,9 +35,10 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 42 nodes and 59 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 100 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Tests: 114 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
 - Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
 - Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
+- Suggestions: "Suggest to the map" opens a short issue form (`suggest.yml`) pre-filled for a new node, a new work, a link between two existing nodes, or a correction, without building a node first.
 - Contributions: issue template and PR template in place. Requests become GitHub issues, so the backend accepts no public writes.
 
 ## Changes from the published artifact
@@ -66,7 +67,7 @@ The published artifact still shows the old links until it's retired.
 - [x] `ALLOWED_ORIGIN` set to the production domain (owner, 2026-12-02).
 - [ ] Add the usability and security passes (Copilot) once the site is live.
 - [x] Add your node: allow successor links (an existing node built on the new one). [Issue #13](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/13). Built 2026-12-03.
-- [ ] Quick "Suggest to the map" path, including links between existing nodes and corrections, without building a node first. [Issue #14](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/14). After #13.
+- [x] Quick "Suggest to the map" path, including links between existing nodes and corrections, without building a node first. [Issue #14](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/14). Built 2026-12-03.
 
 **Backlog** (not scheduled):
 - Draft a node with your own AI: copy the map, paste the proposal back into the Add form. [Issue #3](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/3).
@@ -106,3 +107,4 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-02: Owner's third 3-run eval: the 6 remaining link flags were all grader false alarms (every claim backed by an edge, path or tension). Prompt reverted to the live one. The link check now judges each link word in a sentence on its own, takes the nearest node before it as the subject, stops at clause breaks, and uses the previous sentence only for "It ..." or "Linked to ..." openings. 15 hand-judged real answers are grader fixtures.
 - 2026-12-03: Triaged open issues. Added the Rugby node (#11). Filed #13 (successor links in Add your node) and #14 (quick suggest path) from the owner's review; both stay ahead of #3.
 - 2026-12-03: Issue #13: "+ Add your node" link rows have a direction (earlier node / later node), so a visitor can record that a later node built on theirs (e.g. Scrum on Rugby). `draftToNode()` takes `dir: "in" | "out"` (default `in`) and checks time order both ways; proposals list outgoing links in lineage and as "Built on by"; saved nodes keep outgoing links. Tested in `tests/map-lib.test.js` (7 new tests) and checked in a headless browser at desktop and phone width.
+- 2026-12-03: Issue #14: "Suggest to the map" dialog. `MapLib.suggestionUrl()` builds the issue link for four kinds (node, work, link, correction), only from public nodes, requires a source except for corrections, checks links run forward in time, caps text (name 100, source 300, explanation 600) and refuses links over 7,500 characters (GitHub limit about 8 KB). It opens a short issue form, `.github/ISSUE_TEMPLATE/suggest.yml`, which requires only kind, name and reason; `request-node.yml` stays for the full Add flow (per Codex review of PR #18). Tests read both forms' required fields and check every kind arrives with them filled. 13 new tests; checked in a headless browser at desktop and phone width.

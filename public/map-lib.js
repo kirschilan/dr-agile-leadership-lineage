@@ -93,6 +93,74 @@
     return { node, edges, errors: [] };
   }
 
+  // Quick "Suggest to the map" (issue #14): a short request sent straight to the issue
+  // form (suggest.yml), with no node built or saved. Kind texts must match that form exactly,
+  // or GitHub won't pre-select them.
+  const SUGGESTION_KINDS = {
+    node: NEW_NODE_KIND,
+    work: "New work (book, paper, or applied case) for an existing node",
+    link: "New lineage link between two existing nodes",
+    correction: "Correction to an existing entry"
+  };
+  const SUGGESTION_LIMITS = { name: 100, source: 300, why: 600 };
+  const MAX_URL = 7500; // GitHub refuses issue links of about 8 KB
+
+  function suggestionUrl(s, known, repo) {
+    const errors = [];
+    const pub = new Map(known.filter(n => !n.local).map(n => [n.id, n]));
+    const kind = str(s && s.kind);
+    if (!SUGGESTION_KINDS[kind]) return { url: null, errors: ["Choose what kind of suggestion this is."] };
+    const name = str(s.name), source = str(s.source), why = str(s.why), yearText = str(s.year);
+    const pick = (id, what) => {
+      const n = pub.get(str(id));
+      if (!n) errors.push(str(id) ? `Unknown node "${str(id)}". Choose ${what} from the list.` : `Choose ${what}.`);
+      return n;
+    };
+    const cap = (v, key, label) => {
+      if (v.length > SUGGESTION_LIMITS[key]) errors.push(`Keep ${label} under ${SUGGESTION_LIMITS[key]} characters.`);
+    };
+
+    const fields = { template: "suggest.yml", kind: SUGGESTION_KINDS[kind] };
+    let title = "", reason = why;
+    if (kind === "node" || kind === "work") {
+      if (!name) errors.push(kind === "node" ? "Give the idea a name." : "Give the work's name (its title).");
+      cap(name, "name", "the name");
+      if (!(/^\d{4}$/.test(yearText) && +yearText >= 1800 && +yearText <= maxYear()))
+        errors.push(`Start year must be a year between 1800 and ${maxYear()}.`);
+      const node = kind === "work" ? pick(s.node, "the node this work belongs to") : null;
+      Object.assign(fields, { name, year: yearText });
+      title = kind === "node" ? name : `Work for ${node ? node.name : ""}: ${name}`;
+      if (node) reason = `For node: ${node.name} (${node.id})\n\n${why}`;
+    } else if (kind === "link") {
+      const from = pick(s.from, "the earlier node"), to = pick(s.to, "the later node");
+      const type = str(s.type);
+      if (!EDGE_LABEL[type]) errors.push("Choose a link type.");
+      if (from && to && from.id === to.id) errors.push("Choose two different nodes.");
+      else if (from && to && from.y > to.y)
+        errors.push(`"${from.name}" starts in ${from.y}, later than "${to.name}" (${to.y}). Links run forward in time.`);
+      if (from && to) {
+        fields.name = `${from.name} → ${to.name}`;
+        title = `Link: ${fields.name}`;
+        if (EDGE_LABEL[type]) fields.lineage = `${from.id} -> ${to.id} (${EDGE_LABEL[type]})`;
+      }
+    } else {
+      const node = pick(s.node, "the node to correct");
+      if (node) { fields.name = node.name; title = `Correction: ${node.name}`; }
+    }
+    if (kind !== "correction" && !source) errors.push("Add a source: the work that shows this.");
+    cap(source, "source", "the source");
+    if (!why) errors.push(kind === "correction" ? "Say what is wrong and what it should be." : "Say why it belongs on the map.");
+    cap(why, "why", "the explanation");
+    if (errors.length) return { url: null, errors };
+
+    if (source) fields.source = source;
+    fields.reason = reason;
+    const q = new URLSearchParams({ title: `[map] ${title}`, ...fields });
+    const url = `https://github.com/${repo}/issues/new?${q.toString()}`;
+    if (url.length > MAX_URL) return { url: null, errors: ["This is too long to send as a link. Shorten the source or the explanation."] };
+    return { url, errors: [] };
+  }
+
   // A node in the repo's data/nodes.json shape, without browser-only fields.
   function publicShape(node) {
     const { local, ...rest } = node;
@@ -218,7 +286,7 @@
   }
 
   return {
-    PARADIGMS, EDGE_LABEL, STORAGE_KEY,
+    PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });
