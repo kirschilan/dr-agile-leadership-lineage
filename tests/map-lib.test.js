@@ -460,3 +460,41 @@ test("the count mentions links only on the timeline, since Cards draws no lines 
   assert.equal(lib.countLabel(c, "timeline"), "Showing 38 of 42 nodes · 48 of 59 links");
   assert.equal(lib.countLabel(c, "cards"), "Showing 38 of 42 nodes");
 });
+
+// ── Map filters, phase 2 (issue #19): trace a node's lineage ────────────────
+// Ancestors (what it came from) and descendants (what came from it), followed
+// along links; siblings that merely share an ancestor are not part of it.
+
+test("tracing one step gives the node and its direct neighbours", () => {
+  const t = lib.lineageOf("scrum", edges, 1);
+  assert.deepEqual([...t].sort(), ["agile", "deming", "rugby", "scrum", "tavistock"]);
+});
+
+test("tracing all steps follows ancestors and descendants, not siblings", () => {
+  const t = lib.lineageOf("scrum", edges, "all");
+  for (const id of ["scrum", "rugby", "tavistock", "deming", "agile", "devops", "lean-sw"]) assert.ok(t.has(id), id);
+  assert.ok(!t.has("lean"), "Lean shares an ancestor (Deming) but is neither upstream nor downstream of Scrum");
+  assert.ok(!t.has("senge"));
+});
+
+test("tracing two steps stops after two links in each direction", () => {
+  const two = lib.lineageOf("rugby", edges, 2);
+  assert.ok(two.has("scrum") && two.has("agile"));
+  assert.ok(!two.has("devops"), "devops is three links down from rugby");
+  assert.ok(lib.lineageOf("rugby", edges, "all").has("devops"));
+});
+
+test("tracing only follows the links it is given", () => {
+  const noLoo = edges.filter(e => e.type !== "loo");
+  const t = lib.lineageOf("scrum", noLoo, "all");
+  assert.ok(t.has("rugby") && t.has("agile"));
+  assert.ok(!t.has("tavistock") && !t.has("deming"), "those reach Scrum only by 'loosely inspired' links");
+});
+
+test("while tracing, nodes outside the lineage are not shown and the count follows", () => {
+  const f = { tech: true, links: ALL_LINKS, trace: lib.lineageOf("scrum", edges, 1) };
+  const c = lib.viewCounts(nodes, edges, f);
+  assert.equal(c.nodes, 5);
+  assert.ok(edges.filter(e => lib.edgeShown(e, nodes, f)).every(e => f.trace.has(e.from) && f.trace.has(e.to)));
+  assert.equal(lib.nodeVisible(nodes.find(n => n.id === "senge"), f), false);
+});

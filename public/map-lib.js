@@ -278,7 +278,30 @@
 
   // Map filters (issue #19). `f` holds the current view: tech (bool), links (the link
   // types switched on), q (search text) and p (a lane). Visibility hides; matching dims.
-  function nodeVisible(n, f) { return !!f.tech || !n.tech; }
+  // f.trace, when set, is the Set of ids from lineageOf(): only those nodes are shown.
+  function nodeVisible(n, f) { return (!!f.tech || !n.tech) && (!f.trace || f.trace.has(n.id)); }
+
+  // The node, its ancestors (followed upstream) and its descendants (followed
+  // downstream), up to `depth` links each way (a number, or "all"). Siblings that
+  // only share an ancestor are left out. Only the given edges are followed.
+  function lineageOf(id, edges, depth) {
+    const max = depth === "all" ? Infinity : Number(depth);
+    const out = new Set([id]);
+    const walk = (from, next) => {
+      let frontier = [from], seen = new Set([from]);
+      for (let step = 0; step < max && frontier.length; step++) {
+        const nxt = [];
+        for (const cur of frontier) for (const e of edges) {
+          const other = next(e, cur);
+          if (other && !seen.has(other)) { seen.add(other); out.add(other); nxt.push(other); }
+        }
+        frontier = nxt;
+      }
+    };
+    walk(id, (e, cur) => (e.to === cur ? e.from : null));
+    walk(id, (e, cur) => (e.from === cur ? e.to : null));
+    return out;
+  }
   function nodeMatches(n, f) {
     const q = str(f.q).toLowerCase();
     const textHit = !q || [n.name, n.era, ...(n.tags || [])].join(" ").toLowerCase().includes(q);
@@ -316,7 +339,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, edgeShown, viewCounts, countLabel,
+    nodeVisible, nodeMatches, edgeShown, viewCounts, countLabel, lineageOf,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

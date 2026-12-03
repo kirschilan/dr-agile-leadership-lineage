@@ -30,6 +30,10 @@ input[type=search]{flex:1;min-width:180px;max-width:280px;padding:6px 10px;borde
 .lgd[aria-pressed="false"] svg{opacity:.3}
 .lgd[aria-pressed="false"] .lbl{text-decoration:line-through}
 .vcount{margin-left:auto;font-size:12px;color:var(--muted)}
+.tracechip{font-size:12px;border:1px solid var(--ink);border-radius:999px;padding:2px 4px 2px 10px;background:var(--card);display:inline-flex;align-items:center;gap:4px}
+.tracechip[hidden]{display:none}
+.tracechip button{border:0;background:none;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);padding:0 4px;line-height:1}
+.actions .depth{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 main{max-width:1400px;margin:0 auto;padding:12px 32px 8px}
 .tl-wrap{position:relative;height:min(72vh,760px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .tl-axis{position:sticky;top:0;z-index:8;display:flex;width:max-content;background:var(--card);border-bottom:1px solid var(--line)}
@@ -141,6 +145,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <button class="lgd" type="button" data-link="loo" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6 4"/></svg><span class="lbl">loosely inspired by</span></button>
       <button class="lgd" type="button" data-link="rea" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--reaction)" stroke-width="2" stroke-dasharray="2 3"/></svg><span class="lbl">reacted against</span></button>
       <span><svg width="36" height="12"><rect x="1" y="1" width="34" height="10" rx="5" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 2"/></svg>bridge work</span>
+      <span class="tracechip" id="traceChip" hidden><span id="traceText"></span><button type="button" id="traceClear" aria-label="Stop tracing">×</button></span>
       <span class="vcount" id="vcount" aria-live="polite"></span>
     </div>
   </div>
@@ -274,7 +279,8 @@ function rebuildData(){
 }
 rebuildData();
 const EDGE_LABEL = MapLib.EDGE_LABEL;
-const state = {view:"timeline", lens:false, p:null, q:"", sel:null, links:["inh","loo","rea"]};
+const state = {view:"timeline", lens:false, p:null, q:"", sel:null, links:["inh","loo","rea"],
+  trace:null, traceSet:null};  // trace: {id, depth} while tracing a lineage; traceSet: its node ids
 const panel = document.getElementById("panel");
 const svg = document.getElementById("timeline");
 const axisSvg = document.getElementById("axis");
@@ -284,7 +290,27 @@ const cardsEl = document.getElementById("cards");
 const NS = "http://www.w3.org/2000/svg";
 
 // Filtering rules live in MapLib (tested); these adapt them to the page's state.
-const filters = () => ({tech: state.lens, links: state.links, q: state.q, p: state.p});
+const filters = () => ({tech: state.lens, links: state.links, q: state.q, p: state.p, trace: state.traceSet});
+const DEPTH_LABEL = {1: "1 step", 2: "2 steps", all: "all steps"};
+// Tracing follows only the links currently on view (link types on, tech lens respected).
+function computeTrace(){
+  if (!state.trace || !byId[state.trace.id]) { state.trace = null; state.traceSet = null; }
+  else {
+    const base = {tech: state.lens, links: state.links};
+    const onView = EDGES.map(([from, to, type]) => ({from, to, type}))
+      .filter(e => MapLib.edgeShown(e, new Map(NODES.map(n => [n.id, n])), base));
+    state.traceSet = MapLib.lineageOf(state.trace.id, onView, state.trace.depth);
+  }
+  const chip = document.getElementById("traceChip");
+  chip.hidden = !state.trace;
+  if (state.trace) document.getElementById("traceText").textContent =
+    `Tracing: ${byId[state.trace.id].name} · ${DEPTH_LABEL[state.trace.depth]}`;
+}
+function setTrace(t){
+  state.trace = t;
+  render();
+  if (state.sel && visible(byId[state.sel])) select(state.sel);
+}
 function visible(n){ return MapLib.nodeVisible(n, filters()); }
 function matches(n){ return MapLib.nodeMatches(n, filters()); }
 function edgeVisible(e){ return visible(byId[e[0]]) && visible(byId[e[1]]) && state.links.includes(e[2]); }
@@ -399,7 +425,7 @@ function applyEdgeFocus(){
     const a = p.dataset.a, b = p.dataset.b;
     const hot = state.sel && (a === state.sel || b === state.sel);
     p.classList.toggle("hot", !!hot);
-    p.classList.toggle("faint", !!state.sel && !hot);
+    p.classList.toggle("faint", !!state.sel && !state.trace && !hot);  // a traced lineage stays fully drawn
   });
   svg.querySelectorAll(".pill").forEach(g => g.classList.toggle("sel", g.dataset.id === state.sel));
 }
@@ -565,8 +591,23 @@ function select(id){
     });
     actions.append(propose, remove);
   }
+  // Trace this node's lineage: hide everything that isn't upstream or downstream of it.
+  const tracing = state.trace && state.trace.id === n.id;
+  const depth = document.createElement("select");
+  depth.className = "depth"; depth.setAttribute("aria-label", "How far to trace");
+  depth.append(...Object.entries(DEPTH_LABEL).map(([v, l]) => new Option(l, v)));
+  depth.value = tracing ? String(state.trace.depth) : "all";
+  const asDepth = v => v === "all" ? "all" : Number(v);
+  depth.addEventListener("change", () => { if (tracing) setTrace({id: n.id, depth: asDepth(depth.value)}); });
+  const trace = document.createElement("button");
+  trace.className = "btn"; trace.type = "button";
+  trace.textContent = tracing ? "Stop tracing" : "Trace this lineage";
+  trace.setAttribute("aria-pressed", String(!!tracing));
+  trace.addEventListener("click", () => setTrace(tracing ? null : {id: n.id, depth: asDepth(depth.value)}));
+  actions.append(trace, depth);
   panel.appendChild(actions);
 }
+document.getElementById("traceClear").addEventListener("click", () => setTrace(null));
 
 function afterMineChanged(selectId){
   rebuildData();
@@ -586,6 +627,7 @@ function setView(v){
   render();
 }
 function render(){
+  computeTrace();
   if (state.view === "timeline") drawTimeline(); else refreshCards();
   updateCount();
 }
