@@ -34,6 +34,7 @@ Re-read your own diff against this list and fix what it shows:
 ## 5. Review
 
 - Codex reviews pull requests. Copilot runs usability and security passes on request.
+- When an LLM (Codex, Claude, Copilot) reviews a pull request, its findings go on the PR as comments, not only into a chat, so the review stays with the change. The author answers each finding on the PR: what was fixed and in which commit, or why it was left.
 - A human approves content changes. Nothing reaches `main` without that approval.
 
 ## 6. Map change proposals
