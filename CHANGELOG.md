@@ -4,6 +4,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- "Suggest to the map" and the issue forms: a work can now be a book, article, paper, talk or case, and the Source field asks where it appeared (publisher, magazine or journal).
 - "Ask the map" on a preview or any other non-official URL now says it only works on the official site, links there with your view kept, and disables asking. Before, the bot check failed there with "Unable to connect".
 
 ## 2026-12-03: Terms and licenses, deselect, trace fix ([#29](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/29))

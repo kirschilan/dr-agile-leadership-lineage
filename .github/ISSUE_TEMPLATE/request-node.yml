@@ -15,7 +15,7 @@ body:
       label: What are you suggesting?
       options:
         - New node (a school of thought, method, or practice)
-        - New work (book, paper, or applied case) for an existing node
+        - New work (book, article, paper, talk, or case) for an existing node
         - New lineage link between two existing nodes
         - Correction to an existing entry
     validations:
@@ -58,8 +58,8 @@ body:
     id: source
     attributes:
       label: Source
-      description: Link or full citation for the work that establishes the node. Requests without a source are held.
-      placeholder: Author, title, publisher, year, and a URL if you have one.
+      description: Link or full citation (author, title, where it appeared, year) for the work that establishes the node. Requests without a source are held.
+      placeholder: Author, title, where it appeared (publisher, magazine or journal), year, and a URL if you have one.
     validations:
       required: true
   - type: textarea

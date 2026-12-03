@@ -245,7 +245,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <label for="fEra">Era and author(s) <small>optional</small></label>
     <input id="fEra" maxlength="80" placeholder="e.g. 2014 · Lipmanowicz & McCandless">
     <label for="fSource">Source <small>the work where it first appeared</small></label>
-    <textarea id="fSource" maxlength="300" required placeholder="Author, title, year"></textarea>
+    <textarea id="fSource" maxlength="300" required placeholder="Author, title, where it appeared (publisher, magazine or journal), year"></textarea>
     <label for="fTags">Taglines <small>1 to 3 short phrases in your own words, one per line</small></label>
     <textarea id="fTags" required></textarea>
     <label for="fWhy">What it changes in practice</label>
@@ -268,7 +268,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <label for="sKind">What are you suggesting?</label>
     <select id="sKind">
       <option value="node">A new idea, method or practice</option>
-      <option value="work">A book, paper or case for an existing node</option>
+      <option value="work">A book, article, paper, talk or case for an existing node</option>
       <option value="link">A link between two nodes on the map</option>
       <option value="correction">A correction to something on the map</option>
     </select>
@@ -285,7 +285,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <label for="sTo">Later node</label><select id="sTo"></select>
     </div>
     <label for="sSource">Source <small id="sSourceHint">the work that shows this</small></label>
-    <textarea id="sSource" maxlength="300" placeholder="Author, title, year"></textarea>
+    <textarea id="sSource" maxlength="300" placeholder="Author, title, where it appeared (publisher, magazine or journal), year"></textarea>
     <label for="sWhy" id="sWhyLabel">Why it belongs on the map</label>
     <textarea id="sWhy" maxlength="600"></textarea>
     <ul class="errors" id="sErrors" aria-live="assertive"></ul>
@@ -1047,7 +1047,7 @@ const publicOptions = placeholder => [new Option(placeholder, ""),
 document.getElementById("sType").append(...Object.entries(EDGE_LABEL).map(([k, v]) => new Option(v, k, k === "loo", k === "loo")));
 const SUG_TEXT = {
   node: {name: "Name", why: "Why it belongs on the map", source: "the work where it first appeared"},
-  work: {name: "Title of the work", node: "Node it belongs to", why: "Why it belongs on the map", source: "full citation"},
+  work: {name: "Title of the work", node: "Node it belongs to", why: "Why it belongs on the map", source: "full citation, including where it appeared"},
   link: {why: "Why they are linked", source: "the work that shows the later one builds on the earlier"},
   correction: {node: "Node to correct", why: "What is wrong, and what it should be", source: "optional, but it speeds up review"}
 };
