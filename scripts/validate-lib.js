@@ -50,4 +50,10 @@ function validateData(nodes, edges) {
   return errors;
 }
 
-module.exports = { validateData };
+// Ids of nodes with no lineage link in or out. Tension does not count: it isn't drawn as a link.
+function unlinkedNodes(nodes, edges) {
+  const linked = new Set(edges.flatMap(e => [e.from, e.to]));
+  return nodes.map(n => n.id).filter(id => !linked.has(id));
+}
+
+module.exports = { validateData, unlinkedNodes };

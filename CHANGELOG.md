@@ -4,6 +4,8 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- Two new loose links so fewer nodes float alone: Self-determination theory → Management 3.0 and Conway's law → Large-Scale Scrum.
+- Agile at scale (#28, part 2), shown with Tech threads on: new nodes **Scaled Agile Framework (SAFe)** (Leffingwell, from 2007), **Large-Scale Scrum (LeSS)** (Larman & Vodde, 2008), marked as in tension with each other, and **Management 3.0** (Appelo, 2010).
 - Agile roots (#28, part 1), shown with Tech threads on: new nodes **Conway's law** (1968), **Crystal methods** (Cockburn, from 1991) and **Adaptive software development** (Highsmith, 1999), with Crystal and ASD linked into the Agile Manifesto. New works: *The Mythical Man-Month* on Programmer human factors, *Extreme Programming Explained* 2nd edition on XP, Schwaber (2004) and Sutherland (2014) on Scrum, and two later Poppendieck books on Lean software development.
 - New nodes on performance and people practices (#26): **Against appraisal and ranking** (McGregor, 1957), **Freedom & responsibility** (Netflix, 2009) and **Employability: tours of duty** (Hoffman, Casnocha & Yeh, 2013). *No Rules Rules* moved from Holacracy to Freedom & responsibility.
 - New nodes: **Hierarchy of needs** (Maslow, 1943), which McGregor's Theory Y builds on, and **Self-determination theory** (Deci 1971; Deci & Ryan 1985), with *Drive* (Pink, 2009) and *Punished by Rewards* (Kohn, 1993) as works (#27).
