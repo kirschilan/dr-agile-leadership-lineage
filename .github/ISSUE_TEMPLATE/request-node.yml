@@ -7,6 +7,8 @@ body:
     attributes:
       value: |
         Thanks. Requests are reviewed before they reach the map. A complete request with a source gets reviewed fastest.
+
+        Issues are public. By sending this, you agree that your suggestion can be used on the map under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   - type: dropdown
     id: kind
     attributes:

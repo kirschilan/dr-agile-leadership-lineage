@@ -47,3 +47,10 @@ Vercel builds with `node scripts/build.js` and serves `public/`. Set the environ
 - Per-visitor limits per minute and per day, keyed on a salted hash of the IP.
 - Cloudflare Turnstile before each question, origin allow-list, body and input size caps, and a fixed output-token cap.
 - The model and system prompt are fixed on the server; visitor text is delimited and treated as data.
+
+## License
+
+- Code: [MIT License](LICENSE), Copyright (c) 2026 kirschilan.
+- Content (`data/` and the map's own text): [CC BY 4.0](LICENSE-content.md). Cited works belong to their authors and publishers.
+- Suggestions sent through the issue forms are accepted under CC BY 4.0.
+- Release notes: [`CHANGELOG.md`](CHANGELOG.md).

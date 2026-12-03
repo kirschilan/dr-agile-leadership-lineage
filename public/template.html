@@ -93,6 +93,12 @@ main{max-width:1400px;margin:0 auto;padding:12px 32px 8px}
 .badge.tech{background:#dfe9f5}
 .copy{margin-top:14px;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
 footer{max-width:1400px;margin:0 auto;padding:0 32px 36px;color:var(--muted);font-size:13px}
+footer p{margin:0 0 8px}
+footer a{color:inherit}
+.terms{margin:0 0 8px}
+.terms summary{cursor:pointer;width:max-content}
+.terms ul{margin:6px 0 0;padding-left:18px;max-width:72ch}
+.terms li{margin-bottom:4px}
 /* Your own nodes: kept in this browser only */
 .pill.local rect{fill:var(--mine);stroke-dasharray:2 2}
 .node.local{background:var(--mine)}
@@ -195,7 +201,18 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 </section>
 
 <footer>
-  Dates, start years, and lineage links are from memory and are simplified; several are contested. Verify against primary sources before workshop use.
+  <p>Dates, start years, and lineage links are simplified, and several are contested. Verify against primary sources before workshop use.</p>
+  <details class="terms">
+    <summary>Terms</summary>
+    <ul>
+      <li>This map is provided as is, without warranty of any kind. It is a learning aid, not professional advice.</li>
+      <li>"Ask the map" answers are AI-generated and can be wrong. Your question is sent to Anthropic's API to answer it, so leave out personal details.</li>
+      <li>Nodes you make with "+ Add your node" stay in this browser only. They are not sent anywhere unless you choose to propose one.</li>
+      <li>Suggestions and requests are published as GitHub issues. By sending one, you agree it can be used on the map under CC BY 4.0.</li>
+      <li>The cited books and papers belong to their authors and publishers.</li>
+    </ul>
+  </details>
+  <p class="footlinks"><a href="https://github.com/kirschilan/dr-agile-leadership-lineage/blob/main/CHANGELOG.md">Release notes</a> · Code: <a href="https://github.com/kirschilan/dr-agile-leadership-lineage/blob/main/LICENSE">MIT License</a> · Content: <a href="https://github.com/kirschilan/dr-agile-leadership-lineage/blob/main/LICENSE-content.md">CC BY 4.0</a> · © 2026 kirschilan</p>
 </footer>
 
 <dialog id="askDlg" aria-labelledby="askTitle">

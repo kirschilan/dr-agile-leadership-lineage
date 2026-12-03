@@ -7,6 +7,8 @@ body:
     attributes:
       value: |
         Thanks. This is the short form, usually opened from "Suggest to the map" on the site. A reviewer checks the source and adds the details (era, lane, taglines) before anything reaches the map.
+
+        Issues are public. By sending this, you agree that your suggestion can be used on the map under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   - type: dropdown
     id: kind
     attributes:
