@@ -443,7 +443,7 @@ test("search and lane count only matching nodes; links are counted by what is dr
   assert.equal(c.nodes, nodes.filter(n => lib.nodeMatches(n, f)).length);
   assert.ok(c.nodes >= 1 && c.nodes < nodes.length);
   assert.equal(c.links, edges.length);
-  const lane = lib.viewCounts(nodes, edges, { tech: true, links: ALL_LINKS, p: "psychodynamic" });
+  const lane = lib.viewCounts(nodes, edges, { tech: true, links: ALL_LINKS, lanes: ["psychodynamic"] });
   assert.equal(lane.nodes, nodes.filter(n => n.p === "psychodynamic").length);
 });
 
@@ -497,4 +497,112 @@ test("while tracing, nodes outside the lineage are not shown and the count follo
   assert.equal(c.nodes, 5);
   assert.ok(edges.filter(e => lib.edgeShown(e, nodes, f)).every(e => f.trace.has(e.from) && f.trace.has(e.to)));
   assert.equal(lib.nodeVisible(nodes.find(n => n.id === "senge"), f), false);
+});
+
+// ── Map filters, phase 3 (issue #19): the Lenses panel ──────────────────────
+const lensBase = (over = {}) => ({ tech: true, links: ALL_LINKS, ...over });
+const local = { id: "mine-1", name: "My idea", y: 2015, p: "practice", band: "modern", era: "2015", tags: ["x"], local: true };
+
+test("several lanes can be picked at once; a node in any of them matches", () => {
+  const f = lensBase({ lanes: ["systems", "dialogic"] });
+  const c = lib.viewCounts(nodes, edges, f);
+  assert.equal(c.nodes, nodes.filter(n => n.p === "systems" || n.p === "dialogic").length);
+  assert.ok(lib.nodeMatches(nodes.find(n => n.p === "systems"), f));
+  assert.ok(!lib.nodeMatches(nodes.find(n => n.p === "practice"), f));
+});
+
+test("era bands and lanes combine: a node must be in a picked lane and a picked band", () => {
+  const f = lensBase({ lanes: ["practice"], bands: ["modern"] });
+  const want = nodes.filter(n => n.p === "practice" && n.band === "modern");
+  assert.ok(want.length > 0);
+  assert.equal(lib.viewCounts(nodes, edges, f).nodes, want.length);
+  assert.ok(!lib.nodeMatches(nodes.find(n => n.p === "practice" && n.band !== "modern"), f));
+});
+
+test("dim mode keeps filtered-out nodes and their links on the map; hide mode removes them", () => {
+  const out = nodes.find(n => n.p !== "systems");
+  const dim = lensBase({ lanes: ["systems"] });
+  const hide = lensBase({ lanes: ["systems"], hide: true });
+  assert.equal(lib.nodeVisible(out, dim), true);
+  assert.equal(lib.nodeMatches(out, dim), false);
+  assert.equal(lib.nodeVisible(out, hide), false);
+  assert.equal(lib.viewCounts(nodes, edges, dim).links, edges.length);
+  const hidden = lib.viewCounts(nodes, edges, hide);
+  assert.equal(hidden.links, edges.filter(e => [e.from, e.to].every(id => nodes.find(n => n.id === id).p === "systems")).length);
+});
+
+test("search only dims, even in hide mode", () => {
+  const n = nodes.find(x => x.id === "senge");
+  const f = lensBase({ q: "zzzz", hide: true });
+  assert.equal(lib.nodeVisible(n, f), true);
+  assert.equal(lib.nodeMatches(n, f), false);
+});
+
+test("bridge works only shows the 11 bridge works", () => {
+  const f = lensBase({ bridge: true, hide: true });
+  assert.equal(nodes.filter(n => n.bridge).length, 11);
+  assert.equal(lib.viewCounts(nodes, edges, f).nodes, 11);
+});
+
+test("turning off my nodes hides the visitor's own nodes but no public ones", () => {
+  const all = nodes.concat([local]);
+  assert.equal(lib.viewCounts(all, edges, lensBase()).nodes, nodes.length + 1);
+  assert.equal(lib.viewCounts(all, edges, lensBase({ mine: false })).nodes, nodes.length);
+  assert.equal(lib.nodeVisible(local, lensBase({ mine: false })), false);
+});
+
+test("hide mode collapses lanes that were not picked; dim mode keeps every lane", () => {
+  const lanes = ["humanistic", "psychodynamic", "systems", "dialogic", "practice"];
+  assert.deepEqual(lib.lanesOnView(lanes, lensBase({ lanes: ["practice", "systems"], hide: true })), ["systems", "practice"]);
+  assert.deepEqual(lib.lanesOnView(lanes, lensBase({ lanes: ["practice"] })), lanes);
+  assert.deepEqual(lib.lanesOnView(lanes, lensBase({ hide: true })), lanes);
+});
+
+test("each active filter gets a chip naming it, and no chips when nothing is filtered", () => {
+  assert.deepEqual(lib.activeFilters(lensBase({ tech: false })), []);
+  const chips = lib.activeFilters({
+    tech: true, links: ["inh", "rea"], lanes: ["systems"], bands: ["roots"], bridge: true, mine: false, q: "lewin",
+    tracing: { id: "scrum", name: "Scrum", depth: "all" }
+  });
+  const labels = chips.map(c => c.label);
+  assert.deepEqual(labels, [
+    "Lane: Systems & learning", "Era: Roots (to 1950s)", "Bridge works only", "My nodes hidden", "Tech threads on",
+    "No links: loosely inspired by", "Search: lewin", "Tracing: Scrum · all steps"
+  ]);
+  assert.equal(new Set(chips.map(c => c.key)).size, chips.length, "each chip has its own key");
+});
+
+test("removing one chip clears just that filter, and Clear all returns to the default view", () => {
+  const f = { tech: true, links: ["inh"], lanes: ["systems", "practice"], bands: ["roots"], bridge: true, mine: false, q: "x",
+    tracing: { id: "scrum", name: "Scrum", depth: 1 }, trace: new Set(["scrum"]), hide: true };
+  const chips = lib.activeFilters(f);
+  const lane = lib.clearFilter(f, chips.find(c => c.key === "lane:systems").key);
+  assert.deepEqual(lane.lanes, ["practice"]);
+  assert.deepEqual(lane.bands, ["roots"], "other filters stay");
+  const loo = lib.clearFilter(f, chips.find(c => c.label === "No links: loosely inspired by").key);
+  assert.deepEqual(loo.links.slice().sort(), ["inh", "loo"]);
+  const untraced = lib.clearFilter(f, chips.find(c => /^Tracing/.test(c.label)).key);
+  assert.equal(untraced.tracing, null);
+  assert.equal(untraced.trace, null);
+  assert.equal(f.lanes.length, 2, "the original is not changed");
+  const clear = lib.clearAll(f);
+  assert.deepEqual(lib.activeFilters(clear), []);
+  assert.equal(clear.hide, true, "dim or hide is a display setting, not a filter, so it stays");
+});
+
+test("bands are listed in time order with their titles", () => {
+  assert.deepEqual(lib.BANDS.map(b => b.id), ["roots", "verticals", "bridges", "modern"]);
+  assert.ok(nodes.every(n => lib.BANDS.some(b => b.id === n.band)));
+});
+
+test("in hide mode, tracing follows only links between nodes still on view (Codex review of PR #22)", () => {
+  const f = lensBase({ tech: false, lanes: ["psychodynamic", "dialogic"], hide: true });
+  const set = lib.lineageOnView("follett", "all", nodes, edges, f);
+  assert.ok(!set.has("heifetz"), "Heifetz is only reached through hidden Practice and Humanistic nodes");
+  assert.ok(!set.has("taylor") && !set.has("greenleaf"));
+  assert.ok(set.has("dialogic-od"));
+  // In dim mode the same lenses hide nothing, so the trace still goes through them.
+  assert.ok(lib.lineageOnView("follett", "all", nodes, edges, { ...f, hide: false }).has("heifetz"));
+  // An earlier trace set never narrows the next one.
+  assert.ok(lib.lineageOnView("follett", "all", nodes, edges, { ...f, hide: false, trace: new Set(["follett"]) }).has("heifetz"));
 });

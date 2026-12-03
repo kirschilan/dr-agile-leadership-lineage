@@ -279,7 +279,65 @@
   // Map filters (issue #19). `f` holds the current view: tech (bool), links (the link
   // types switched on), q (search text) and p (a lane). Visibility hides; matching dims.
   // f.trace, when set, is the Set of ids from lineageOf(): only those nodes are shown.
-  function nodeVisible(n, f) { return (!!f.tech || !n.tech) && (!f.trace || f.trace.has(n.id)); }
+  // Era bands, in time order (the Cards view's columns and the Era lens).
+  const BANDS = [
+    { id: "roots", title: "Roots (to 1950s)" },
+    { id: "verticals", title: "1950s–60s verticals" },
+    { id: "bridges", title: "Bridges (1980s–2000s)" },
+    { id: "modern", title: "Modern practice (1980s–now)" }
+  ];
+  const LINK_TYPES = ["inh", "loo", "rea"];
+  const DEPTH_LABEL = { 1: "1 step", 2: "2 steps", all: "all steps" };
+  const list = v => (Array.isArray(v) ? v : []);
+
+  // The lenses (lanes, era bands, bridge works only). Search is separate: it only dims.
+  function lensMatch(n, f) {
+    const lanes = list(f.lanes), bands = list(f.bands);
+    return (!lanes.length || lanes.includes(n.p)) && (!bands.length || bands.includes(n.band)) && (!f.bridge || !!n.bridge);
+  }
+  // Visible = drawn at all. Tech, my nodes and trace always hide; the lenses hide only in hide mode.
+  function nodeVisible(n, f) {
+    return (!!f.tech || !n.tech) && (f.mine !== false || !n.local) && (!f.trace || f.trace.has(n.id)) &&
+      (!f.hide || lensMatch(n, f));
+  }
+  // Lanes that take space on the timeline: in hide mode, only the picked ones.
+  function lanesOnView(lanes, f) {
+    const picked = list(f.lanes);
+    return f.hide && picked.length ? lanes.filter(l => picked.includes(l)) : lanes.slice();
+  }
+  // One chip per active filter, in a fixed order. Display settings (dim or hide) are not filters.
+  function activeFilters(f) {
+    const chips = [];
+    for (const p of list(f.lanes)) chips.push({ key: "lane:" + p, label: "Lane: " + (PARADIGMS[p] ? PARADIGMS[p].label : p) });
+    for (const b of list(f.bands)) {
+      const band = BANDS.find(x => x.id === b);
+      chips.push({ key: "band:" + b, label: "Era: " + (band ? band.title : b) });
+    }
+    if (f.bridge) chips.push({ key: "bridge", label: "Bridge works only" });
+    if (f.mine === false) chips.push({ key: "mine", label: "My nodes hidden" });
+    if (f.tech) chips.push({ key: "tech", label: "Tech threads on" });
+    for (const t of LINK_TYPES) if (!list(f.links).includes(t)) chips.push({ key: "link:" + t, label: "No links: " + EDGE_LABEL[t] });
+    if (str(f.q).trim()) chips.push({ key: "q", label: "Search: " + str(f.q).trim() });
+    if (f.tracing) chips.push({ key: "trace", label: `Tracing: ${f.tracing.name} · ${DEPTH_LABEL[f.tracing.depth] || f.tracing.depth}` });
+    return chips;
+  }
+  // A copy of the filters with the one named by `key` turned off.
+  function clearFilter(f, key) {
+    const g = { ...f, lanes: list(f.lanes).slice(), bands: list(f.bands).slice(), links: list(f.links).slice() };
+    const [kind, val] = String(key).split(":");
+    if (kind === "lane") g.lanes = g.lanes.filter(x => x !== val);
+    else if (kind === "band") g.bands = g.bands.filter(x => x !== val);
+    else if (kind === "link" && LINK_TYPES.includes(val) && !g.links.includes(val)) g.links.push(val);
+    else if (kind === "bridge") g.bridge = false;
+    else if (kind === "mine") g.mine = true;
+    else if (kind === "tech") g.tech = false;
+    else if (kind === "q") g.q = "";
+    else if (kind === "trace") { g.tracing = null; g.trace = null; }
+    return g;
+  }
+  function clearAll(f) {
+    return activeFilters(f).reduce((g, c) => clearFilter(g, c.key), f);
+  }
 
   // The node, its ancestors (followed upstream) and its descendants (followed
   // downstream), up to `depth` links each way (a number, or "all"). Siblings that
@@ -302,10 +360,17 @@
     walk(id, (e, cur) => (e.from === cur ? e.to : null));
     return out;
   }
+  // The lineage of `id` through the links on view: the same rules as drawing (tech, my nodes,
+  // link types, and in hide mode the lenses), so a trace never passes through a hidden node.
+  function lineageOnView(id, depth, nodes, edges, f) {
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    const base = { ...f, trace: null };
+    return lineageOf(id, edges.filter(e => edgeShown(e, byId, base)), depth);
+  }
   function nodeMatches(n, f) {
     const q = str(f.q).toLowerCase();
     const textHit = !q || [n.name, n.era, ...(n.tags || [])].join(" ").toLowerCase().includes(q);
-    return textHit && (!f.p || n.p === f.p);
+    return textHit && lensMatch(n, f);
   }
   function edgeShown(e, nodes, f) {
     const byId = nodes instanceof Map ? nodes : new Map(nodes.map(n => [n.id, n]));
@@ -339,7 +404,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, edgeShown, viewCounts, countLabel, lineageOf,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

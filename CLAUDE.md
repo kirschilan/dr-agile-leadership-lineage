@@ -14,7 +14,7 @@ Pointers for Claude Code (or any agent) working in this repo. Read these before 
 - Start years are the year the idea or work first appeared, not when it became popular.
 - Lineage types: `inh` (inherited from) only when the source explicitly builds on the earlier work; `loo` (loosely inspired by) for weaker influence; `rea` (reacted against) for opposition. Edges always run forward in time; the validator rejects anything else.
 - Taglines are 1–3 short phrases in our own words. Do not quote copyrighted text beyond a short phrase.
-- Mark `"tech": true` for software-specific nodes and works. They appear only when the tech lens is on.
+- Mark `"tech": true` for software-specific nodes and works. They appear only when "Tech threads" is on (Lenses panel).
 - `public/index.html` is generated. Edit `public/template.html` or the data, never the built file.
 
 ## Ground rules for the question box (`api/ask.js`)
