@@ -276,6 +276,29 @@
     return out;
   }
 
+  // Map filters (issue #19). `f` holds the current view: tech (bool), links (the link
+  // types switched on), q (search text) and p (a lane). Visibility hides; matching dims.
+  function nodeVisible(n, f) { return !!f.tech || !n.tech; }
+  function nodeMatches(n, f) {
+    const q = str(f.q).toLowerCase();
+    const textHit = !q || [n.name, n.era, ...(n.tags || [])].join(" ").toLowerCase().includes(q);
+    return textHit && (!f.p || n.p === f.p);
+  }
+  function edgeShown(e, nodes, f) {
+    const byId = nodes instanceof Map ? nodes : new Map(nodes.map(n => [n.id, n]));
+    const a = byId.get(e.from), b = byId.get(e.to);
+    return !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f) && (f.links || []).includes(e.type);
+  }
+  function viewCounts(nodes, edges, f) {
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    return {
+      nodes: nodes.filter(n => nodeVisible(n, f) && nodeMatches(n, f)).length,
+      totalNodes: nodes.length,
+      links: edges.filter(e => edgeShown(e, byId, f)).length,
+      totalLinks: edges.length
+    };
+  }
+
   // Timeline span in whole decades: 1900–2020 by default, widened to fit any node.
   function yearRange(nodes) {
     const ys = nodes.map(n => n.y).filter(Number.isFinite);
@@ -287,6 +310,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
+    nodeVisible, nodeMatches, edgeShown, viewCounts,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });
