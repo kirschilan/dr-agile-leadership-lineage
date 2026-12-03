@@ -773,9 +773,10 @@ function showLenses(on){
 }
 const closeLenses = () => { showLenses(false); openLenses.focus(); };
 openLenses.addEventListener("click", () => showLenses(lensesEl.hidden));
-// Esc closes Lenses first (wherever focus is); only when nothing else is open does it deselect a node.
+// Esc closes the topmost layer: an open dialog, then Lenses (wherever focus is), then the selected node.
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !lensesEl.hidden) { e.preventDefault(); closeLenses(); return; }
+  // An open dialog sits on top of the (non-modal, desktop) Lenses panel, so it takes Esc first.
+  if (e.key === "Escape" && !lensesEl.hidden && !document.querySelector("dialog[open]")) { e.preventDefault(); closeLenses(); return; }
   if (!sheetOpen) return;
   if (e.key !== "Tab") return;
   const items = [...lensesEl.querySelectorAll("button")].filter(b => b.offsetParent !== null);
