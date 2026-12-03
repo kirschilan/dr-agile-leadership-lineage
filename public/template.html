@@ -137,7 +137,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <body>
 <div class="top">
   <h1>Leadership & Organization Lineage</h1>
-  <p class="sub">Time runs left to right. Lanes are paradigms. Solid lines show direct inheritance, dashed lines loose inspiration, and red dotted lines a reaction against. Click a line type in the legend to show or hide it, and open Lenses to pick lanes, eras, bridge works or tech threads. Scroll inside the map: the years and paradigm lanes stay in place. Click any node for its reading, taglines, and lineage.</p>
+  <p class="sub">Time runs left to right. Lanes are paradigms. Solid lines show direct inheritance, dashed lines loose inspiration, and red dotted lines a reaction against. Click a line type in the legend to show or hide it, and open Lenses to pick lanes, eras, bridge works or tech threads. Scroll inside the map: the years and paradigm lanes stay in place. Click any node for its reading, taglines, and lineage; click it again or press Esc to deselect it.</p>
   <div class="toolbar">
     <div class="controls">
       <button class="tog" id="vTimeline" aria-pressed="true">Timeline</button>
@@ -191,7 +191,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 </main>
 
 <section id="detail" aria-live="polite">
-  <div class="panel" id="panel"><p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p></div>
+  <div class="panel" id="panel" tabindex="-1"><p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p></div>
 </section>
 
 <footer>
@@ -435,7 +435,7 @@ function drawTimeline(){
     const t = el("text", {x:p.x + 12, y:p.y + p.h/2 + 4}, g);
     t.textContent = n.name.length > 27 ? n.name.slice(0, 26) + "…" : n.name;
     const tt = el("title", {}, g); tt.textContent = `${n.name} · ${n.era}` + (n.local ? " · your node" : "");
-    g.addEventListener("click", () => select(n.id));
+    g.addEventListener("click", () => toggleSelect(n.id));
     if (!matches(n)) g.classList.add("dim");
   });
 
@@ -472,7 +472,7 @@ function buildCards(){
         s3.textContent = [n.bridge ? "bridge work" : "", n.tech ? "tech" : "", n.local ? "your node" : ""].filter(Boolean).join(" · ");
         btn.appendChild(s3);
       }
-      btn.addEventListener("click", () => select(n.id));
+      btn.addEventListener("click", () => toggleSelect(n.id));
       col.appendChild(btn);
     });
     cardsEl.appendChild(col);
@@ -503,6 +503,27 @@ function relList(title, ids){
   return wrapEl;
 }
 
+const EMPTY_PANEL = "<p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p>";
+// Clicking the selected node again, or Esc, deselects it: the panel empties and every line is drawn at full strength.
+function toggleSelect(id){ if (state.sel === id) deselect(); else select(id); }
+function deselect(){
+  if (!state.sel) return;
+  const id = state.sel, hadFocus = panel.contains(document.activeElement) || cardsEl.contains(document.activeElement);
+  state.sel = null; state.fade = false;
+  panel.innerHTML = EMPTY_PANEL;
+  applyEdgeFocus(); refreshCards();  // both views, so switching later shows no stale selection
+  if (!hadFocus) return;
+  // Keep the keyboard nearby: the node's card in Cards view, else the (now empty) panel.
+  const card = state.view === "cards" && cardsEl.querySelector(`.node[data-id="${id}"]`);
+  (card || panel).focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || e.defaultPrevented || !state.sel) return;
+  if (document.querySelector("dialog[open]")) return;            // the dialog closes itself
+  if (!document.getElementById("lenses").hidden) return;         // Esc closes Lenses first
+  if (e.target.closest && e.target.closest("input, textarea, select")) return;  // e.g. Esc clears the search box
+  deselect();
+});
 // rebuild: redraw the panel of the node already selected (after a filter or trace change),
 // as opposed to a visitor picking a node, which also fades the other lines.
 function select(id, rebuild){
@@ -641,7 +662,7 @@ function afterMineChanged(selectId){
   // A node just added outside the traced lineage would open hidden; stop tracing so it shows.
   if (selectId && state.traceSet && !state.traceSet.has(selectId)) { state.trace = null; render(); }
   if (selectId) select(selectId);
-  else panel.innerHTML = "<p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p>";
+  else panel.innerHTML = EMPTY_PANEL;
 }
 
 function setView(v){
@@ -752,10 +773,10 @@ function showLenses(on){
 }
 const closeLenses = () => { showLenses(false); openLenses.focus(); };
 openLenses.addEventListener("click", () => showLenses(lensesEl.hidden));
-lensesEl.addEventListener("keydown", e => { if (e.key === "Escape") closeLenses(); });
+// Esc closes Lenses first (wherever focus is); only when nothing else is open does it deselect a node.
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !lensesEl.hidden) { e.preventDefault(); closeLenses(); return; }
   if (!sheetOpen) return;
-  if (e.key === "Escape" && !lensesEl.contains(e.target)) { closeLenses(); return; }
   if (e.key !== "Tab") return;
   const items = [...lensesEl.querySelectorAll("button")].filter(b => b.offsetParent !== null);
   const first = items[0], last = items[items.length - 1];
