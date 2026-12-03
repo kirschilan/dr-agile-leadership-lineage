@@ -301,6 +301,7 @@ rebuildData();
 const EDGE_LABEL = MapLib.EDGE_LABEL;
 const state = {view:"timeline", lens:false, q:"", sel:null, links:["inh","loo","rea"],
   lanes:[], bands:[], bridge:false, mine:true, hide:false,  // the Lenses panel
+  fade:false,  // fade lines not touching the selected node; on when a node is clicked, off when a trace stops
   trace:null, traceSet:null};  // trace: {id, depth} while tracing a lineage; traceSet: its node ids
 const panel = document.getElementById("panel");
 const svg = document.getElementById("timeline");
@@ -325,9 +326,10 @@ function computeTrace(){
 }
 // focusId: the panel control the visitor used. The panel is rebuilt, so focus moves to its replacement.
 function setTrace(t, focusId){
+  if (!t && state.trace) state.fade = false;  // after a trace, give back the whole map at full strength
   state.trace = t;
   render();
-  if (state.sel && visible(byId[state.sel])) select(state.sel);
+  if (state.sel && visible(byId[state.sel])) select(state.sel, true);
   const el = focusId && document.getElementById(focusId);
   if (el) el.focus();
 }
@@ -445,7 +447,7 @@ function applyEdgeFocus(){
     const a = p.dataset.a, b = p.dataset.b;
     const hot = state.sel && (a === state.sel || b === state.sel);
     p.classList.toggle("hot", !!hot);
-    p.classList.toggle("faint", !!state.sel && !state.trace && !hot);  // a traced lineage stays fully drawn
+    p.classList.toggle("faint", !!state.sel && state.fade && !state.trace && !hot);  // a traced lineage stays fully drawn
   });
   svg.querySelectorAll(".pill").forEach(g => g.classList.toggle("sel", g.dataset.id === state.sel));
 }
@@ -501,8 +503,11 @@ function relList(title, ids){
   return wrapEl;
 }
 
-function select(id){
+// rebuild: redraw the panel of the node already selected (after a filter or trace change),
+// as opposed to a visitor picking a node, which also fades the other lines.
+function select(id, rebuild){
   state.sel = id;
+  if (!rebuild) state.fade = true;
   const n = byId[id];
   if (state.view === "timeline") {
     applyEdgeFocus();
@@ -672,7 +677,7 @@ function readHash(){
 }
 window.addEventListener("hashchange", () => {
   setView(readHash().view);
-  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel);
+  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel, true);
 });
 document.querySelectorAll(".lgd").forEach(b => b.addEventListener("click", () => {
   const t = b.dataset.link, on = !state.links.includes(t);
@@ -685,7 +690,7 @@ document.getElementById("vCards").addEventListener("click", () => setView("cards
 // Every control changes `state`, then refresh() redraws; render() keeps the controls and chips in step.
 function refresh(){
   render();
-  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel);
+  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel, true);
 }
 const toggleIn = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v);
 const lensBtn = (label, onClick, dot) => {
@@ -768,7 +773,7 @@ function applyFilters(g){
   state.lens = !!g.tech; state.links = g.links.slice(); state.q = g.q || "";
   state.lanes = g.lanes.slice(); state.bands = g.bands.slice();
   state.bridge = !!g.bridge; state.mine = g.mine !== false;
-  if (!g.tracing) state.trace = null;
+  if (!g.tracing && state.trace) { state.trace = null; state.fade = false; }
   refresh();
 }
 const pressed = (b, on) => b.setAttribute("aria-pressed", String(!!on));
