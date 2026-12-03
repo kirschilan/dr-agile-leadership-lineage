@@ -181,3 +181,60 @@ test("a proposal leaves out links from the visitor's own unpublished nodes", () 
   assert.match(q.get("reason"), /My first idea/);
   assert.match(q.get("reason"), /not on the public map/);
 });
+
+// ── Successor links (issue #13) ─────────────────────────────────────────────
+// A link with dir "out" says an existing, later node built on the new one.
+
+test("an outgoing link makes the new node the source of the edge (Rugby -> Scrum)", () => {
+  const r = lib.draftToNode(draft({ name: "Rugby test", year: "1986",
+    links: [{ from: "scrum", type: "inh", dir: "out" }] }), nodes);
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.edges, [{ from: r.node.id, to: "scrum", type: "inh" }]);
+});
+
+test("an outgoing link to a node that starts earlier is rejected, since links run forward in time", () => {
+  const r = lib.draftToNode(draft({ year: "2000", links: [{ from: "scrum", type: "inh", dir: "out" }] }), nodes);
+  assert.ok(r.errors.some(e => /forward in time/.test(e) && /Scrum/.test(e)), r.errors.join("; "));
+});
+
+test("a link without a direction still means the existing node came first", () => {
+  const r = lib.draftToNode(draft({ links: [{ from: "senge", type: "loo" }] }), nodes);
+  assert.deepEqual(r.edges, [{ from: "senge", to: r.node.id, type: "loo" }]);
+  const explicit = lib.draftToNode(draft({ links: [{ from: "senge", type: "loo", dir: "in" }] }), nodes);
+  assert.deepEqual(explicit.edges, r.edges);
+});
+
+test("an unknown direction is rejected", () => {
+  const r = lib.draftToNode(draft({ links: [{ from: "senge", type: "loo", dir: "sideways" }] }), nodes);
+  assert.ok(r.errors.some(e => /direction/i.test(e)), r.errors.join("; "));
+});
+
+test("repeats of the same link are dropped; links in each direction are kept", () => {
+  const r = lib.draftToNode(draft({ year: "1990", links: [
+    { from: "scrum", type: "loo", dir: "out" }, { from: "scrum", type: "loo", dir: "out" },
+    { from: "senge", type: "loo", dir: "in" }] }), nodes);
+  assert.deepEqual(r.edges.map(e => `${e.from}>${e.to}`), [`${r.node.id}>scrum`, `senge>${r.node.id}`]);
+});
+
+test("a proposal lists outgoing links in lineage and the data still passes the repo's rules", () => {
+  const r = lib.draftToNode(draft({ name: "Rugby test", year: "1986", links: [
+    { from: "tavistock", type: "loo" }, { from: "scrum", type: "inh", dir: "out" }] }), nodes);
+  const q = new URL(lib.issueUrl(r.node, r.edges, nodes, "o/r")).searchParams;
+  const lines = q.get("lineage").split("\n");
+  assert.ok(lines.includes(`tavistock -> ${r.node.id} (loosely inspired by)`));
+  assert.ok(lines.includes(`${r.node.id} -> scrum (inherited from)`));
+  assert.match(q.get("reason"), /Builds on: Socio-technical systems/);
+  assert.match(q.get("reason"), /Built on by: Scrum \(inherited from\)/);
+  assert.doesNotMatch(q.get("reason"), /Builds on:.*Scrum/);
+  const proposed = lines.map(l => { const m = l.match(/^(\S+) -> (\S+) \((.+)\)$/);
+    return { from: m[1], to: m[2], type: Object.keys(lib.EDGE_LABEL).find(k => lib.EDGE_LABEL[k] === m[3]) }; });
+  assert.deepEqual(validateData([...nodes, JSON.parse(q.get("json"))], [...edges, ...proposed]), []);
+});
+
+test("a saved node keeps its outgoing links; links to nodes that are gone are dropped", () => {
+  const s = memStore();
+  const r = lib.draftToNode(draft({ year: "1986", links: [{ from: "scrum", type: "inh", dir: "out" }] }), nodes);
+  lib.saveLocal(s, [{ node: r.node, edges: [...r.edges, { from: r.node.id, to: "no-such-node", type: "loo" }] }]);
+  const back = lib.loadLocal(s, nodes);
+  assert.deepEqual(back[0].edges, [{ from: r.node.id, to: "scrum", type: "inh" }]);
+});

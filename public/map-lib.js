@@ -34,7 +34,7 @@
     return id;
   }
 
-  // Turns the "Add your own node" form into a node and its incoming edges.
+  // Turns the "Add your own node" form into a node and its edges, in either direction.
   // `known` is every node already on this visitor's map (public and their own).
   // Returns { node, edges, errors }; node and edges are null when there are errors.
   function draftToNode(draft, known) {
@@ -58,20 +58,27 @@
     const era = str(draft.era) || (Number.isFinite(y) ? String(y) : "");
     if (era.length > LIMITS.era) errors.push(`Keep the era under ${LIMITS.era} characters.`);
 
+    // Each link names an existing node. dir "in" (the default): that node came first
+    // and the new node builds on it. dir "out": that node came later and built on the new one.
     const links = [];
     const seen = new Set();
     for (const l of draft.links || []) {
-      const from = str(l && l.from), type = str(l && l.type);
-      if (!from) continue;
-      const src = byId.get(from);
-      if (!src) { errors.push(`Unknown node "${from}" in lineage.`); continue; }
-      if (!EDGE_LABEL[type]) { errors.push(`Unknown link type for "${src.name}".`); continue; }
-      if (Number.isFinite(y) && src.y > y) {
-        errors.push(`"${src.name}" starts in ${src.y}, later than ${y}. Links run forward in time.`);
+      const other = str(l && l.from), type = str(l && l.type), dir = str(l && l.dir) || "in";
+      if (!other) continue;
+      const node = byId.get(other);
+      if (!node) { errors.push(`Unknown node "${other}" in lineage.`); continue; }
+      if (dir !== "in" && dir !== "out") { errors.push(`Unknown link direction for "${node.name}".`); continue; }
+      if (!EDGE_LABEL[type]) { errors.push(`Unknown link type for "${node.name}".`); continue; }
+      if (Number.isFinite(y) && dir === "in" && node.y > y) {
+        errors.push(`"${node.name}" starts in ${node.y}, later than ${y}. Links run forward in time.`);
         continue;
       }
-      const key = from + "|" + type;
-      if (!seen.has(key)) { seen.add(key); links.push({ from, type }); }
+      if (Number.isFinite(y) && dir === "out" && node.y < y) {
+        errors.push(`"${node.name}" starts in ${node.y}, earlier than ${y}, so it can't build on this node. Links run forward in time.`);
+        continue;
+      }
+      const key = dir + "|" + other + "|" + type;
+      if (!seen.has(key)) { seen.add(key); links.push({ other, type, dir }); }
     }
 
     if (errors.length) return { node: null, edges: null, errors };
@@ -80,7 +87,10 @@
       id, y, band: bandOf(y), p, name, era, tags, start: source, change: why,
       tension: [], works: [], local: true
     };
-    return { node, edges: links.map(l => ({ from: l.from, to: id, type: l.type })), errors: [] };
+    const edges = links.map(l => l.dir === "out"
+      ? { from: id, to: l.other, type: l.type }
+      : { from: l.other, to: id, type: l.type });
+    return { node, edges, errors: [] };
   }
 
   // A node in the repo's data/nodes.json shape, without browser-only fields.
@@ -94,15 +104,19 @@
   // validated against the public data, so they go into the request as a note instead.
   function issueUrl(node, edges, known, repo) {
     const byId = new Map(known.map(n => [n.id, n]));
-    const isPublic = e => byId.has(e.from) && !byId.get(e.from).local;
+    const otherEnd = e => (e.from === node.id ? e.to : e.from);
+    const isPublic = e => byId.has(otherEnd(e)) && !byId.get(otherEnd(e)).local;
     const publicEdges = edges.filter(isPublic);
     const privateEdges = edges.filter(e => !isPublic(e));
-    const nameOf = e => (byId.get(e.from) || { name: e.from }).name;
+    const nameOf = e => (byId.get(otherEnd(e)) || { name: otherEnd(e) }).name;
+    const incoming = publicEdges.filter(e => e.to === node.id);
+    const outgoing = publicEdges.filter(e => e.from === node.id);
     const lineage = publicEdges.map(e => `${e.from} -> ${e.to} (${EDGE_LABEL[e.type]})`).join("\n");
     const reason = [node.change, "", "Taglines:", ...node.tags.map(t => "- " + t),
-      ...(publicEdges.length ? ["", "Builds on: " + publicEdges.map(nameOf).join("; ")] : []),
+      ...(incoming.length ? ["", "Builds on: " + incoming.map(nameOf).join("; ")] : []),
+      ...(outgoing.length ? ["", "Built on by: " + outgoing.map(e => `${nameOf(e)} (${EDGE_LABEL[e.type]})`).join("; ")] : []),
       ...(privateEdges.length ? ["", "Also linked on my map to my own nodes, which are not on the public map yet: " +
-        privateEdges.map(e => `${nameOf(e)} (${EDGE_LABEL[e.type]})`).join("; ")] : [])
+        privateEdges.map(e => e.from === node.id ? `${nameOf(e)} builds on it (${EDGE_LABEL[e.type]})` : `${nameOf(e)} (${EDGE_LABEL[e.type]})`).join("; ")] : [])
     ].join("\n");
     const q = new URLSearchParams({
       template: "request-node.yml",
@@ -136,8 +150,9 @@
       start: str(n.start), change: str(n.change), tension: [], works: [], local: true
     };
     const edges = (Array.isArray(entry.edges) ? entry.edges : [])
-      .filter(e => e && taken.has(e.from) && e.to === n.id && EDGE_LABEL[e.type])
-      .map(e => ({ from: e.from, to: n.id, type: e.type }));
+      .filter(e => e && EDGE_LABEL[e.type] &&
+        ((e.to === n.id && taken.has(e.from)) || (e.from === n.id && taken.has(e.to))))
+      .map(e => ({ from: e.from, to: e.to, type: e.type }));
     return { node, edges };
   }
 
