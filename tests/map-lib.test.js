@@ -594,3 +594,15 @@ test("bands are listed in time order with their titles", () => {
   assert.deepEqual(lib.BANDS.map(b => b.id), ["roots", "verticals", "bridges", "modern"]);
   assert.ok(nodes.every(n => lib.BANDS.some(b => b.id === n.band)));
 });
+
+test("in hide mode, tracing follows only links between nodes still on view (Codex review of PR #22)", () => {
+  const f = lensBase({ tech: false, lanes: ["psychodynamic", "dialogic"], hide: true });
+  const set = lib.lineageOnView("follett", "all", nodes, edges, f);
+  assert.ok(!set.has("heifetz"), "Heifetz is only reached through hidden Practice and Humanistic nodes");
+  assert.ok(!set.has("taylor") && !set.has("greenleaf"));
+  assert.ok(set.has("dialogic-od"));
+  // In dim mode the same lenses hide nothing, so the trace still goes through them.
+  assert.ok(lib.lineageOnView("follett", "all", nodes, edges, { ...f, hide: false }).has("heifetz"));
+  // An earlier trace set never narrows the next one.
+  assert.ok(lib.lineageOnView("follett", "all", nodes, edges, { ...f, hide: false, trace: new Set(["follett"]) }).has("heifetz"));
+});

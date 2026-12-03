@@ -360,6 +360,13 @@
     walk(id, (e, cur) => (e.from === cur ? e.to : null));
     return out;
   }
+  // The lineage of `id` through the links on view: the same rules as drawing (tech, my nodes,
+  // link types, and in hide mode the lenses), so a trace never passes through a hidden node.
+  function lineageOnView(id, depth, nodes, edges, f) {
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    const base = { ...f, trace: null };
+    return lineageOf(id, edges.filter(e => edgeShown(e, byId, base)), depth);
+  }
   function nodeMatches(n, f) {
     const q = str(f.q).toLowerCase();
     const textHit = !q || [n.name, n.era, ...(n.tags || [])].join(" ").toLowerCase().includes(q);
@@ -397,7 +404,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

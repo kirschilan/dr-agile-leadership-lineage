@@ -38,7 +38,9 @@ input[type=search]{flex:1;min-width:180px;max-width:280px;padding:6px 10px;borde
 .active{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;font-size:12px}
 .active[hidden]{display:none}
 .active .lbl{color:var(--muted)}
-.fchip{font-size:12px;border:1px solid var(--ink);border-radius:999px;padding:2px 4px 2px 10px;background:var(--card);display:inline-flex;align-items:center;gap:4px}
+.fchip{font-size:12px;border:1px solid var(--ink);border-radius:999px;padding:2px 4px 2px 10px;background:var(--card);display:inline-flex;align-items:center;gap:4px;max-width:100%}
+.fchip .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32ch}
+.fchip button{flex:none}
 .fchip button{border:0;background:none;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);padding:0 4px;line-height:1}
 .clearall{border:0;background:none;font:inherit;font-size:12px;color:var(--ink);text-decoration:underline;cursor:pointer;padding:2px 4px}
 .actions .depth{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
@@ -305,14 +307,12 @@ const filters = () => ({tech: state.lens, links: state.links, q: state.q, lanes:
   bridge: state.bridge, mine: state.mine, hide: state.hide, trace: state.traceSet,
   tracing: state.trace && {id: state.trace.id, name: byId[state.trace.id].name, depth: state.trace.depth}});
 const DEPTH_LABEL = MapLib.DEPTH_LABEL;
-// Tracing follows only the links currently on view (link types on, tech lens respected).
+// Tracing follows only the links currently on view (MapLib.lineageOnView: the same rules as drawing).
 function computeTrace(){
   if (!state.trace || !byId[state.trace.id]) { state.trace = null; state.traceSet = null; }
   else {
-    const base = {tech: state.lens, links: state.links, mine: state.mine};
-    const onView = EDGES.map(([from, to, type]) => ({from, to, type}))
-      .filter(e => MapLib.edgeShown(e, new Map(NODES.map(n => [n.id, n])), base));
-    state.traceSet = MapLib.lineageOf(state.trace.id, onView, state.trace.depth);
+    state.traceSet = MapLib.lineageOnView(state.trace.id, state.trace.depth, NODES,
+      EDGES.map(([from, to, type]) => ({from, to, type})), filters());
   }
 }
 // focusId: the panel control the visitor used. The panel is rebuilt, so focus moves to its replacement.
@@ -725,7 +725,8 @@ function renderActive(){
     x.type = "button"; x.textContent = "×"; x.dataset.i = i;
     x.setAttribute("aria-label", "Remove filter: " + c.label);
     x.addEventListener("click", () => { applyFilters(MapLib.clearFilter(filters(), c.key)); refocusChip(i); });
-    span.append(c.label, x);
+    const t = document.createElement("span"); t.className = "t"; t.textContent = c.label; t.title = c.label;
+    span.append(t, x);
     box.appendChild(span);
   });
   const all = document.createElement("button");
