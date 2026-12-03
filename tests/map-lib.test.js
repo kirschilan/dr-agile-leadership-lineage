@@ -559,7 +559,7 @@ test("hide mode collapses lanes that were not picked; dim mode keeps every lane"
 });
 
 test("each active filter gets a chip naming it, and no chips when nothing is filtered", () => {
-  assert.deepEqual(lib.activeFilters(lensBase({ tech: false })), []);
+  assert.deepEqual(lib.activeFilters(lensBase({ tech: false, links: lib.DEFAULT_LINKS })), []);
   const chips = lib.activeFilters({
     tech: true, links: ["inh", "rea"], lanes: ["systems"], bands: ["roots"], bridge: true, mine: false, q: "lewin",
     tracing: { id: "scrum", name: "Scrum", depth: "all" }
@@ -567,20 +567,20 @@ test("each active filter gets a chip naming it, and no chips when nothing is fil
   const labels = chips.map(c => c.label);
   assert.deepEqual(labels, [
     "Lane: Systems & learning", "Era: Roots (to 1950s)", "Bridge works only", "My nodes hidden", "Tech threads on",
-    "No links: loosely inspired by", "Search: lewin", "Tracing: Scrum · all steps"
+    "Links: reacted against", "Search: lewin", "Tracing: Scrum · all steps"
   ]);
   assert.equal(new Set(chips.map(c => c.key)).size, chips.length, "each chip has its own key");
 });
 
 test("removing one chip clears just that filter, and Clear all returns to the default view", () => {
-  const f = { tech: true, links: ["inh"], lanes: ["systems", "practice"], bands: ["roots"], bridge: true, mine: false, q: "x",
+  const f = { tech: true, links: ["inh", "loo"], lanes: ["systems", "practice"], bands: ["roots"], bridge: true, mine: false, q: "x",
     tracing: { id: "scrum", name: "Scrum", depth: 1 }, trace: new Set(["scrum"]), hide: true };
   const chips = lib.activeFilters(f);
   const lane = lib.clearFilter(f, chips.find(c => c.key === "lane:systems").key);
   assert.deepEqual(lane.lanes, ["practice"]);
   assert.deepEqual(lane.bands, ["roots"], "other filters stay");
-  const loo = lib.clearFilter(f, chips.find(c => c.label === "No links: loosely inspired by").key);
-  assert.deepEqual(loo.links.slice().sort(), ["inh", "loo"]);
+  const loo = lib.clearFilter(f, chips.find(c => c.label === "Links: loosely inspired by").key);
+  assert.deepEqual(loo.links, ["inh"]);
   const untraced = lib.clearFilter(f, chips.find(c => /^Tracing/.test(c.label)).key);
   assert.equal(untraced.tracing, null);
   assert.equal(untraced.trace, null);
@@ -614,7 +614,7 @@ const defaultView = lib.filtersFromHash("", hashKnown);
 test("the default view has an empty hash, and an empty hash gives the default view", () => {
   assert.equal(lib.filtersToHash(defaultView), "");
   assert.deepEqual(defaultView, {
-    view: "timeline", lanes: [], bands: [], links: ["inh", "loo", "rea"], bridge: false, mine: true,
+    view: "timeline", lanes: [], bands: [], links: ["inh"], bridge: false, mine: true,
     tech: false, hide: false, q: "", trace: null
   });
 });
@@ -759,4 +759,73 @@ test("the Source fields ask where the work appeared, not only author, title and 
     const source = text.split(/\n  - type: /).find(b => /\n    id: source\n/.test(b));
     assert.match(source, /where it appeared/, file);
   }
+});
+
+// ── First load, part A (issue #31): fewer links by default ──────────────────
+// Only "inherited from" links are drawn at first; a selected node always shows all its own links.
+test("the default view draws only 'inherited from' links", () => {
+  assert.deepEqual(lib.DEFAULT_LINKS, ["inh"]);
+  const c = lib.viewCounts(nodes, edges, { tech: true, links: lib.DEFAULT_LINKS });
+  assert.equal(c.links, edges.filter(e => e.type === "inh").length);
+  assert.ok(c.links < edges.length);
+});
+
+test("a selected node shows all its own links, whatever the link filter", () => {
+  const f = { tech: true, links: ["inh"], selected: "scrum" };
+  const own = edges.filter(e => e.from === "scrum" || e.to === "scrum");
+  assert.ok(own.some(e => e.type === "loo"), "Scrum has 'loosely inspired by' links to test with");
+  for (const e of own) assert.equal(lib.edgeShown(e, nodes, f), true, `${e.from} → ${e.to}`);
+  const other = edges.find(e => e.type === "loo" && e.from !== "scrum" && e.to !== "scrum");
+  assert.equal(lib.edgeShown(other, nodes, f), false, "links that don't touch the selected node still follow the filter");
+});
+
+test("a selected node's own links still respect hidden nodes", () => {
+  const f = { tech: false, links: ["inh"], selected: "scrum" };
+  const toTech = edges.find(e => e.from === "scrum" && nodes.find(n => n.id === e.to).tech);
+  assert.ok(toTech, "Scrum links to a tech node");
+  assert.equal(lib.edgeShown(toTech, nodes, f), false);
+});
+
+test("the link count follows the selected node's exception", () => {
+  const base = lib.viewCounts(nodes, edges, { tech: true, links: ["inh"] }).links;
+  const sel = lib.viewCounts(nodes, edges, { tech: true, links: ["inh"], selected: "scrum" }).links;
+  const extra = edges.filter(e => e.type !== "inh" && (e.from === "scrum" || e.to === "scrum")).length;
+  assert.equal(sel, base + extra);
+});
+
+test("link types are written to the hash only when they differ from the default", () => {
+  assert.equal(lib.filtersToHash({ ...defaultView, links: ["inh"] }), "");
+  const all = lib.filtersToHash({ ...defaultView, links: ["inh", "loo", "rea"] });
+  assert.equal(all, "links=inh,loo,rea");
+  assert.deepEqual(lib.filtersFromHash(all, hashKnown).links, ["inh", "loo", "rea"]);
+  const none = lib.filtersToHash({ ...defaultView, links: [] });
+  assert.equal(none, "links=");
+  assert.deepEqual(lib.filtersFromHash(none, hashKnown).links, []);
+});
+
+test("link chips name the change from the default, and clearing them restores the default", () => {
+  assert.deepEqual(lib.activeFilters({ links: ["inh"] }), [], "the default shows no chip");
+  const f = { links: ["loo"] };
+  const labels = lib.activeFilters(f).map(c => c.label);
+  assert.deepEqual(labels, ["No links: inherited from", "Links: loosely inspired by"]);
+  assert.deepEqual(lib.clearAll(f).links, ["inh"]);
+  const inhBack = lib.clearFilter(f, lib.activeFilters(f)[0].key);
+  assert.deepEqual(inhBack.links.slice().sort(), ["inh", "loo"]);
+});
+
+// A trace must be the same when its shared URL is opened, where nothing is selected yet
+// (Codex review of PR #37): the trace root carries the selected node's exception itself.
+test("tracing from the hash follows the root's own non-default links without a selection", () => {
+  const f = { tech: true, links: ["inh"] };
+  const set = lib.lineageOnView("mcgregor", 1, nodes, edges, f);
+  assert.ok(set.has("edmondson"), "McGregor → Edmondson is 'loosely inspired by', and McGregor is the root");
+  assert.deepEqual([...set].sort(), [...lib.lineageOnView("mcgregor", 1, nodes, edges, { ...f, selected: "mcgregor" })].sort());
+});
+
+test("while tracing, the root's own links are drawn even with no node selected", () => {
+  const f = { tech: true, links: ["inh"], tracing: { id: "mcgregor", name: "Theory X / Theory Y", depth: 1 },
+    trace: lib.lineageOnView("mcgregor", 1, nodes, edges, { tech: true, links: ["inh"] }) };
+  const e = edges.find(x => x.from === "mcgregor" && x.to === "edmondson");
+  assert.equal(lib.edgeShown(e, nodes, f), true);
+  assert.equal(lib.viewCounts(nodes, edges, f).links, edges.filter(x => lib.edgeShown(x, nodes, f)).length);
 });
