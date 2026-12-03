@@ -367,6 +367,54 @@
     const base = { ...f, trace: null };
     return lineageOf(id, edges.filter(e => edgeShown(e, byId, base)), depth);
   }
+  // ── The view in the URL hash, so a prepared view can be shared ────────────
+  // Defaults are left out, so the default view has an empty hash. Reading is
+  // strict: only known lanes, bands, link types and node ids are kept.
+  const LANE_IDS = Object.keys(PARADIGMS);
+  const MAX_Q = 100;
+  function filtersToHash(v) {
+    const parts = [];
+    const add = (k, val) => parts.push(k + "=" + encodeURIComponent(val));
+    if (v.view === "cards") add("view", "cards");
+    if (list(v.lanes).length) parts.push("lanes=" + list(v.lanes).join(","));
+    if (list(v.bands).length) parts.push("eras=" + list(v.bands).join(","));
+    if (!LINK_TYPES.every(t => list(v.links).includes(t))) parts.push("links=" + LINK_TYPES.filter(t => list(v.links).includes(t)).join(","));
+    if (v.bridge) add("bridge", 1);
+    if (v.mine === false) add("mine", 0);
+    if (v.tech) add("tech", 1);
+    if (v.hide) add("hide", 1);
+    if (str(v.q)) add("q", str(v.q).slice(0, MAX_Q));
+    if (v.trace) {
+      parts.push("trace=" + encodeURIComponent(v.trace.id));
+      if (v.trace.depth !== "all") add("depth", v.trace.depth);
+    }
+    return parts.join("&");
+  }
+  function filtersFromHash(hash, known) {
+    const ids = new Set(list(known && known.ids));
+    const raw = {};
+    for (const part of str(hash).replace(/^#/, "").split("&")) {
+      const i = part.indexOf("=");
+      if (i < 1) continue;
+      let val;
+      try { val = decodeURIComponent(part.slice(i + 1).replace(/\+/g, " ")); } catch (e) { continue; }
+      raw[part.slice(0, i)] = val;
+    }
+    const pick = (key, allowed) => (key in raw ? raw[key].split(",").filter((x, j, a) => allowed.includes(x) && a.indexOf(x) === j) : null);
+    const depth = raw.depth === "1" ? 1 : raw.depth === "2" ? 2 : "all";
+    return {
+      view: raw.view === "cards" ? "cards" : "timeline",
+      lanes: pick("lanes", LANE_IDS) || [],
+      bands: pick("eras", BANDS.map(b => b.id)) || [],
+      links: pick("links", LINK_TYPES) || LINK_TYPES.slice(),
+      bridge: raw.bridge === "1",
+      mine: raw.mine !== "0",
+      tech: raw.tech === "1",
+      hide: raw.hide === "1",
+      q: str(raw.q).slice(0, MAX_Q),
+      trace: raw.trace && ids.has(raw.trace) ? { id: raw.trace, depth } : null
+    };
+  }
   function nodeMatches(n, f) {
     const q = str(f.q).toLowerCase();
     const textHit = !q || [n.name, n.era, ...(n.tags || [])].join(" ").toLowerCase().includes(q);
@@ -404,7 +452,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

@@ -606,3 +606,59 @@ test("in hide mode, tracing follows only links between nodes still on view (Code
   // An earlier trace set never narrows the next one.
   assert.ok(lib.lineageOnView("follett", "all", nodes, edges, { ...f, hide: false, trace: new Set(["follett"]) }).has("heifetz"));
 });
+
+// ── Map filters, phase 4 (issue #19): shareable view in the URL hash ────────
+const hashKnown = { ids: nodes.map(n => n.id) };
+const defaultView = lib.filtersFromHash("", hashKnown);
+
+test("the default view has an empty hash, and an empty hash gives the default view", () => {
+  assert.equal(lib.filtersToHash(defaultView), "");
+  assert.deepEqual(defaultView, {
+    view: "timeline", lanes: [], bands: [], links: ["inh", "loo", "rea"], bridge: false, mine: true,
+    tech: false, hide: false, q: "", trace: null
+  });
+});
+
+test("a view round-trips through the hash", () => {
+  const v = { view: "cards", lanes: ["systems", "practice"], bands: ["modern"], links: ["inh", "rea"], bridge: true,
+    mine: false, tech: true, hide: true, q: "action research & more", trace: { id: "scrum", depth: 2 } };
+  const h = lib.filtersToHash(v);
+  assert.ok(!h.startsWith("#"));
+  assert.deepEqual(lib.filtersFromHash(h, hashKnown), v);
+  assert.deepEqual(lib.filtersFromHash("#" + h, hashKnown), v, "a leading # is fine");
+});
+
+test("the issue's example link opens the view it describes", () => {
+  const v = lib.filtersFromHash("#lanes=systems,practice&links=inh,rea&trace=scrum", hashKnown);
+  assert.deepEqual(v.lanes, ["systems", "practice"]);
+  assert.deepEqual(v.links, ["inh", "rea"]);
+  assert.deepEqual(v.trace, { id: "scrum", depth: "all" });
+});
+
+test("unknown or tampered values in the hash are ignored, never kept", () => {
+  const v = lib.filtersFromHash("#lanes=systems,<script>,astrology&eras=roots,jurassic&links=inh,zzz&trace=nobody&depth=9" +
+    "&view=graph&bridge=yes&tech=1&q=" + "x".repeat(300) + "&evil=1", hashKnown);
+  assert.deepEqual(v.lanes, ["systems"]);
+  assert.deepEqual(v.bands, ["roots"]);
+  assert.deepEqual(v.links, ["inh"]);
+  assert.equal(v.trace, null, "a trace of an unknown node is dropped");
+  assert.equal(v.view, "timeline");
+  assert.equal(v.bridge, false, "only 1 turns a switch on");
+  assert.equal(v.tech, true);
+  assert.equal(v.q.length, 100, "search is capped");
+  assert.ok(!("evil" in v));
+  assert.deepEqual(lib.filtersFromHash("#trace=scrum&depth=9", hashKnown).trace, { id: "scrum", depth: "all" });
+});
+
+test("a broken hash never throws", () => {
+  for (const h of ["#%E0%A4%A", "#q=%", "#&&==&", "#lanes", "#=x", null, undefined, 42]) {
+    assert.doesNotThrow(() => lib.filtersFromHash(h, hashKnown), String(h));
+  }
+  assert.deepEqual(lib.filtersFromHash("#%E0%A4%A&lanes=systems", hashKnown).lanes, ["systems"]);
+});
+
+test("all link types off is kept as an empty list, not reset to all", () => {
+  const h = lib.filtersToHash({ ...defaultView, links: [] });
+  assert.equal(h, "links=");
+  assert.deepEqual(lib.filtersFromHash(h, hashKnown).links, []);
+});
