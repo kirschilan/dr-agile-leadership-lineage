@@ -735,3 +735,28 @@ test("on the official site itself with no allowed origins, the box is off with n
   assert.deepEqual(lib.askGate(OFFICIAL, [], OFFICIAL), { ok: false, official: "", here: true });
   assert.equal(lib.askGate("https://preview.example", [], OFFICIAL).here, false);
 });
+
+// Issue #26: "Microsoft's Lost Decade" is a magazine article, and the form only offered
+// "book, paper, or applied case". A work can be any citable piece; the source says where it appeared.
+test("a suggested work can be an article or a talk, in the page and in both issue forms", () => {
+  assert.match(lib.SUGGESTION_KINDS.work, /article/);
+  assert.match(lib.SUGGESTION_KINDS.work, /talk/);
+  for (const file of ["suggest.yml", "request-node.yml"]) {
+    const kind = formFields(file).find(f => f.id === "kind");
+    assert.ok(kind.options.includes(lib.SUGGESTION_KINDS.work), file);
+  }
+  const page = fs.readFileSync(path.join(root, "public/template.html"), "utf8");
+  assert.match(page, /<option value="work">[^<]*article[^<]*<\/option>/);
+});
+
+test("the Source fields ask where the work appeared, not only author, title and year", () => {
+  const page = fs.readFileSync(path.join(root, "public/template.html"), "utf8");
+  for (const id of ["sSource", "fSource"]) {
+    assert.match(page, new RegExp(`id="${id}"[^>]*placeholder="[^"]*where it appeared`), id);
+  }
+  for (const file of ["suggest.yml", "request-node.yml"]) {
+    const text = fs.readFileSync(path.join(root, ".github/ISSUE_TEMPLATE", file), "utf8");
+    const source = text.split(/\n  - type: /).find(b => /\n    id: source\n/.test(b));
+    assert.match(source, /where it appeared/, file);
+  }
+});

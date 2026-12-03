@@ -98,7 +98,7 @@
   // or GitHub won't pre-select them.
   const SUGGESTION_KINDS = {
     node: NEW_NODE_KIND,
-    work: "New work (book, paper, or applied case) for an existing node",
+    work: "New work (book, article, paper, talk, or case) for an existing node",
     link: "New lineage link between two existing nodes",
     correction: "Correction to an existing entry"
   };
