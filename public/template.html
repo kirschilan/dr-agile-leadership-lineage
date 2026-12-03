@@ -93,6 +93,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .dlg .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .dlg .link-row{display:grid;grid-template-columns:120px 1fr 160px 32px;gap:8px;margin-top:6px}
 .dlg .link-row button{border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font:inherit}
+.dlg [hidden]{display:none}
 .dlg .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .btn{display:inline-block;text-decoration:none;font:inherit;font-size:14px;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;color:var(--ink)}
 .btn.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -127,6 +128,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <span class="sep"></span>
       <button class="tog act" id="openAsk" type="button">Ask the map</button>
       <button class="tog act" id="openAdd" type="button">+ Add your node</button>
+      <button class="tog act" id="openSug" type="button">Suggest to the map</button>
     </div>
     <div class="legend">
       <span><svg width="36" height="8"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--ink)" stroke-width="1.6"/></svg>inherited from</span>
@@ -200,6 +202,41 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <div class="btns">
       <button class="btn" type="button" data-close>Cancel</button>
       <button class="btn primary" type="submit">Add to my map</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sugDlg" aria-labelledby="sugTitle">
+  <form class="dlg" id="sugForm" novalidate>
+    <h2 id="sugTitle">Suggest to the map</h2>
+    <p class="hint">Opens a pre-filled request on GitHub (you need a GitHub account). A reviewer checks the source before anything reaches the map. Nothing is saved on this page.</p>
+    <label for="sKind">What are you suggesting?</label>
+    <select id="sKind">
+      <option value="node">A new idea, method or practice</option>
+      <option value="work">A book, paper or case for an existing node</option>
+      <option value="link">A link between two nodes on the map</option>
+      <option value="correction">A correction to something on the map</option>
+    </select>
+    <div class="row" data-kinds="node work">
+      <div><label for="sName" id="sNameLabel">Name</label><input id="sName" maxlength="100"></div>
+      <div><label for="sYear">Year <small>when it first appeared</small></label><input id="sYear" inputmode="numeric" maxlength="4" placeholder="e.g. 2014"></div>
+    </div>
+    <div data-kinds="work correction">
+      <label for="sNode" id="sNodeLabel">Node</label><select id="sNode"></select>
+    </div>
+    <div data-kinds="link">
+      <label for="sFrom">Earlier node</label><select id="sFrom"></select>
+      <label for="sType">Link type <small>the later node…</small></label><select id="sType"></select>
+      <label for="sTo">Later node</label><select id="sTo"></select>
+    </div>
+    <label for="sSource">Source <small id="sSourceHint">the work that shows this</small></label>
+    <textarea id="sSource" maxlength="300" placeholder="Author, title, year"></textarea>
+    <label for="sWhy" id="sWhyLabel">Why it belongs on the map</label>
+    <textarea id="sWhy" maxlength="600"></textarea>
+    <ul class="errors" id="sErrors" aria-live="assertive"></ul>
+    <div class="btns">
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Open on GitHub</button>
     </div>
   </form>
 </dialog>
@@ -709,6 +746,54 @@ addForm.addEventListener("submit", e => {
   addDlg.close();
   afterMineChanged(r.node.id);
   if (!saved) alert("Your browser isn't letting this page save, so your node will disappear when you leave. Use \"Propose for the public map\" to keep it.");
+});
+
+// ── Suggest to the map (issue #14) ──────────────────────────────────────────
+// A short request sent straight to the issue form. Only public nodes can be picked.
+const sugDlg = document.getElementById("sugDlg");
+const sugForm = document.getElementById("sugForm");
+const sKind = document.getElementById("sKind");
+const sErrors = document.getElementById("sErrors");
+const publicOptions = placeholder => [new Option(placeholder, ""),
+  ...DATA.nodes.slice().sort((a, b) => a.name.localeCompare(b.name)).map(n => new Option(`${n.name} (${n.y})`, n.id))];
+["sNode", "sFrom", "sTo"].forEach(id => document.getElementById(id).append(...publicOptions("Choose a node…")));
+document.getElementById("sType").append(...Object.entries(EDGE_LABEL).map(([k, v]) => new Option(v, k, k === "loo", k === "loo")));
+const SUG_TEXT = {
+  node: {name: "Name", why: "Why it belongs on the map", source: "the work where it first appeared"},
+  work: {name: "Title of the work", node: "Node it belongs to", why: "Why it belongs on the map", source: "full citation"},
+  link: {why: "Why they are linked", source: "the work that shows the later one builds on the earlier"},
+  correction: {node: "Node to correct", why: "What is wrong, and what it should be", source: "optional, but it speeds up review"}
+};
+function showKind(){
+  const k = sKind.value, t = SUG_TEXT[k];
+  sugForm.querySelectorAll("[data-kinds]").forEach(el => { el.hidden = !el.dataset.kinds.split(" ").includes(k); });
+  if (t.name) document.getElementById("sNameLabel").textContent = t.name;
+  if (t.node) document.getElementById("sNodeLabel").textContent = t.node;
+  document.getElementById("sWhyLabel").textContent = t.why;
+  document.getElementById("sSourceHint").textContent = t.source;
+  sErrors.innerHTML = "";
+}
+sKind.addEventListener("change", showKind);
+sugForm.addEventListener("input", e => { if (e.target !== sKind) sErrors.innerHTML = ""; });
+document.getElementById("openSug").addEventListener("click", () => {
+  sugForm.reset(); showKind();
+  sugDlg.showModal();
+  sKind.focus();
+});
+sugForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value;
+  const r = MapLib.suggestionUrl({
+    kind: sKind.value, name: v("sName"), year: v("sYear"), node: v("sNode"),
+    from: v("sFrom"), to: v("sTo"), type: v("sType"), source: v("sSource"), why: v("sWhy")
+  }, DATA.nodes, CONFIG.repo);
+  sErrors.innerHTML = "";
+  if (r.errors.length) {
+    r.errors.forEach(m => { const li = document.createElement("li"); li.textContent = m; sErrors.appendChild(li); });
+    return;
+  }
+  window.open(r.url, "_blank", "noopener");
+  sugDlg.close();
 });
 
 buildCards();
