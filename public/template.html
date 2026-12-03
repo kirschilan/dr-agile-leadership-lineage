@@ -317,7 +317,7 @@ function rebuildData(){
 }
 rebuildData();
 const EDGE_LABEL = MapLib.EDGE_LABEL;
-const state = {view:"timeline", lens:false, q:"", sel:null, links:["inh","loo","rea"],
+const state = {view:"timeline", lens:false, q:"", sel:null, links:MapLib.DEFAULT_LINKS.slice(),
   lanes:[], bands:[], bridge:false, mine:true, hide:false,  // the Lenses panel
   fade:false,  // fade lines not touching the selected node; on when a node is clicked, off when a trace stops
   trace:null, traceSet:null};  // trace: {id, depth} while tracing a lineage; traceSet: its node ids
@@ -331,7 +331,7 @@ const NS = "http://www.w3.org/2000/svg";
 
 // Filtering rules live in MapLib (tested); these adapt them to the page's state.
 const filters = () => ({tech: state.lens, links: state.links, q: state.q, lanes: state.lanes, bands: state.bands,
-  bridge: state.bridge, mine: state.mine, hide: state.hide, trace: state.traceSet,
+  bridge: state.bridge, mine: state.mine, hide: state.hide, trace: state.traceSet, selected: state.sel,
   tracing: state.trace && {id: state.trace.id, name: byId[state.trace.id].name, depth: state.trace.depth}});
 const DEPTH_LABEL = MapLib.DEPTH_LABEL;
 // Tracing follows only the links currently on view (MapLib.lineageOnView: the same rules as drawing).
@@ -353,7 +353,8 @@ function setTrace(t, focusId){
 }
 function visible(n){ return MapLib.nodeVisible(n, filters()); }
 function matches(n){ return MapLib.nodeMatches(n, filters()); }
-function edgeVisible(e){ return visible(byId[e[0]]) && visible(byId[e[1]]) && state.links.includes(e[2]); }
+// A selected node's own links are drawn whatever the link filter (MapLib.edgeShown, issue #31).
+function edgeVisible(e){ return MapLib.edgeShown({from: e[0], to: e[1], type: e[2]}, NODES, filters()); }
 function updateCount(){
   const c = MapLib.viewCounts(NODES, EDGES.map(([from, to, type]) => ({from, to, type})), filters());
   document.getElementById("vcount").textContent = MapLib.countLabel(c, state.view);
@@ -529,6 +530,7 @@ function deselect(){
   const id = state.sel, hadFocus = panel.contains(document.activeElement) || cardsEl.contains(document.activeElement);
   state.sel = null; state.fade = false;
   panel.innerHTML = EMPTY_PANEL;
+  if (state.view === "timeline") { drawTimeline(); updateCount(); }  // its own links of other types go again
   applyEdgeFocus(); refreshCards();  // both views, so switching later shows no stale selection
   if (!hadFocus) return;
   // Keep the keyboard nearby: the node's card in Cards view, else the (now empty) panel.
@@ -549,6 +551,7 @@ function select(id, rebuild){
   if (!rebuild) state.fade = true;
   const n = byId[id];
   if (state.view === "timeline") {
+    if (!rebuild) { drawTimeline(); updateCount(); }  // draw all of its own links, whatever the link filter
     applyEdgeFocus();
     const g = svg.querySelector(`.pill[data-id="${id}"]`);
     if (g) {

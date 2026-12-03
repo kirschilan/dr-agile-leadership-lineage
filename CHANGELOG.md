@@ -4,6 +4,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- The map opens less crowded (#31, part A): only "inherited from" links are drawn at first. Turn the other types on in the legend. A selected node always shows all of its own links. **Shared links made before this change** that don't name link types now open with only "inherited from" links; add `links=inh,loo,rea` to the address to see them all.
 - Two new loose links so fewer nodes float alone: Self-determination theory → Management 3.0 and Conway's law → Large-Scale Scrum.
 - Agile at scale (#28, part 2), shown with Tech threads on: new nodes **Scaled Agile Framework (SAFe)** (Leffingwell, from 2007), **Large-Scale Scrum (LeSS)** (Larman & Vodde, 2008), marked as in tension with each other, and **Management 3.0** (Appelo, 2010).
 - Agile roots (#28, part 1), shown with Tech threads on: new nodes **Conway's law** (1968), **Crystal methods** (Cockburn, from 1991) and **Adaptive software development** (Highsmith, 1999), with Crystal and ASD linked into the Agile Manifesto. New works: *The Mythical Man-Month* on Programmer human factors, *Extreme Programming Explained* 2nd edition on XP, Schwaber (2004) and Sutherland (2014) on Scrum, and two later Poppendieck books on Lean software development.

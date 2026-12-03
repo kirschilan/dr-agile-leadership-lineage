@@ -287,6 +287,9 @@
     { id: "modern", title: "Modern practice (1980s–now)" }
   ];
   const LINK_TYPES = ["inh", "loo", "rea"];
+  // Drawn on first load (issue #31): only "inherited from", so the map opens less crowded.
+  const DEFAULT_LINKS = ["inh"];
+  const sameLinks = (a, b) => LINK_TYPES.every(t => list(a).includes(t) === list(b).includes(t));
   const DEPTH_LABEL = { 1: "1 step", 2: "2 steps", all: "all steps" };
   const list = v => (Array.isArray(v) ? v : []);
 
@@ -316,7 +319,11 @@
     if (f.bridge) chips.push({ key: "bridge", label: "Bridge works only" });
     if (f.mine === false) chips.push({ key: "mine", label: "My nodes hidden" });
     if (f.tech) chips.push({ key: "tech", label: "Tech threads on" });
-    for (const t of LINK_TYPES) if (!list(f.links).includes(t)) chips.push({ key: "link:" + t, label: "No links: " + EDGE_LABEL[t] });
+    // Link chips name what differs from the default: a default type switched off, or another switched on.
+    for (const t of LINK_TYPES) {
+      const on = list(f.links).includes(t), byDefault = DEFAULT_LINKS.includes(t);
+      if (on !== byDefault) chips.push({ key: "link:" + t, label: (on ? "Links: " : "No links: ") + EDGE_LABEL[t] });
+    }
     if (str(f.q).trim()) chips.push({ key: "q", label: "Search: " + str(f.q).trim() });
     if (f.tracing) chips.push({ key: "trace", label: `Tracing: ${f.tracing.name} · ${DEPTH_LABEL[f.tracing.depth] || f.tracing.depth}` });
     return chips;
@@ -327,7 +334,10 @@
     const [kind, val] = String(key).split(":");
     if (kind === "lane") g.lanes = g.lanes.filter(x => x !== val);
     else if (kind === "band") g.bands = g.bands.filter(x => x !== val);
-    else if (kind === "link" && LINK_TYPES.includes(val) && !g.links.includes(val)) g.links.push(val);
+    else if (kind === "link" && LINK_TYPES.includes(val)) {
+      g.links = g.links.filter(x => x !== val);
+      if (DEFAULT_LINKS.includes(val)) g.links.push(val);
+    }
     else if (kind === "bridge") g.bridge = false;
     else if (kind === "mine") g.mine = true;
     else if (kind === "tech") g.tech = false;
@@ -401,7 +411,7 @@
     if (v.view === "cards") add("view", "cards");
     if (list(v.lanes).length) parts.push("lanes=" + list(v.lanes).join(","));
     if (list(v.bands).length) parts.push("eras=" + list(v.bands).join(","));
-    if (!LINK_TYPES.every(t => list(v.links).includes(t))) parts.push("links=" + LINK_TYPES.filter(t => list(v.links).includes(t)).join(","));
+    if (!sameLinks(v.links, DEFAULT_LINKS)) parts.push("links=" + LINK_TYPES.filter(t => list(v.links).includes(t)).join(","));
     if (v.bridge) add("bridge", 1);
     if (v.mine === false) add("mine", 0);
     if (v.tech) add("tech", 1);
@@ -430,7 +440,7 @@
       view: raw.view === "cards" ? "cards" : "timeline",
       lanes: pick("lanes", LANE_IDS) || [],
       bands: pick("eras", BANDS.map(b => b.id)) || [],
-      links: pick("links", LINK_TYPES) || LINK_TYPES.slice(),
+      links: pick("links", LINK_TYPES) || DEFAULT_LINKS.slice(),
       bridge: raw.bridge === "1",
       mine: raw.mine !== "0",
       tech: raw.tech === "1",
@@ -444,10 +454,13 @@
     const textHit = !q || [n.name, n.era, ...(n.tags || [])].join(" ").toLowerCase().includes(q);
     return textHit && lensMatch(n, f);
   }
+  // A link is drawn when both ends are visible and its type is on, or when it touches
+  // the selected node (f.selected), whose own lineage is always shown.
   function edgeShown(e, nodes, f) {
     const byId = nodes instanceof Map ? nodes : new Map(nodes.map(n => [n.id, n]));
     const a = byId.get(e.from), b = byId.get(e.to);
-    return !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f) && (f.links || []).includes(e.type);
+    const own = !!f.selected && (e.from === f.selected || e.to === f.selected);
+    return !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f) && (own || list(f.links).includes(e.type));
   }
   function viewCounts(nodes, edges, f) {
     const byId = new Map(nodes.map(n => [n.id, n]));
@@ -485,7 +498,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, askGate, officialLink,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, askGate, officialLink,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });
