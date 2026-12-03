@@ -9,9 +9,9 @@ Copyright (c) 2026 kirschilan
 ## What it covers
 
 - The data in `data/`: nodes, start years, taglines, readings, lineage links and tensions.
-- The text written for the map itself (intro, legend and panel wording).
+- The text written for the map itself (intro, legend, panel and dialog wording, and the footer terms), wherever it appears: in `public/template.html`, in the generated `public/index.html`, or on the live site.
 
-The code (everything else in this repository, including `scripts/`, `api/`, `public/` and `tests/`) is under the MIT License in [`LICENSE`](LICENSE).
+The code is under the MIT License in [`LICENSE`](LICENSE). That covers `scripts/`, `api/`, `tests/`, `evals/`, and the code parts (HTML markup, CSS and JavaScript) of the files in `public/`. Files such as `public/template.html` mix both: reuse its code under MIT, and its visitor-facing text under CC BY 4.0 with attribution.
 
 ## What it does not cover
 

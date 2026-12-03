@@ -26,7 +26,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 ## 2026-12-03: Source check and stricter answers ([#12](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/12))
 
 - Every node's start year and citation was checked against sources. Follett, Lewin, SECI and Sociocracy were corrected.
-- The question box no longer invents node ids or lineage links.
+- Better checks in the question-box eval (a test run by hand, not on the live site) for answers that cite node ids or lineage links the map doesn't have. The live question box is unchanged: its answers are not checked against the map, and a hand check found such made-up links are rare.
 
 ## 2026-12-02: Revised question-box instructions ([#8](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/8))
 

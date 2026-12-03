@@ -51,6 +51,6 @@ Vercel builds with `node scripts/build.js` and serves `public/`. Set the environ
 ## License
 
 - Code: [MIT License](LICENSE), Copyright (c) 2026 kirschilan.
-- Content (`data/` and the map's own text): [CC BY 4.0](LICENSE-content.md). Cited works belong to their authors and publishers.
+- Content (`data/` and the map's own text, including the wording in `public/template.html`): [CC BY 4.0](LICENSE-content.md). [`LICENSE-content.md`](LICENSE-content.md) says where the line falls in mixed files. Cited works belong to their authors and publishers.
 - Suggestions sent through the issue forms are accepted under CC BY 4.0.
 - Release notes: [`CHANGELOG.md`](CHANGELOG.md).

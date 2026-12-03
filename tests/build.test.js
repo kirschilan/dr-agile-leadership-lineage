@@ -106,6 +106,7 @@ test("the code is MIT-licensed to kirschilan and the content CC BY 4.0", () => {
   const cc = fs.readFileSync(path.join(root, "LICENSE-content.md"), "utf8");
   assert.match(cc, /creativecommons\.org\/licenses\/by\/4\.0\//);
   assert.match(cc, /data\//);
+  assert.match(cc, /public\/template\.html/, "says how the mixed template file is licensed (Codex review of PR #25)");
 });
 
 test("each release on main has an entry in the release notes", () => {
