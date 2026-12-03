@@ -1,0 +1,48 @@
+name: Suggest to the map
+description: A short suggestion (a new idea, a work, a link, or a correction). A reviewer fills in the details.
+title: "[map] "
+labels: ["map-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. This is the short form, usually opened from "Suggest to the map" on the site. A reviewer checks the source and adds the details (era, lane, taglines) before anything reaches the map.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you suggesting?
+      options:
+        - New node (a school of thought, method, or practice)
+        - New work (book, paper, or applied case) for an existing node
+        - New lineage link between two existing nodes
+        - Correction to an existing entry
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: The idea or work, the two linked nodes, or the node to correct.
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Start year
+      description: For a new node or work, the year it first appeared.
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Full citation or link. Needed for a new node, work or link; optional for a correction.
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why it belongs on the map, or what should change
+    validations:
+      required: true
+  - type: textarea
+    id: lineage
+    attributes:
+      label: Proposed lineage link
+      description: "For a new link, e.g. `deming -> agile (loosely inspired by)`."

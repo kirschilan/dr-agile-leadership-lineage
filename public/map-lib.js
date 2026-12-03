@@ -94,7 +94,7 @@
   }
 
   // Quick "Suggest to the map" (issue #14): a short request sent straight to the issue
-  // form, with no node built or saved. Kind texts must match request-node.yml exactly,
+  // form (suggest.yml), with no node built or saved. Kind texts must match that form exactly,
   // or GitHub won't pre-select them.
   const SUGGESTION_KINDS = {
     node: NEW_NODE_KIND,
@@ -120,7 +120,7 @@
       if (v.length > SUGGESTION_LIMITS[key]) errors.push(`Keep ${label} under ${SUGGESTION_LIMITS[key]} characters.`);
     };
 
-    const fields = { template: "request-node.yml", kind: SUGGESTION_KINDS[kind] };
+    const fields = { template: "suggest.yml", kind: SUGGESTION_KINDS[kind] };
     let title = "", reason = why;
     if (kind === "node" || kind === "work") {
       if (!name) errors.push(kind === "node" ? "Give the idea a name." : "Give the work's name (its title).");

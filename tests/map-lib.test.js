@@ -259,10 +259,25 @@ const sug = (over = {}) => ({ kind: "node", name: "Liberating Structures", year:
   source: "Lipmanowicz & McCandless, The Surprising Power of Liberating Structures (2014)",
   why: "Small facilitation patterns that spread participation.", ...over });
 const params = r => new URL(r.url).searchParams;
+const str = v => (v == null ? "" : String(v)).trim();
 
-test("every suggestion kind matches an option in the issue form exactly", () => {
+// Reads an issue form's fields (id, required, dropdown options) from its YAML. The
+// forms are simple and hand-written, so a line scan is enough; no YAML dependency.
+function formFields(file) {
+  const text = fs.readFileSync(path.join(root, ".github/ISSUE_TEMPLATE", file), "utf8");
+  return text.split(/\n  - type: /).slice(1).map(block => ({
+    type: block.split("\n")[0].trim(),
+    id: (block.match(/\n    id: (\S+)/) || [])[1],
+    required: /\n      required: true/.test(block),
+    options: [...block.matchAll(/\n        - (.+)/g)].map(m => m[1].trim())
+  })).filter(f => f.id);
+}
+const suggestForm = formFields("suggest.yml");
+
+test("every suggestion kind matches an option in the short suggestion form exactly", () => {
+  const kindField = suggestForm.find(f => f.id === "kind");
   for (const k of Object.keys(lib.SUGGESTION_KINDS)) {
-    assert.ok(issueTemplate.includes("- " + lib.SUGGESTION_KINDS[k]), k);
+    assert.ok(kindField.options.includes(lib.SUGGESTION_KINDS[k]), k);
   }
   assert.deepEqual(Object.keys(lib.SUGGESTION_KINDS).sort(), ["correction", "link", "node", "work"]);
 });
@@ -272,7 +287,7 @@ test("a new-node suggestion opens the issue form with kind, name, year, source a
   assert.deepEqual(r.errors, []);
   const q = params(r);
   assert.ok(r.url.startsWith("https://github.com/o/r/issues/new?"));
-  assert.equal(q.get("template"), "request-node.yml");
+  assert.equal(q.get("template"), "suggest.yml");
   assert.equal(q.get("kind"), lib.SUGGESTION_KINDS.node);
   assert.equal(q.get("title"), "[map] Liberating Structures");
   assert.equal(q.get("name"), "Liberating Structures");
@@ -350,4 +365,45 @@ test("long text is refused before the link gets too long for GitHub", () => {
   const wide = lib.suggestionUrl(sug({ source: "—".repeat(lib.SUGGESTION_LIMITS.source), why: "—".repeat(lib.SUGGESTION_LIMITS.why) }), nodes, "o/r");
   assert.equal(wide.url, null);
   assert.ok(wide.errors.some(e => /shorten/i.test(e)));
+});
+
+// ── Handoff to GitHub (Codex review of PR #18) ──────────────────────────────
+// Checks the form the link opens, not just the link: every field that form requires
+// must arrive filled, so the visitor isn't asked on GitHub for what the page left out.
+
+const SAMPLES = {
+  node: sug(),
+  work: sug({ kind: "work", name: "The Scrum Guide", year: "2010", node: "scrum" }),
+  link: { kind: "link", from: "deming", to: "agile", type: "loo", source: "S (2001)", why: "W" },
+  correction: { kind: "correction", node: "lewin", source: "", why: "Start year should be 1936." }
+};
+
+test("every suggestion kind opens the short form with all of its required fields filled", () => {
+  for (const [kind, s] of Object.entries(SAMPLES)) {
+    const r = lib.suggestionUrl(s, nodes, "o/r");
+    assert.deepEqual(r.errors, [], kind);
+    const q = params(r);
+    assert.equal(q.get("template"), "suggest.yml", kind);
+    for (const f of suggestForm.filter(f => f.required)) {
+      assert.ok(str(q.get(f.id)), `${kind}: required field "${f.id}" is empty`);
+    }
+    for (const id of q.keys()) {
+      if (!["template", "title"].includes(id)) assert.ok(suggestForm.some(f => f.id === id), `${kind}: "${id}" is not a field of suggest.yml`);
+    }
+  }
+});
+
+test("the short form only requires what every kind provides (no era, lane, year or source)", () => {
+  const required = suggestForm.filter(f => f.required).map(f => f.id).sort();
+  assert.deepEqual(required, ["kind", "name", "reason"]);
+});
+
+test("the full Add flow opens request-node.yml with all of its required fields filled", () => {
+  const full = formFields("request-node.yml");
+  const { node, edges: e } = lib.draftToNode(draft({ era: "" }), nodes);
+  const q = new URL(lib.issueUrl(node, e, nodes, "o/r")).searchParams;
+  for (const f of full.filter(f => f.required)) assert.ok(str(q.get(f.id)), `required field "${f.id}" is empty`);
+  for (const f of full.filter(f => f.type === "dropdown")) {
+    if (q.get(f.id)) assert.ok(f.options.includes(q.get(f.id)), `"${q.get(f.id)}" is not an option of ${f.id}`);
+  }
 });
