@@ -255,7 +255,7 @@
    "tags":["Inspect and adapt in short sprints.","A small cross-functional team owns the work."],
    "start":"Schwaber, SCRUM Development Process (OOPSLA workshop, 1995)",
    "change":"Short, fixed-length cycles with a self-organizing team replace phase-gated project plans.",
-   "tension":["taylor"],"works":[{"t":"Schwaber & Beedle, Agile Software Development with Scrum (2001)","k":"applied"},{"t":"Schwaber, Agile Project Management with Scrum (2004)","k":"applied"},{"t":"Schwaber & Sutherland, The Scrum Guide (2010)","k":"applied"},{"t":"Sutherland, Scrum: The Art of Doing Twice the Work in Half the Time (2014)","k":"applied"}]},
+   "tension":["taylor"],"works":[{"t":"Schwaber & Beedle, Agile Software Development with Scrum (2001)","k":"applied"},{"t":"Schwaber, Agile Project Management with Scrum (2004)","k":"applied","tech":true},{"t":"Schwaber & Sutherland, The Scrum Guide (2010)","k":"applied"},{"t":"Sutherland, Scrum: The Art of Doing Twice the Work in Half the Time (2014)","k":"applied","tech":true}]},
 
   {"id":"agile","y":2001,"band":"modern","p":"practice","name":"Agile Manifesto","era":"2001 · Beck, Schwaber, Sutherland et al.",
    "tags":["Respond to change over following a plan.","Value people and working results over process and paperwork."],
