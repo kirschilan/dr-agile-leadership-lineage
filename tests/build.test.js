@@ -70,3 +70,53 @@ test("the page loads map-lib.js before its own script", () => {
   assert.ok(lib > -1, "map-lib.js is loaded");
   assert.ok(lib < html.indexOf("const DATA"), "map-lib.js loads before the page script");
 });
+
+// Footer: accuracy disclaimer, terms, release notes and licenses. The URL hash holds the
+// view state, so the terms open in place (<details>) rather than through a #anchor link.
+const root = path.join(__dirname, "..");
+const footerOf = html => (html.match(/<footer[\s\S]*?<\/footer>/) || [""])[0];
+const REPO = "https://github.com/kirschilan/dr-agile-leadership-lineage";
+
+test("the footer carries the accuracy disclaimer and the terms in a details block", () => {
+  const f = footerOf(renderPage(realTemplate, sample()));
+  assert.match(f, /contested/, "accuracy disclaimer");
+  assert.match(f, /<details[^>]*>\s*<summary>Terms<\/summary>/, "Terms opens in place");
+  assert.match(f, /without warrant/i, "no warranty");
+  assert.match(f, /not professional advice/i);
+  assert.match(f, /AI[- ]generated/i, "Ask the map answers are AI-generated");
+  assert.match(f, /Anthropic/, "names where questions are sent");
+  assert.match(f, /this browser only/i, "your own nodes stay local");
+  assert.match(f, /CC BY 4\.0/, "suggestions are licensed for publication");
+  assert.ok(!/href="#/.test(f), "no #anchor links: the hash holds the view state");
+});
+
+test("the footer links to the release notes and both licenses, and those files exist", () => {
+  const f = footerOf(renderPage(realTemplate, sample()));
+  for (const file of ["CHANGELOG.md", "LICENSE", "LICENSE-content.md"]) {
+    assert.ok(f.includes(`href="${REPO}/blob/main/${file}"`), `links ${file}`);
+    assert.ok(fs.existsSync(path.join(root, file)), `${file} exists`);
+  }
+});
+
+test("the code is MIT-licensed to kirschilan and the content CC BY 4.0", () => {
+  const mit = fs.readFileSync(path.join(root, "LICENSE"), "utf8");
+  assert.match(mit, /^MIT License/);
+  assert.match(mit, /Copyright \(c\) 2026 kirschilan/);
+  assert.equal(require("../package.json").license, "MIT");
+  const cc = fs.readFileSync(path.join(root, "LICENSE-content.md"), "utf8");
+  assert.match(cc, /creativecommons\.org\/licenses\/by\/4\.0\//);
+  assert.match(cc, /data\//);
+  assert.match(cc, /public\/template\.html/, "says how the mixed template file is licensed (Codex review of PR #25)");
+});
+
+test("each release on main has an entry in the release notes", () => {
+  const log = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+  for (const pr of [1, 4, 6, 8, 12, 17, 24]) assert.match(log, new RegExp(`pull/${pr}\\)`), `release #${pr}`);
+});
+
+test("both issue forms tell contributors their suggestion is shared under CC BY 4.0", () => {
+  for (const file of ["suggest.yml", "request-node.yml"]) {
+    const text = fs.readFileSync(path.join(root, ".github/ISSUE_TEMPLATE", file), "utf8");
+    assert.match(text, /CC BY 4\.0/, file);
+  }
+});

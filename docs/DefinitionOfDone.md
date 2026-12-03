@@ -30,6 +30,7 @@ Re-read your own diff against this list and fix what it shows:
 - Does every claim in a comment or doc have a test or a source behind it?
 - Does any new code path reach the paid model without passing every guard first?
 - Does any new JSON field have a validator rule?
+- For a release PR (`staging` → `main`): does `CHANGELOG.md` have its entry, in plain words for visitors, linking the release PR?
 
 ## 5. Review
 

@@ -93,6 +93,12 @@ main{max-width:1400px;margin:0 auto;padding:12px 32px 8px}
 .badge.tech{background:#dfe9f5}
 .copy{margin-top:14px;font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
 footer{max-width:1400px;margin:0 auto;padding:0 32px 36px;color:var(--muted);font-size:13px}
+footer p{margin:0 0 8px}
+footer a{color:inherit}
+.terms{margin:0 0 8px}
+.terms summary{cursor:pointer;width:max-content}
+.terms ul{margin:6px 0 0;padding-left:18px;max-width:72ch}
+.terms li{margin-bottom:4px}
 /* Your own nodes: kept in this browser only */
 .pill.local rect{fill:var(--mine);stroke-dasharray:2 2}
 .node.local{background:var(--mine)}
@@ -137,7 +143,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <body>
 <div class="top">
   <h1>Leadership & Organization Lineage</h1>
-  <p class="sub">Time runs left to right. Lanes are paradigms. Solid lines show direct inheritance, dashed lines loose inspiration, and red dotted lines a reaction against. Click a line type in the legend to show or hide it, and open Lenses to pick lanes, eras, bridge works or tech threads. Scroll inside the map: the years and paradigm lanes stay in place. Click any node for its reading, taglines, and lineage.</p>
+  <p class="sub">Time runs left to right. Lanes are paradigms. Solid lines show direct inheritance, dashed lines loose inspiration, and red dotted lines a reaction against. Click a line type in the legend to show or hide it, and open Lenses to pick lanes, eras, bridge works or tech threads. Scroll inside the map: the years and paradigm lanes stay in place. Click any node for its reading, taglines, and lineage; click it again or press Esc to deselect it.</p>
   <div class="toolbar">
     <div class="controls">
       <button class="tog" id="vTimeline" aria-pressed="true">Timeline</button>
@@ -191,11 +197,22 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 </main>
 
 <section id="detail" aria-live="polite">
-  <div class="panel" id="panel"><p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p></div>
+  <div class="panel" id="panel" tabindex="-1"><p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p></div>
 </section>
 
 <footer>
-  Dates, start years, and lineage links are from memory and are simplified; several are contested. Verify against primary sources before workshop use.
+  <p>Dates, start years, and lineage links are simplified, and several are contested. Verify against primary sources before workshop use.</p>
+  <details class="terms">
+    <summary>Terms</summary>
+    <ul>
+      <li>This map is provided as is, without warranty of any kind. It is a learning aid, not professional advice.</li>
+      <li>"Ask the map" answers are AI-generated and can be wrong. Your question is sent to Anthropic's API to answer it, so leave out personal details.</li>
+      <li>Nodes you make with "+ Add your node" stay in this browser only. They are not sent anywhere unless you choose to propose one.</li>
+      <li>Suggestions and requests are published as GitHub issues. By sending one, you agree it can be used on the map under CC BY 4.0.</li>
+      <li>The cited books and papers belong to their authors and publishers.</li>
+    </ul>
+  </details>
+  <p class="footlinks"><a href="https://github.com/kirschilan/dr-agile-leadership-lineage/blob/main/CHANGELOG.md">Release notes</a> · Code: <a href="https://github.com/kirschilan/dr-agile-leadership-lineage/blob/main/LICENSE">MIT License</a> · Content: <a href="https://github.com/kirschilan/dr-agile-leadership-lineage/blob/main/LICENSE-content.md">CC BY 4.0</a> · © 2026 kirschilan</p>
 </footer>
 
 <dialog id="askDlg" aria-labelledby="askTitle">
@@ -301,6 +318,7 @@ rebuildData();
 const EDGE_LABEL = MapLib.EDGE_LABEL;
 const state = {view:"timeline", lens:false, q:"", sel:null, links:["inh","loo","rea"],
   lanes:[], bands:[], bridge:false, mine:true, hide:false,  // the Lenses panel
+  fade:false,  // fade lines not touching the selected node; on when a node is clicked, off when a trace stops
   trace:null, traceSet:null};  // trace: {id, depth} while tracing a lineage; traceSet: its node ids
 const panel = document.getElementById("panel");
 const svg = document.getElementById("timeline");
@@ -325,9 +343,10 @@ function computeTrace(){
 }
 // focusId: the panel control the visitor used. The panel is rebuilt, so focus moves to its replacement.
 function setTrace(t, focusId){
+  if (!t && state.trace) state.fade = false;  // after a trace, give back the whole map at full strength
   state.trace = t;
   render();
-  if (state.sel && visible(byId[state.sel])) select(state.sel);
+  if (state.sel && visible(byId[state.sel])) select(state.sel, true);
   const el = focusId && document.getElementById(focusId);
   if (el) el.focus();
 }
@@ -433,7 +452,7 @@ function drawTimeline(){
     const t = el("text", {x:p.x + 12, y:p.y + p.h/2 + 4}, g);
     t.textContent = n.name.length > 27 ? n.name.slice(0, 26) + "…" : n.name;
     const tt = el("title", {}, g); tt.textContent = `${n.name} · ${n.era}` + (n.local ? " · your node" : "");
-    g.addEventListener("click", () => select(n.id));
+    g.addEventListener("click", () => toggleSelect(n.id));
     if (!matches(n)) g.classList.add("dim");
   });
 
@@ -445,7 +464,7 @@ function applyEdgeFocus(){
     const a = p.dataset.a, b = p.dataset.b;
     const hot = state.sel && (a === state.sel || b === state.sel);
     p.classList.toggle("hot", !!hot);
-    p.classList.toggle("faint", !!state.sel && !state.trace && !hot);  // a traced lineage stays fully drawn
+    p.classList.toggle("faint", !!state.sel && state.fade && !state.trace && !hot);  // a traced lineage stays fully drawn
   });
   svg.querySelectorAll(".pill").forEach(g => g.classList.toggle("sel", g.dataset.id === state.sel));
 }
@@ -470,7 +489,7 @@ function buildCards(){
         s3.textContent = [n.bridge ? "bridge work" : "", n.tech ? "tech" : "", n.local ? "your node" : ""].filter(Boolean).join(" · ");
         btn.appendChild(s3);
       }
-      btn.addEventListener("click", () => select(n.id));
+      btn.addEventListener("click", () => toggleSelect(n.id));
       col.appendChild(btn);
     });
     cardsEl.appendChild(col);
@@ -501,8 +520,32 @@ function relList(title, ids){
   return wrapEl;
 }
 
-function select(id){
+const EMPTY_PANEL = "<p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p>";
+// Clicking the selected node again, or Esc, deselects it: the panel empties and every line is drawn at full strength.
+function toggleSelect(id){ if (state.sel === id) deselect(); else select(id); }
+function deselect(){
+  if (!state.sel) return;
+  const id = state.sel, hadFocus = panel.contains(document.activeElement) || cardsEl.contains(document.activeElement);
+  state.sel = null; state.fade = false;
+  panel.innerHTML = EMPTY_PANEL;
+  applyEdgeFocus(); refreshCards();  // both views, so switching later shows no stale selection
+  if (!hadFocus) return;
+  // Keep the keyboard nearby: the node's card in Cards view, else the (now empty) panel.
+  const card = state.view === "cards" && cardsEl.querySelector(`.node[data-id="${id}"]`);
+  (card || panel).focus();
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || e.defaultPrevented || !state.sel) return;
+  if (document.querySelector("dialog[open]")) return;            // the dialog closes itself
+  if (!document.getElementById("lenses").hidden) return;         // Esc closes Lenses first
+  if (e.target.closest && e.target.closest("input, textarea, select")) return;  // e.g. Esc clears the search box
+  deselect();
+});
+// rebuild: redraw the panel of the node already selected (after a filter or trace change),
+// as opposed to a visitor picking a node, which also fades the other lines.
+function select(id, rebuild){
   state.sel = id;
+  if (!rebuild) state.fade = true;
   const n = byId[id];
   if (state.view === "timeline") {
     applyEdgeFocus();
@@ -636,7 +679,7 @@ function afterMineChanged(selectId){
   // A node just added outside the traced lineage would open hidden; stop tracing so it shows.
   if (selectId && state.traceSet && !state.traceSet.has(selectId)) { state.trace = null; render(); }
   if (selectId) select(selectId);
-  else panel.innerHTML = "<p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p>";
+  else panel.innerHTML = EMPTY_PANEL;
 }
 
 function setView(v){
@@ -672,7 +715,7 @@ function readHash(){
 }
 window.addEventListener("hashchange", () => {
   setView(readHash().view);
-  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel);
+  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel, true);
 });
 document.querySelectorAll(".lgd").forEach(b => b.addEventListener("click", () => {
   const t = b.dataset.link, on = !state.links.includes(t);
@@ -685,7 +728,7 @@ document.getElementById("vCards").addEventListener("click", () => setView("cards
 // Every control changes `state`, then refresh() redraws; render() keeps the controls and chips in step.
 function refresh(){
   render();
-  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel);
+  if (state.sel && byId[state.sel] && visible(byId[state.sel])) select(state.sel, true);
 }
 const toggleIn = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v);
 const lensBtn = (label, onClick, dot) => {
@@ -747,10 +790,11 @@ function showLenses(on){
 }
 const closeLenses = () => { showLenses(false); openLenses.focus(); };
 openLenses.addEventListener("click", () => showLenses(lensesEl.hidden));
-lensesEl.addEventListener("keydown", e => { if (e.key === "Escape") closeLenses(); });
+// Esc closes the topmost layer: an open dialog, then Lenses (wherever focus is), then the selected node.
 document.addEventListener("keydown", e => {
+  // An open dialog sits on top of the (non-modal, desktop) Lenses panel, so it takes Esc first.
+  if (e.key === "Escape" && !lensesEl.hidden && !document.querySelector("dialog[open]")) { e.preventDefault(); closeLenses(); return; }
   if (!sheetOpen) return;
-  if (e.key === "Escape" && !lensesEl.contains(e.target)) { closeLenses(); return; }
   if (e.key !== "Tab") return;
   const items = [...lensesEl.querySelectorAll("button")].filter(b => b.offsetParent !== null);
   const first = items[0], last = items[items.length - 1];
@@ -768,7 +812,7 @@ function applyFilters(g){
   state.lens = !!g.tech; state.links = g.links.slice(); state.q = g.q || "";
   state.lanes = g.lanes.slice(); state.bands = g.bands.slice();
   state.bridge = !!g.bridge; state.mine = g.mine !== false;
-  if (!g.tracing) state.trace = null;
+  if (!g.tracing && state.trace) { state.trace = null; state.fade = false; }
   refresh();
 }
 const pressed = (b, on) => b.setAttribute("aria-pressed", String(!!on));

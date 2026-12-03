@@ -1,0 +1,47 @@
+# Release notes
+
+Each release merges `staging` into `main` and goes live on https://dr-agile-leadership-lineage.vercel.app/. The newest is first. Each entry links its release pull request, which lists the changes in detail.
+
+## 2026-12-03: Terms and licenses, deselect, trace fix ([#29](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/29))
+
+- Terms, release notes and licenses: the footer now has a Terms section (accuracy, no warranty, how "Ask the map" and "+ Add your node" handle your input). The code is under the MIT License and the content under CC BY 4.0. The issue forms say that suggestions are shared under CC BY 4.0.
+- Ending a trace brings the lineage links back to full strength.
+- Click a selected node again, or press Esc, to deselect it.
+
+## 2026-12-03: Suggest to the map, and map filters ([#24](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/24))
+
+- "Suggest to the map": a short form for proposing a node, a work, a link or a correction (#14).
+- Map filters (#19):
+  - Link types can be turned on and off, with a live count of nodes and links shown.
+  - "Trace this lineage" (1 step, 2 steps or all).
+  - A Lenses panel: lanes, eras, bridge works only, my nodes, tech threads, and Dim or Hide.
+  - Removable filter chips.
+- The view is kept in the URL, so it can be shared. On phones, Lenses opens as a bottom sheet.
+
+## 2026-12-03: Rugby node and two-way links ([#17](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/17))
+
+- New node: the "rugby" approach to product development (Takeuchi & Nonaka, 1986), linked to Scrum and SECI.
+- "+ Add your node" can link to later nodes as well as earlier ones.
+
+## 2026-12-03: Source check and stricter answers ([#12](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/12))
+
+- Every node's start year and citation was checked against sources. Follett, Lewin, SECI and Sociocracy were corrected.
+- Better checks in the question-box eval (a test run by hand, not on the live site) for answers that cite node ids or lineage links the map doesn't have. The live question box is unchanged: its answers are not checked against the map, and a hand check found such made-up links are rare.
+
+## 2026-12-02: Revised question-box instructions ([#8](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/8))
+
+- Answers are plain text, under 200 words, and cite only map nodes.
+
+## 2026-12-02: Fix empty answers ([#6](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/6))
+
+- The question box no longer returns empty answers. Answers that are cut short are labelled.
+
+## 2026-12-02: Ask the map and Add your node ([#4](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/4))
+
+- "Ask the map": questions answered from the map by an AI model, behind a bot check and a spending cap.
+- "+ Add your node": add your own nodes to the map. They are kept in your browser only.
+
+## 2026-12-02: First release ([#1](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/1))
+
+- Fixed the empty map on the deployed site.
+- First pass on start years and citations. Scrum and the Agile Manifesto became separate nodes.
