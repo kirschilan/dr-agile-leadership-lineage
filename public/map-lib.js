@@ -299,6 +299,12 @@
     };
   }
 
+  // Cards draws no lines, so links are counted only on the timeline.
+  function countLabel(c, view) {
+    const nodesPart = `Showing ${c.nodes} of ${c.totalNodes} nodes`;
+    return view === "timeline" ? `${nodesPart} · ${c.links} of ${c.totalLinks} links` : nodesPart;
+  }
+
   // Timeline span in whole decades: 1900–2020 by default, widened to fit any node.
   function yearRange(nodes) {
     const ys = nodes.map(n => n.y).filter(Number.isFinite);
@@ -310,7 +316,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, edgeShown, viewCounts,
+    nodeVisible, nodeMatches, edgeShown, viewCounts, countLabel,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

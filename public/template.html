@@ -290,8 +290,7 @@ function matches(n){ return MapLib.nodeMatches(n, filters()); }
 function edgeVisible(e){ return visible(byId[e[0]]) && visible(byId[e[1]]) && state.links.includes(e[2]); }
 function updateCount(){
   const c = MapLib.viewCounts(NODES, EDGES.map(([from, to, type]) => ({from, to, type})), filters());
-  document.getElementById("vcount").textContent =
-    `Showing ${c.nodes} of ${c.totalNodes} nodes · ${c.links} of ${c.totalLinks} links`;
+  document.getElementById("vcount").textContent = MapLib.countLabel(c, state.view);
 }
 
 const PX = 26, X0 = 20, PW = 200, PH = 30, ROW = 40, PAD = 14, AXIS = 40;

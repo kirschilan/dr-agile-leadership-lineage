@@ -454,3 +454,9 @@ test("search matches name, era and taglines, ignoring case", () => {
   assert.ok(!lib.nodeMatches(scrum, { q: "zzzz" }));
   assert.ok(lib.nodeMatches(scrum, {}));
 });
+
+test("the count mentions links only on the timeline, since Cards draws no lines (Codex review of PR #20)", () => {
+  const c = { nodes: 38, totalNodes: 42, links: 48, totalLinks: 59 };
+  assert.equal(lib.countLabel(c, "timeline"), "Showing 38 of 42 nodes · 48 of 59 links");
+  assert.equal(lib.countLabel(c, "cards"), "Showing 38 of 42 nodes");
+});
