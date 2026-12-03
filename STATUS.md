@@ -32,7 +32,7 @@ The planning happened in a long chat. This section carries the decisions across.
 
 ## Current state
 
-- Data: 42 nodes and 59 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
+- Data: 47 nodes and 61 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
 - Tests: 163 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
@@ -140,3 +140,4 @@ The published artifact still shows the old links until it's retired.
   - Filtered-out nodes: Dim or Hide. Hide also collapses unpicked lanes; search always dims.
 
   Active filters appear as removable chips under the legend, with Clear all, and the trace chip moved into that row. Decision: dim or hide is a display setting, not a filter, so Clear all keeps it. Logic is in `MapLib` (`lanesOnView`, `activeFilters`, `clearFilter`, `clearAll`, `BANDS`) with 10 new tests; the lane filter moved from `p` to `lanes` (the one phase-1 test updated). Checked in a headless browser at desktop and phone width, including keyboard focus after removing a chip.
+- 2026-12-03: PR 3 of the plan (#26), structure B (existing lanes, no new lane): new nodes `appraisal` (1957, humanistic), `freedom` (2009, practice) and `alliance` (2013, practice), each in tension with `taylor`. *No Rules Rules* moved off `holacracy` (it describes Netflix, not holacracy), which leaves `holacracy` with no works. Link: `drucker → appraisal` (`loo`: McGregor 1957 bases appraisal on goals the employee helps set, the MBO idea; secondary sources only). `deming → appraisal` was dropped after review of PR #34: Deming's appraisal critique came after McGregor's 1957 paper and reached the thread only through Coens & Jenkins (2000), and works can't carry links, so the era line says "later Deming via Coens & Jenkins" instead.
