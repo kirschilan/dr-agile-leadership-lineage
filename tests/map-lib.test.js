@@ -407,3 +407,56 @@ test("the full Add flow opens request-node.yml with all of its required fields f
     if (q.get(f.id)) assert.ok(f.options.includes(q.get(f.id)), `"${q.get(f.id)}" is not an option of ${f.id}`);
   }
 });
+
+// ── Map filters, phase 1 (issue #19): link types and the shown count ────────
+
+const ALL_LINKS = ["inh", "loo", "rea"];
+const techIds = new Set(nodes.filter(n => n.tech).map(n => n.id));
+const nonTechEdges = edges.filter(e => !techIds.has(e.from) && !techIds.has(e.to));
+
+test("with every link type on and the tech lens on, every node and link is shown", () => {
+  const c = lib.viewCounts(nodes, edges, { tech: true, links: ALL_LINKS });
+  assert.deepEqual(c, { nodes: nodes.length, totalNodes: nodes.length, links: edges.length, totalLinks: edges.length });
+});
+
+test("with the tech lens off, tech nodes and their links are not shown", () => {
+  const c = lib.viewCounts(nodes, edges, { tech: false, links: ALL_LINKS });
+  assert.equal(c.nodes, nodes.length - techIds.size);
+  assert.equal(c.links, nonTechEdges.length);
+});
+
+test("turning off 'loosely inspired by' drops exactly those links", () => {
+  const f = { tech: true, links: ["inh", "rea"] };
+  const shown = edges.filter(e => lib.edgeShown(e, nodes, f));
+  assert.equal(shown.length, edges.length - edges.filter(e => e.type === "loo").length);
+  assert.ok(shown.every(e => e.type !== "loo"));
+  assert.equal(lib.viewCounts(nodes, edges, f).nodes, nodes.length, "nodes stay on the map");
+});
+
+test("with no link types on, no links are shown", () => {
+  assert.equal(lib.viewCounts(nodes, edges, { tech: true, links: [] }).links, 0);
+});
+
+test("search and lane count only matching nodes; links are counted by what is drawn", () => {
+  const f = { tech: true, links: ALL_LINKS, q: "scrum" };
+  const c = lib.viewCounts(nodes, edges, f);
+  assert.equal(c.nodes, nodes.filter(n => lib.nodeMatches(n, f)).length);
+  assert.ok(c.nodes >= 1 && c.nodes < nodes.length);
+  assert.equal(c.links, edges.length);
+  const lane = lib.viewCounts(nodes, edges, { tech: true, links: ALL_LINKS, p: "psychodynamic" });
+  assert.equal(lane.nodes, nodes.filter(n => n.p === "psychodynamic").length);
+});
+
+test("search matches name, era and taglines, ignoring case", () => {
+  const scrum = nodes.find(n => n.id === "scrum");
+  assert.ok(lib.nodeMatches(scrum, { q: "SCHWABER" }));
+  assert.ok(lib.nodeMatches(scrum, { q: "sprints" }));
+  assert.ok(!lib.nodeMatches(scrum, { q: "zzzz" }));
+  assert.ok(lib.nodeMatches(scrum, {}));
+});
+
+test("the count mentions links only on the timeline, since Cards draws no lines (Codex review of PR #20)", () => {
+  const c = { nodes: 38, totalNodes: 42, links: 48, totalLinks: 59 };
+  assert.equal(lib.countLabel(c, "timeline"), "Showing 38 of 42 nodes · 48 of 59 links");
+  assert.equal(lib.countLabel(c, "cards"), "Showing 38 of 42 nodes");
+});
