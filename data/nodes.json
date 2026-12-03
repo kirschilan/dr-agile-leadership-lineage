@@ -294,5 +294,20 @@
    "tags":["Speculate, collaborate, learn.","Projects as complex adaptive systems."],
    "start":"Highsmith, Adaptive Software Development (Dorset House, 1999)",
    "change":"Plans become speculation; teams steer by short learning cycles instead of following a fixed plan.",
-   "tension":["taylor"],"works":[{"t":"Highsmith, Agile Software Development Ecosystems (2002)","k":"theory","tech":true}]}
+   "tension":["taylor"],"works":[{"t":"Highsmith, Agile Software Development Ecosystems (2002)","k":"theory","tech":true}]},
+  {"id":"scaled-agile","y":2007,"band":"modern","p":"practice","tech":true,"name":"Scaled Agile Framework (SAFe)","era":"2007– · Dean Leffingwell",
+   "tags":["Agile teams inside a planned enterprise structure.","Align many teams on one release train."],
+   "start":"Leffingwell, Scaling Software Agility (2007); published as the Scaled Agile Framework from 2011",
+   "change":"Large organizations keep portfolio and program layers, and coordinate many agile teams through shared planning cadences.",
+   "tension":["large-scale-scrum"],"works":[{"t":"Leffingwell, Agile Software Requirements (2011)","k":"applied","tech":true}]},
+  {"id":"large-scale-scrum","y":2008,"band":"modern","p":"practice","tech":true,"name":"Large-Scale Scrum (LeSS)","era":"2008 · Craig Larman, Bas Vodde",
+   "tags":["Scale Scrum by removing layers, not adding them.","One product, one backlog, many teams."],
+   "start":"Larman & Vodde, Scaling Lean & Agile Development (Addison-Wesley, December 2008)",
+   "change":"Many teams share one product backlog and owner; roles, handoffs and coordination layers are removed rather than added.",
+   "tension":["taylor","scaled-agile"],"works":[{"t":"Larman & Vodde, Practices for Scaling Lean & Agile Development (2010)","k":"applied","tech":true},{"t":"Larman & Vodde, Large-Scale Scrum: More with LeSS (2016)","k":"applied","tech":true}]},
+  {"id":"m30","y":2010,"band":"modern","p":"systems","tech":true,"name":"Management 3.0","era":"2010 · Jurgen Appelo",
+   "tags":["Manage the system, not the people.","Teams as complex adaptive systems."],
+   "start":"Appelo, Management 3.0: Leading Agile Developers, Developing Agile Leaders (Addison-Wesley, December 2010)",
+   "change":"Managers energize people, empower teams and grow structure, treating the organization as a complex system rather than a machine.",
+   "tension":["taylor"],"works":[{"t":"Appelo, Managing for Happiness (2016)","k":"applied","tech":true}]}
 ]
