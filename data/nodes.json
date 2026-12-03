@@ -35,6 +35,12 @@
    "change":"Consultants work on how the group operates in real time, not only on its agenda.",
    "tension":["diagnostic"],"works":[]},
 
+  {"id":"maslow","y":1943,"band":"roots","p":"humanistic","name":"Hierarchy of needs","era":"1943 · Abraham Maslow",
+   "tags":["A met need stops motivating.","Growth needs come after security."],
+   "start":"Maslow, A Theory of Human Motivation (Psychological Review, 1943)",
+   "change":"Motivation is seen as a ladder of needs, which lets management ask which needs work can meet.",
+   "tension":["taylor"],"works":[{"t":"Maslow, Motivation and Personality (1954)","k":"theory"},{"t":"Maslow, Eupsychian Management (1965)","k":"applied"}]},
+
   {"id":"herzberg","y":1959,"band":"verticals","p":"humanistic","name":"Two-factor theory","era":"1959 · Frederick Herzberg",
    "tags":["Pay prevents dissatisfaction; growth motivates.","Hygiene factors versus motivators."],
    "start":"Herzberg, The Motivation to Work (1959)",
@@ -46,6 +52,12 @@
    "start":"McGregor, The Human Side of Enterprise (1960)",
    "change":"Managers' beliefs about people shape structure, policy and leadership style.",
    "tension":["taylor"],"works":[{"t":"Sheridan, Joy Inc. (2013)","k":"applied"}]},
+
+  {"id":"sdt","y":1971,"band":"verticals","p":"humanistic","name":"Self-determination theory","era":"1971–85 · Edward Deci & Richard Ryan",
+   "tags":["Rewards can crowd out interest.","Autonomy, competence, relatedness."],
+   "start":"Deci, Effects of Externally Mediated Rewards on Intrinsic Motivation (Journal of Personality and Social Psychology, 1971); named in Deci & Ryan, Intrinsic Motivation and Self-Determination in Human Behavior (1985)",
+   "change":"Managers support autonomy instead of relying on contingent rewards and control.",
+   "tension":["taylor"],"works":[{"t":"Deci & Ryan, Intrinsic Motivation and Self-Determination in Human Behavior (1985)","k":"theory"},{"t":"Kohn, Punished by Rewards (1993)","k":"applied"},{"t":"Pink, Drive (2009)","k":"applied"}]},
 
   {"id":"argyris","y":1957,"band":"verticals","p":"systems","name":"Maturity–immaturity","era":"1957 · Chris Argyris",
    "tags":["Rigid structure keeps adults immature.","Diagnose espoused theory against theory-in-use."],

@@ -4,6 +4,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- New nodes: **Hierarchy of needs** (Maslow, 1943), which McGregor's Theory Y builds on, and **Self-determination theory** (Deci 1971; Deci & Ryan 1985), with *Drive* (Pink, 2009) and *Punished by Rewards* (Kohn, 1993) as works (#27).
 - "Suggest to the map" and the issue forms: a work can now be a book, article, paper, talk or case, and the Source field asks where it appeared (publisher, magazine or journal).
 - "Ask the map" on a preview or any other non-official URL now says it only works on the official site, links there with your view kept, and disables asking. Before, the bot check failed there with "Unable to connect".
 
