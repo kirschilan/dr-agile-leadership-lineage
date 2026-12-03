@@ -227,6 +227,12 @@
    "change":"Distributed authority and peer-based decisions, supported by a shared sense of purpose.",
    "tension":["taylor"],"works":[{"t":"Logan, King & Fischer-Wright, Tribal Leadership (2008)","k":"applied"}]},
 
+  {"id":"rugby","y":1986,"band":"modern","p":"practice","name":"Rugby approach to product development","era":"1986 · Takeuchi & Nonaka",
+   "tags":["Rugby, not relay race.","Overlapping phases, self-organizing teams.","Learning happens inside the project."],
+   "start":"Takeuchi & Nonaka, The New New Product Development Game (Harvard Business Review, Jan–Feb 1986)",
+   "change":"Product teams work through overlapping phases with built-in feedback, instead of handing work down a sequence of specialist stages.",
+   "tension":["taylor"],"works":[]},
+
   {"id":"scrum","y":1995,"band":"modern","p":"practice","name":"Scrum","era":"1995 · Schwaber, Sutherland",
    "tags":["Inspect and adapt in short sprints.","A small cross-functional team owns the work."],
    "start":"Schwaber, SCRUM Development Process (OOPSLA workshop, 1995)",
