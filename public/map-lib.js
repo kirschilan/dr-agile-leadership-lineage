@@ -169,6 +169,13 @@
     return out;
   }
 
+  // Removes a visitor's own node and every link to or from it, in one state update,
+  // so no saved edge is left pointing at a node that is gone.
+  function removeLocal(entries, id) {
+    return entries.filter(m => m.node.id !== id)
+      .map(m => ({ node: m.node, edges: m.edges.filter(e => e.from !== id && e.to !== id) }));
+  }
+
   function saveLocal(storage, entries) {
     try { storage.setItem(STORAGE_KEY, JSON.stringify(entries)); return true; } catch { return false; }
   }
@@ -212,6 +219,6 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY,
-    yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, answerSegments
+    yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

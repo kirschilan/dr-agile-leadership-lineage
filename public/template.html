@@ -514,8 +514,7 @@ function select(id){
     remove.textContent = "Remove from my map";
     remove.addEventListener("click", () => {
       if (!confirm(`Remove "${n.name}" from your map? This can't be undone.`)) return;
-      mine = mine.filter(m => m.node.id !== n.id)
-        .map(m => ({node: m.node, edges: m.edges.filter(e => e.from !== n.id)}));
+      mine = MapLib.removeLocal(mine, n.id);
       MapLib.saveLocal(store || noStore, mine);
       afterMineChanged(null);
     });

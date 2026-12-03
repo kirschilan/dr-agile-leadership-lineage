@@ -238,3 +238,16 @@ test("a saved node keeps its outgoing links; links to nodes that are gone are dr
   const back = lib.loadLocal(s, nodes);
   assert.deepEqual(back[0].edges, [{ from: r.node.id, to: "scrum", type: "inh" }]);
 });
+
+test("removing a local node also removes every link to or from it (Codex review of PR #16)", () => {
+  // Add B, then an earlier A with B as its successor; removing B must not leave A -> B behind.
+  const b = lib.draftToNode(draft({ name: "Later idea", year: "2015" }), nodes);
+  const a = lib.draftToNode(draft({ name: "Earlier idea", year: "2010",
+    links: [{ from: "senge", type: "loo" }, { from: b.node.id, type: "inh", dir: "out" }] }), [...nodes, b.node]);
+  const mine = [{ node: b.node, edges: b.edges }, { node: a.node, edges: a.edges }];
+  const left = lib.removeLocal(mine, b.node.id);
+  assert.deepEqual(left.map(m => m.node.id), [a.node.id]);
+  assert.deepEqual(left[0].edges, [{ from: "senge", to: a.node.id, type: "loo" }]);
+  const nowKnown = new Set([...nodes, ...left.map(m => m.node)].map(n => n.id));
+  assert.ok(left.flatMap(m => m.edges).every(e => nowKnown.has(e.from) && nowKnown.has(e.to)));
+});
