@@ -447,6 +447,15 @@
   }
 
   // Timeline span in whole decades: 1900–2020 by default, widened to fit any node.
+  // The timeline's span for the current view. When Hide mode or a trace narrows the map,
+  // it fits the decades still shown, so they don't sit far off screen; otherwise the full axis.
+  function viewRange(nodes, f) {
+    const narrowed = !!f.trace || (!!f.hide && (list(f.lanes).length > 0 || list(f.bands).length > 0 || !!f.bridge));
+    const ys = narrowed ? nodes.filter(n => nodeVisible(n, f)).map(n => n.y).filter(Number.isFinite) : [];
+    if (!ys.length) return yearRange(nodes);
+    const min = Math.floor(Math.min(...ys) / 10) * 10;
+    return { min, max: Math.max(min + 10, Math.ceil(Math.max(...ys) / 10) * 10) };
+  }
   function yearRange(nodes) {
     const ys = nodes.map(n => n.y).filter(Number.isFinite);
     return {
@@ -457,7 +466,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

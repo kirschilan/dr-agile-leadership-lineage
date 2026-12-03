@@ -675,3 +675,15 @@ test("search is capped by characters, never splitting an emoji, and the cap is t
   assert.equal(lib.filtersFromHash(lib.filtersToHash({ ...defaultView, q: lib.capQuery(long) }), hashKnown).q, lib.capQuery(long),
     "a capped live query reopens as the same query");
 });
+
+test("when Hide or a trace narrows the map, the timeline spans only the decades still shown (phone report, PR #23)", () => {
+  // Psychodynamic alone in Hide mode: Bion (1961) and Heifetz (1994), not 1900–2020.
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ tech: false, lanes: ["psychodynamic"], hide: true })), { min: 1960, max: 2000 });
+  const scrumOnly = lib.viewRange(nodes, lensBase({ trace: new Set(["scrum"]) }));
+  assert.deepEqual(scrumOnly, { min: 1990, max: 2000 }, "a single year still gets one decade");
+  // Without narrowing (dim mode, or nothing picked) the full 1900–2020 axis stays.
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ lanes: ["psychodynamic"] })), { min: 1900, max: 2020 });
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ hide: true })), { min: 1900, max: 2020 });
+  // Nothing left on view: fall back to the full axis rather than an empty one.
+  assert.deepEqual(lib.viewRange(nodes, lensBase({ trace: new Set(["no-such-node"]) })), { min: 1900, max: 2020 });
+});
