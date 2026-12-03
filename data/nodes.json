@@ -129,7 +129,7 @@
    "tags":["Programmers are people first.","Team and workplace conditions shape code quality."],
    "start":"Weinberg, The Psychology of Computer Programming (1971)",
    "change":"Team and workplace conditions are treated as engineering variables, not personal traits.",
-   "tension":["taylor"],"works":[{"t":"Weinberg, The Psychology of Computer Programming (1971)","k":"theory","tech":true},{"t":"DeMarco & Lister, Peopleware (1987)","k":"applied","tech":true}]},
+   "tension":["taylor"],"works":[{"t":"Weinberg, The Psychology of Computer Programming (1971)","k":"theory","tech":true},{"t":"Brooks, The Mythical Man-Month (1975)","k":"theory","tech":true},{"t":"DeMarco & Lister, Peopleware (1987)","k":"applied","tech":true}]},
 
   {"id":"senge","y":1990,"band":"bridges","p":"systems","bridge":true,"name":"Learning organization","era":"1990 · Peter Senge",
    "tags":["Systems thinking is the fifth discipline.","Build shared vision and mental models."],
@@ -165,7 +165,7 @@
    "tags":["Short cycles, constant feedback, courage.","Test-first design and pair work."],
    "start":"Beck, Extreme Programming Explained (1999)",
    "change":"Engineering practices (tests, pairing, small releases) carry the agile values into code.",
-   "tension":["taylor"],"works":[{"t":"Beck, Extreme Programming Explained (1999)","k":"applied","tech":true}]},
+   "tension":["taylor"],"works":[{"t":"Beck, Extreme Programming Explained (1999)","k":"applied","tech":true},{"t":"Beck & Andres, Extreme Programming Explained, 2nd edition (2004)","k":"applied","tech":true}]},
 
   {"id":"toc","y":1984,"band":"bridges","p":"systems","bridge":true,"name":"Theory of constraints","era":"1984 · Eliyahu Goldratt",
    "tags":["Find the one constraint that governs throughput.","Improve the bottleneck before anything else."],
@@ -189,7 +189,7 @@
    "tags":["Eliminate waste in software.","Defer commitment; amplify learning."],
    "start":"Poppendieck & Poppendieck, Lean Software Development (2003)",
    "change":"Lean principles become a software-specific set of practices and metrics.",
-   "tension":["taylor"],"works":[{"t":"Poppendieck & Poppendieck, Lean Software Development (2003)","k":"applied","tech":true}]},
+   "tension":["taylor"],"works":[{"t":"Poppendieck & Poppendieck, Lean Software Development (2003)","k":"applied","tech":true},{"t":"Poppendieck & Poppendieck, Implementing Lean Software Development (2006)","k":"applied","tech":true},{"t":"Poppendieck & Poppendieck, Leading Lean Software Development (2010)","k":"applied","tech":true}]},
 
   {"id":"owen","y":1985,"band":"modern","p":"dialogic","name":"Open Space Technology","era":"1985 · Harrison Owen",
    "tags":["The people who show up are the right people.","Leave when you have nothing left to contribute."],
@@ -255,7 +255,7 @@
    "tags":["Inspect and adapt in short sprints.","A small cross-functional team owns the work."],
    "start":"Schwaber, SCRUM Development Process (OOPSLA workshop, 1995)",
    "change":"Short, fixed-length cycles with a self-organizing team replace phase-gated project plans.",
-   "tension":["taylor"],"works":[{"t":"Schwaber & Beedle, Agile Software Development with Scrum (2001)","k":"applied"},{"t":"Schwaber & Sutherland, The Scrum Guide (2010)","k":"applied"}]},
+   "tension":["taylor"],"works":[{"t":"Schwaber & Beedle, Agile Software Development with Scrum (2001)","k":"applied"},{"t":"Schwaber, Agile Project Management with Scrum (2004)","k":"applied"},{"t":"Schwaber & Sutherland, The Scrum Guide (2010)","k":"applied"},{"t":"Sutherland, Scrum: The Art of Doing Twice the Work in Half the Time (2014)","k":"applied"}]},
 
   {"id":"agile","y":2001,"band":"modern","p":"practice","name":"Agile Manifesto","era":"2001 · Beck, Schwaber, Sutherland et al.",
    "tags":["Respond to change over following a plan.","Value people and working results over process and paperwork."],
@@ -279,5 +279,20 @@
    "tags":["Loyalty for a mission, not for life.","Help people grow, even out the door."],
    "start":"Hoffman, Casnocha & Yeh, Tours of Duty: The New Employer-Employee Compact (Harvard Business Review, June 2013)",
    "change":"Employer and employee agree on a defined mission and what each gains, and keep the relationship after people leave.",
-   "tension":["taylor"],"works":[{"t":"Hoffman, Casnocha & Yeh, The Alliance (2014)","k":"applied"}]}
+   "tension":["taylor"],"works":[{"t":"Hoffman, Casnocha & Yeh, The Alliance (2014)","k":"applied"}]},
+  {"id":"conway","y":1968,"band":"verticals","p":"systems","tech":true,"name":"Conway's law","era":"1968 · Melvin Conway",
+   "tags":["Systems mirror the teams that build them.","Design the org to get the architecture you want."],
+   "start":"Conway, How Do Committees Invent? (Datamation, April 1968)",
+   "change":"Team boundaries and communication paths are designed on purpose, because they shape the software.",
+   "tension":["taylor"],"works":[{"t":"Skelton & Pais, Team Topologies (2019)","k":"applied","tech":true}]},
+  {"id":"crystal","y":1991,"band":"modern","p":"practice","tech":true,"name":"Crystal methods","era":"1991– · Alistair Cockburn",
+   "tags":["People and talk matter more than process.","Fit the method to team size and risk."],
+   "start":"Cockburn's methodology work for the IBM Consulting Group (from 1991), later named Crystal",
+   "change":"Teams tune a light method to their size and criticality, relying on close communication and reflection.",
+   "tension":["taylor"],"works":[{"t":"Cockburn, Agile Software Development (2001)","k":"theory","tech":true},{"t":"Cockburn, Crystal Clear (2004)","k":"applied","tech":true}]},
+  {"id":"asd","y":1999,"band":"bridges","p":"systems","bridge":true,"tech":true,"name":"Adaptive software development","era":"1999 · Jim Highsmith",
+   "tags":["Speculate, collaborate, learn.","Projects as complex adaptive systems."],
+   "start":"Highsmith, Adaptive Software Development (Dorset House, 1999)",
+   "change":"Plans become speculation; teams steer by short learning cycles instead of following a fixed plan.",
+   "tension":["taylor"],"works":[{"t":"Highsmith, Agile Software Development Ecosystems (2002)","k":"theory","tech":true}]}
 ]

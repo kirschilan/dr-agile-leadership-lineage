@@ -15,6 +15,8 @@
   {"from":"scrum","to":"agile","type":"inh"},
   {"from":"rugby","to":"scrum","type":"inh"},
   {"from":"xp","to":"agile","type":"inh"},
+  {"from":"crystal","to":"agile","type":"inh"},
+  {"from":"asd","to":"agile","type":"inh"},
 
   {"from":"simon","to":"contingency","type":"loo"},
   {"from":"simon","to":"seci","type":"loo"},

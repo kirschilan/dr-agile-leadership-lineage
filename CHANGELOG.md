@@ -4,6 +4,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- Agile roots (#28, part 1), shown with Tech threads on: new nodes **Conway's law** (1968), **Crystal methods** (Cockburn, from 1991) and **Adaptive software development** (Highsmith, 1999), with Crystal and ASD linked into the Agile Manifesto. New works: *The Mythical Man-Month* on Programmer human factors, *Extreme Programming Explained* 2nd edition on XP, Schwaber (2004) and Sutherland (2014) on Scrum, and two later Poppendieck books on Lean software development.
 - New nodes on performance and people practices (#26): **Against appraisal and ranking** (McGregor, 1957), **Freedom & responsibility** (Netflix, 2009) and **Employability: tours of duty** (Hoffman, Casnocha & Yeh, 2013). *No Rules Rules* moved from Holacracy to Freedom & responsibility.
 - New nodes: **Hierarchy of needs** (Maslow, 1943), which McGregor's Theory Y builds on, and **Self-determination theory** (Deci 1971; Deci & Ryan 1985), with *Drive* (Pink, 2009) and *Punished by Rewards* (Kohn, 1993) as works (#27).
 - "Suggest to the map" and the issue forms: a work can now be a book, article, paper, talk or case, and the Source field asks where it appeared (publisher, magazine or journal).

@@ -538,10 +538,10 @@ test("search only dims, even in hide mode", () => {
   assert.equal(lib.nodeMatches(n, f), false);
 });
 
-test("bridge works only shows the 11 bridge works", () => {
+test("bridge works only shows the 12 bridge works", () => {
   const f = lensBase({ bridge: true, hide: true });
-  assert.equal(nodes.filter(n => n.bridge).length, 11);
-  assert.equal(lib.viewCounts(nodes, edges, f).nodes, 11);
+  assert.equal(nodes.filter(n => n.bridge).length, 12);
+  assert.equal(lib.viewCounts(nodes, edges, f).nodes, 12);
 });
 
 test("turning off my nodes hides the visitor's own nodes but no public ones", () => {
