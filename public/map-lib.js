@@ -374,8 +374,11 @@
   const MAX_Q = 100;
   // The one search limit, used live and in the hash: 100 characters (code points, so an
   // emoji is never split), with any lone half of a surrogate pair dropped so it can be encoded.
+  // It keeps spaces as typed (the search box holds it while the visitor types); trimming
+  // happens only when matching and when sharing.
   function capQuery(q) {
-    return Array.from(str(q)).filter(ch => !/^[\uD800-\uDFFF]$/.test(ch)).slice(0, MAX_Q).join("");
+    const raw = typeof q === "string" ? q : q == null ? "" : String(q);
+    return Array.from(raw).filter(ch => !/^[\uD800-\uDFFF]$/.test(ch)).slice(0, MAX_Q).join("");
   }
   function filtersToHash(v) {
     const parts = [];
@@ -388,7 +391,8 @@
     if (v.mine === false) add("mine", 0);
     if (v.tech) add("tech", 1);
     if (v.hide) add("hide", 1);
-    if (capQuery(v.q)) add("q", capQuery(v.q));
+    const q = capQuery(v.q).trim();
+    if (q) add("q", q);
     if (v.trace) {
       parts.push("trace=" + encodeURIComponent(v.trace.id));
       if (v.trace.depth !== "all") add("depth", v.trace.depth);
@@ -416,7 +420,7 @@
       mine: raw.mine !== "0",
       tech: raw.tech === "1",
       hide: raw.hide === "1",
-      q: capQuery(raw.q),
+      q: capQuery(raw.q).trim(),
       trace: raw.trace && ids.has(raw.trace) ? { id: raw.trace, depth } : null
     };
   }

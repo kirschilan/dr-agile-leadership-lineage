@@ -687,3 +687,13 @@ test("when Hide or a trace narrows the map, the timeline spans only the decades 
   // Nothing left on view: fall back to the full axis rather than an empty one.
   assert.deepEqual(lib.viewRange(nodes, lensBase({ trace: new Set(["no-such-node"]) })), { min: 1900, max: 2020 });
 });
+
+test("typing a multi-word search key by key keeps its spaces (Codex re-review of PR #23)", () => {
+  let box = "";
+  for (const ch of "theory u") box = lib.capQuery(box + ch);  // what the search box does on every keystroke
+  assert.equal(box, "theory u");
+  assert.equal(lib.capQuery("  lean  "), "  lean  ", "the editable text is kept as typed");
+  assert.equal(lib.filtersToHash({ ...defaultView, q: "theory " }), "q=theory", "spaces at the ends are trimmed when shared");
+  assert.equal(lib.filtersToHash({ ...defaultView, q: "   " }), "", "a search of only spaces is no search");
+  assert.ok(lib.nodeMatches(nodes.find(n => n.id === "scrum"), { q: "scrum " }), "matching ignores spaces at the ends");
+});
