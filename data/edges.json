@@ -20,7 +20,7 @@
   {"from":"scrum","to":"large-scale-scrum","type":"inh"},
   {"from":"lean","to":"large-scale-scrum","type":"loo"},
   {"from":"scrum","to":"scaled-agile","type":"loo"},
-  {"from":"agile","to":"m30","type":"inh"},
+  {"from":"agile","to":"m30","type":"loo"},
 
   {"from":"simon","to":"contingency","type":"loo"},
   {"from":"simon","to":"seci","type":"loo"},
