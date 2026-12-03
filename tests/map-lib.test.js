@@ -812,3 +812,20 @@ test("link chips name the change from the default, and clearing them restores th
   const inhBack = lib.clearFilter(f, lib.activeFilters(f)[0].key);
   assert.deepEqual(inhBack.links.slice().sort(), ["inh", "loo"]);
 });
+
+// A trace must be the same when its shared URL is opened, where nothing is selected yet
+// (Codex review of PR #37): the trace root carries the selected node's exception itself.
+test("tracing from the hash follows the root's own non-default links without a selection", () => {
+  const f = { tech: true, links: ["inh"] };
+  const set = lib.lineageOnView("mcgregor", 1, nodes, edges, f);
+  assert.ok(set.has("edmondson"), "McGregor → Edmondson is 'loosely inspired by', and McGregor is the root");
+  assert.deepEqual([...set].sort(), [...lib.lineageOnView("mcgregor", 1, nodes, edges, { ...f, selected: "mcgregor" })].sort());
+});
+
+test("while tracing, the root's own links are drawn even with no node selected", () => {
+  const f = { tech: true, links: ["inh"], tracing: { id: "mcgregor", name: "Theory X / Theory Y", depth: 1 },
+    trace: lib.lineageOnView("mcgregor", 1, nodes, edges, { tech: true, links: ["inh"] }) };
+  const e = edges.find(x => x.from === "mcgregor" && x.to === "edmondson");
+  assert.equal(lib.edgeShown(e, nodes, f), true);
+  assert.equal(lib.viewCounts(nodes, edges, f).links, edges.filter(x => lib.edgeShown(x, nodes, f)).length);
+});

@@ -374,7 +374,9 @@
   // link types, and in hide mode the lenses), so a trace never passes through a hidden node.
   function lineageOnView(id, depth, nodes, edges, f) {
     const byId = new Map(nodes.map(n => [n.id, n]));
-    const base = { ...f, trace: null };
+    // The root keeps all its own links, as a selected node does; this doesn't depend on
+    // the selection, so a shared URL rebuilds the same trace (Codex review of PR #37).
+    const base = { ...f, trace: null, selected: id };
     return lineageOf(id, edges.filter(e => edgeShown(e, byId, base)), depth);
   }
   // ── The view in the URL hash, so a prepared view can be shared ────────────
@@ -455,11 +457,12 @@
     return textHit && lensMatch(n, f);
   }
   // A link is drawn when both ends are visible and its type is on, or when it touches
-  // the selected node (f.selected), whose own lineage is always shown.
+  // the selected node (f.selected) or the traced root (f.tracing.id), whose own lineage is always shown.
   function edgeShown(e, nodes, f) {
     const byId = nodes instanceof Map ? nodes : new Map(nodes.map(n => [n.id, n]));
     const a = byId.get(e.from), b = byId.get(e.to);
-    const own = !!f.selected && (e.from === f.selected || e.to === f.selected);
+    const roots = [f.selected, f.tracing && f.tracing.id].filter(Boolean);
+    const own = roots.includes(e.from) || roots.includes(e.to);
     return !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f) && (own || list(f.links).includes(e.type));
   }
   function viewCounts(nodes, edges, f) {
