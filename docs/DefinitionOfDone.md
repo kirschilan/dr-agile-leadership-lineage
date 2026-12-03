@@ -35,3 +35,14 @@ Re-read your own diff against this list and fix what it shows:
 
 - Codex reviews pull requests. Copilot runs usability and security passes on request.
 - A human approves content changes. Nothing reaches `main` without that approval.
+
+## 6. Map change proposals
+
+A proposal is a request issue (usually opened from "Propose for the public map" or the issue form). Handling one is done only when the proposer has been told the outcome.
+
+- The pull request that implements it links the issue (`Closes #N`) and includes a draft of the reply in its description.
+- When that pull request merges, reply on the request issue with:
+  - **what changed:** each node, work or lineage link added or corrected, by id and type, with its source;
+  - **what differs from the request, and why** (a link left out for lack of a source, reworded taglines, a changed year);
+  - **by whom:** everyone who did the work, e.g. "Claude and kirschilan", and the pull request link.
+- A proposal that is declined gets the same kind of reply: what was decided and why, then the issue is closed.
