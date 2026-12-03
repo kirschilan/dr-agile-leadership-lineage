@@ -91,7 +91,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .dlg input,.dlg select,.dlg textarea{width:100%;font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .dlg textarea{min-height:64px;resize:vertical}
 .dlg .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.dlg .link-row{display:grid;grid-template-columns:1fr 170px 32px;gap:8px;margin-top:6px}
+.dlg .link-row{display:grid;grid-template-columns:120px 1fr 160px 32px;gap:8px;margin-top:6px}
 .dlg .link-row button{border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font:inherit}
 .dlg .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .btn{display:inline-block;text-decoration:none;font:inherit;font-size:14px;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;color:var(--ink)}
@@ -104,7 +104,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .answer.err{color:var(--reaction)}
 #turnstile{margin-top:12px;min-height:0}
 .count{float:right;font-weight:400;color:var(--muted)}
-@media (max-width:640px){.top,main,#detail,footer{padding-left:16px;padding-right:16px}.dlg .row{grid-template-columns:1fr}.dlg .link-row{grid-template-columns:1fr 120px 32px}}
+@media (max-width:640px){.top,main,#detail,footer{padding-left:16px;padding-right:16px}.dlg .row{grid-template-columns:1fr}.dlg .link-row{grid-template-columns:1fr 1fr 32px}.dlg .link-row .link-node{grid-column:1/-1;grid-row:1}}
 </style>
 </head>
 <body>
@@ -193,7 +193,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <textarea id="fTags" required></textarea>
     <label for="fWhy">What it changes in practice</label>
     <textarea id="fWhy" maxlength="400" required></textarea>
-    <label>Lineage <small>optional: what it builds on, borrows from, or reacts against</small></label>
+    <label>Lineage <small>optional: earlier nodes it builds on or reacts against, and later nodes that build on it</small></label>
     <div id="fLinks"></div>
     <button class="btn" type="button" id="fAddLink" style="margin-top:8px">+ Add a link</button>
     <ul class="errors" id="fErrors" aria-live="assertive"></ul>
@@ -514,8 +514,7 @@ function select(id){
     remove.textContent = "Remove from my map";
     remove.addEventListener("click", () => {
       if (!confirm(`Remove "${n.name}" from your map? This can't be undone.`)) return;
-      mine = mine.filter(m => m.node.id !== n.id)
-        .map(m => ({node: m.node, edges: m.edges.filter(e => e.from !== n.id)}));
+      mine = MapLib.removeLocal(mine, n.id);
       MapLib.saveLocal(store || noStore, mine);
       afterMineChanged(null);
     });
@@ -659,17 +658,23 @@ fLane.append(new Option("Choose a lane…", ""), ...LANES.map(p => new Option(PA
 
 function addLinkRow(){
   const row = document.createElement("div"); row.className = "link-row";
-  const from = document.createElement("select");
-  from.setAttribute("aria-label", "Earlier node");
-  from.append(new Option("Earlier node…", ""),
+  // "in": the chosen node came first and this node builds on it.
+  // "out": the chosen node came later and built on this one.
+  const dir = document.createElement("select");
+  dir.setAttribute("aria-label", "Direction");
+  dir.append(new Option("Earlier node", "in"), new Option("Later node", "out"));
+  const other = document.createElement("select");
+  other.className = "link-node";
+  other.setAttribute("aria-label", "Linked node");
+  other.append(new Option("Node…", ""),
     ...NODES.slice().sort((a, b) => a.name.localeCompare(b.name)).map(n => new Option(`${n.name} (${n.y})`, n.id)));
   const type = document.createElement("select");
-  type.setAttribute("aria-label", "Link type");
+  type.setAttribute("aria-label", "Link type: the later node…");
   type.append(...Object.entries(EDGE_LABEL).map(([k, v]) => new Option(v, k, k === "loo", k === "loo")));
   const del = document.createElement("button");
   del.type = "button"; del.textContent = "×"; del.setAttribute("aria-label", "Remove this link");
   del.addEventListener("click", () => row.remove());
-  row.append(from, type, del);
+  row.append(dir, other, type, del);
   fLinks.appendChild(row);
 }
 document.getElementById("fAddLink").addEventListener("click", addLinkRow);
@@ -689,8 +694,8 @@ addForm.addEventListener("submit", e => {
     name: v("fName"), year: v("fYear"), p: v("fLane"), era: v("fEra"),
     source: v("fSource"), tagline: v("fTags"), why: v("fWhy"),
     links: [...fLinks.querySelectorAll(".link-row")].map(r => {
-      const [from, type] = r.querySelectorAll("select");
-      return {from: from.value, type: type.value};
+      const [dir, other, type] = r.querySelectorAll("select");
+      return {from: other.value, type: type.value, dir: dir.value};
     })
   };
   const r = MapLib.draftToNode(draft, NODES);
