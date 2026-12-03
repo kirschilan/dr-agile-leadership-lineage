@@ -59,6 +59,12 @@
    "change":"Managers support autonomy instead of relying on contingent rewards and control.",
    "tension":["taylor"],"works":[{"t":"Deci & Ryan, Intrinsic Motivation and Self-Determination in Human Behavior (1985)","k":"theory"},{"t":"Kohn, Punished by Rewards (1993)","k":"applied"},{"t":"Pink, Drive (2009)","k":"applied"}]},
 
+  {"id":"appraisal","y":1957,"band":"verticals","p":"humanistic","name":"Against appraisal and ranking","era":"1957– · McGregor; Deming; Coens & Jenkins; Culbert",
+   "tags":["Judging people blocks honest talk.","Fix the system, not the person.","Look ahead, not back."],
+   "start":"McGregor, An Uneasy Look at Performance Appraisal (Harvard Business Review, 1957)",
+   "change":"Annual ratings and forced rankings give way to conversations about goals, development and the work system.",
+   "tension":["taylor"],"works":[{"t":"Coens & Jenkins, Abolishing Performance Appraisals (2000)","k":"applied"},{"t":"Pfeffer & Sutton, Hard Facts, Dangerous Half-Truths and Total Nonsense (2006)","k":"theory"},{"t":"Culbert & Rout, Get Rid of the Performance Review! (2010)","k":"applied"},{"t":"Eichenwald, Microsoft's Lost Decade (Vanity Fair, August 2012)","k":"applied"}]},
+
   {"id":"argyris","y":1957,"band":"verticals","p":"systems","name":"Maturity–immaturity","era":"1957 · Chris Argyris",
    "tags":["Rigid structure keeps adults immature.","Diagnose espoused theory against theory-in-use."],
    "start":"Argyris, Personality and Organization (1957)",
@@ -231,7 +237,7 @@
    "tags":["Authority attaches to roles, not people.","Governance through explicit rules."],
    "start":"Robertson, Holacracy: The New Management System for a Rapidly Changing World (2015)",
    "change":"Roles and circles replace managers; the rulebook settles who decides what.",
-   "tension":["taylor"],"works":[{"t":"Hastings & Meyer, No Rules Rules (2020)","k":"applied"}]},
+   "tension":["taylor"],"works":[]},
 
   {"id":"laloux","y":2014,"band":"modern","p":"practice","name":"Reinventing Organizations","era":"2014 · Frederic Laloux",
    "tags":["Self-management, wholeness, evolutionary purpose.","Organizations as living systems."],
@@ -261,5 +267,17 @@
    "tags":["Flow from development to operations.","Measure delivery performance to improve it."],
    "start":"Patrick Debois and the first DevOpsDays, Ghent (2009)",
    "change":"Lean flow and constraint thinking are applied across development and operations, with delivery metrics.",
-   "tension":["taylor"],"works":[{"t":"Kim, Humble, Debois & Willis, The DevOps Handbook (2016)","k":"applied","tech":true},{"t":"Kim, Behr & Spafford, The Phoenix Project (2013)","k":"applied","tech":true},{"t":"Forsgren, Humble & Kim, Accelerate (2018)","k":"bridge","tech":true}]}
+   "tension":["taylor"],"works":[{"t":"Kim, Humble, Debois & Willis, The DevOps Handbook (2016)","k":"applied","tech":true},{"t":"Kim, Behr & Spafford, The Phoenix Project (2013)","k":"applied","tech":true},{"t":"Forsgren, Humble & Kim, Accelerate (2018)","k":"bridge","tech":true}]},
+
+  {"id":"freedom","y":2009,"band":"modern","p":"practice","name":"Freedom & responsibility","era":"2009 · Reed Hastings, Patty McCord (Netflix)",
+   "tags":["Context, not control.","Candid feedback instead of ratings."],
+   "start":"Hastings & McCord, Netflix Culture: Freedom & Responsibility (slide deck, August 2009)",
+   "change":"Fewer policies and approvals; managers set context, and people give each other direct feedback.",
+   "tension":["taylor"],"works":[{"t":"Scott, Radical Candor (2017)","k":"applied"},{"t":"McCord, Powerful (2018)","k":"applied"},{"t":"Hastings & Meyer, No Rules Rules (2020)","k":"applied"}]},
+
+  {"id":"alliance","y":2013,"band":"modern","p":"practice","name":"Employability: tours of duty","era":"2013 · Hoffman, Casnocha & Yeh",
+   "tags":["Loyalty for a mission, not for life.","Help people grow, even out the door."],
+   "start":"Hoffman, Casnocha & Yeh, Tours of Duty: The New Employer-Employee Compact (Harvard Business Review, June 2013)",
+   "change":"Employer and employee agree on a defined mission and what each gains, and keep the relationship after people leave.",
+   "tension":["taylor"],"works":[{"t":"Hoffman, Casnocha & Yeh, The Alliance (2014)","k":"applied"}]}
 ]

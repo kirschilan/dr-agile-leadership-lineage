@@ -35,6 +35,8 @@
   {"from":"rugby","to":"seci","type":"loo"},
   {"from":"drucker","to":"senge","type":"loo"},
   {"from":"drucker","to":"gtg","type":"loo"},
+  {"from":"drucker","to":"appraisal","type":"loo"},
+  {"from":"deming","to":"appraisal","type":"loo"},
   {"from":"holacracy","to":"laloux","type":"loo"},
   {"from":"stacey","to":"dialogic-od","type":"loo"},
   {"from":"sysdyn","to":"toc","type":"loo"},
