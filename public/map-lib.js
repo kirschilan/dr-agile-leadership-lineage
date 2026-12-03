@@ -372,6 +372,11 @@
   // strict: only known lanes, bands, link types and node ids are kept.
   const LANE_IDS = Object.keys(PARADIGMS);
   const MAX_Q = 100;
+  // The one search limit, used live and in the hash: 100 characters (code points, so an
+  // emoji is never split), with any lone half of a surrogate pair dropped so it can be encoded.
+  function capQuery(q) {
+    return Array.from(str(q)).filter(ch => !/^[\uD800-\uDFFF]$/.test(ch)).slice(0, MAX_Q).join("");
+  }
   function filtersToHash(v) {
     const parts = [];
     const add = (k, val) => parts.push(k + "=" + encodeURIComponent(val));
@@ -383,7 +388,7 @@
     if (v.mine === false) add("mine", 0);
     if (v.tech) add("tech", 1);
     if (v.hide) add("hide", 1);
-    if (str(v.q)) add("q", str(v.q).slice(0, MAX_Q));
+    if (capQuery(v.q)) add("q", capQuery(v.q));
     if (v.trace) {
       parts.push("trace=" + encodeURIComponent(v.trace.id));
       if (v.trace.depth !== "all") add("depth", v.trace.depth);
@@ -411,7 +416,7 @@
       mine: raw.mine !== "0",
       tech: raw.tech === "1",
       hide: raw.hide === "1",
-      q: str(raw.q).slice(0, MAX_Q),
+      q: capQuery(raw.q),
       trace: raw.trace && ids.has(raw.trace) ? { id: raw.trace, depth } : null
     };
   }
@@ -452,7 +457,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

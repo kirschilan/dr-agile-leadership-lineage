@@ -662,3 +662,16 @@ test("all link types off is kept as an empty list, not reset to all", () => {
   assert.equal(h, "links=");
   assert.deepEqual(lib.filtersFromHash(h, hashKnown).links, []);
 });
+
+test("search is capped by characters, never splitting an emoji, and the cap is the same live and in the hash (Codex review of PR #23)", () => {
+  const edge = "a".repeat(99) + "😀";
+  assert.equal(lib.capQuery(edge), edge, "100 characters, one of them an emoji, fit");
+  assert.equal(lib.capQuery("a".repeat(99) + "😀😀"), edge);
+  assert.equal(lib.capQuery("x\uD800y"), "xy", "a lone half of a pair is dropped");
+  assert.doesNotThrow(() => lib.filtersToHash({ ...defaultView, q: edge }));
+  assert.equal(lib.filtersFromHash(lib.filtersToHash({ ...defaultView, q: edge }), hashKnown).q, edge);
+  assert.doesNotThrow(() => lib.filtersToHash({ ...defaultView, q: "a\uDC00" }));
+  const long = "b".repeat(150);
+  assert.equal(lib.filtersFromHash(lib.filtersToHash({ ...defaultView, q: lib.capQuery(long) }), hashKnown).q, lib.capQuery(long),
+    "a capped live query reopens as the same query");
+});

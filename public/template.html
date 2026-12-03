@@ -705,7 +705,11 @@ document.getElementById("lMine").addEventListener("click", () => { state.mine = 
 document.getElementById("lens").addEventListener("click", () => { state.lens = !state.lens; refresh(); });
 document.getElementById("lDim").addEventListener("click", () => { state.hide = false; refresh(); });
 document.getElementById("lHide").addEventListener("click", () => { state.hide = true; refresh(); });
-document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+document.getElementById("q").addEventListener("input", e => {
+  const q = MapLib.capQuery(e.target.value);  // the same limit as a shared link, so it reopens unchanged
+  if (q !== e.target.value) e.target.value = q;
+  state.q = q; render();
+});
 
 const lensesEl = document.getElementById("lenses");
 const openLenses = document.getElementById("openLenses");
@@ -713,16 +717,49 @@ const openLenses = document.getElementById("openLenses");
 // Changes apply as they are made; Done (or the backdrop, or Esc) only closes it.
 const asSheet = () => window.matchMedia("(max-width:640px)").matches;
 const lensBackdrop = document.getElementById("lensBackdrop");
+// As a sheet it is modal: everything else is inert, Tab stays inside, Esc closes from anywhere.
+let inerted = [];
+function setModal(on){
+  inerted.forEach(x => { x.inert = false; });
+  inerted = [];
+  if (!on) return;
+  for (let n = lensesEl; n && n !== document.body; n = n.parentElement) {
+    for (const sib of n.parentElement.children) {
+      if (sib === n || sib === lensBackdrop || sib.contains(lensesEl) || sib.tagName === "SCRIPT" || sib.inert) continue;
+      sib.inert = true; inerted.push(sib);
+    }
+  }
+}
+let sheetOpen = false;
 function showLenses(on){
+  sheetOpen = on && asSheet();
   lensesEl.hidden = !on;
-  lensBackdrop.hidden = !(on && asSheet());
+  lensBackdrop.hidden = !sheetOpen;
+  setModal(sheetOpen);
   openLenses.setAttribute("aria-expanded", String(on));
   openLenses.textContent = on ? "Lenses ▴" : "Lenses ▾";
-  if (on && asSheet()) lensesEl.querySelector("button").focus();
+  if (sheetOpen) {
+    lensesEl.setAttribute("role", "dialog"); lensesEl.setAttribute("aria-modal", "true"); lensesEl.setAttribute("aria-label", "Lenses");
+    lensesEl.querySelector("button").focus();
+  } else {
+    lensesEl.removeAttribute("role"); lensesEl.removeAttribute("aria-modal"); lensesEl.removeAttribute("aria-label");
+  }
 }
 const closeLenses = () => { showLenses(false); openLenses.focus(); };
 openLenses.addEventListener("click", () => showLenses(lensesEl.hidden));
 lensesEl.addEventListener("keydown", e => { if (e.key === "Escape") closeLenses(); });
+document.addEventListener("keydown", e => {
+  if (!sheetOpen) return;
+  if (e.key === "Escape" && !lensesEl.contains(e.target)) { closeLenses(); return; }
+  if (e.key !== "Tab") return;
+  const items = [...lensesEl.querySelectorAll("button")].filter(b => b.offsetParent !== null);
+  const first = items[0], last = items[items.length - 1];
+  if (!lensesEl.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+// Rotating a phone past the breakpoint turns the sheet back into a panel (or the reverse).
+window.matchMedia("(max-width:640px)").addEventListener("change", () => { if (!lensesEl.hidden) showLenses(true); });
 document.getElementById("lensDone").addEventListener("click", closeLenses);
 lensBackdrop.addEventListener("click", closeLenses);
 

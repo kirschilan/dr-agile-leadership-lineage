@@ -35,7 +35,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 42 nodes and 59 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 143 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Tests: 144 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
 - Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
 - Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
 - Suggestions: "Suggest to the map" opens a short issue form (`suggest.yml`) pre-filled for a new node, a new work, a link between two existing nodes, or a correction, without building a node first.
@@ -117,6 +117,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-03: Issue #19, phase 3: a Lenses ▾ panel replaces the lane chips and the tech-lens button. It has these groups:
 - 2026-12-03: Issue #19, phase 3 review (Codex, PR #22): in Hide mode a trace no longer passes through nodes hidden by a lens (`MapLib.lineageOnView`, 1 new test), and long filter chips truncate with an ellipsis so × stays on screen.
 - 2026-12-03: Issue #19, phase 4: the view lives in the URL hash (for example `#lanes=systems,practice&links=inh,rea&trace=scrum`), so the address bar can be copied to share a prepared view; opening or editing such a link restores it, and a shared trace opens that node's panel. Changes rewrite the hash in place (no history entries). Unknown lanes, eras, link types and node ids are dropped and search is capped at 100 characters. On phones (≤640px) the Lenses panel is a bottom sheet with a backdrop and Done. Decision: the button says Done, not Apply, because changes apply as they are made. `MapLib.filtersToHash` / `filtersFromHash` with 6 new tests; checked in a headless browser at desktop and phone width, including a tampered hash.
+- 2026-12-03: Issue #19, phase 4 review (Codex, PR #23): search has one Unicode-safe limit, used live and in the hash (`MapLib.capQuery`: 100 code points, lone surrogates dropped), so an emoji at the limit no longer makes the hash throw and a shared search reopens unchanged. The phone sheet is modal: the rest of the page is inert, Tab wraps inside, Esc closes from anywhere, and focus returns to Lenses.
   - Lanes: several at a time.
   - Era: the four bands.
   - Show: bridge works only, my nodes, tech threads.
