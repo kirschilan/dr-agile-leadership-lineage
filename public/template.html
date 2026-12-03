@@ -930,9 +930,10 @@ document.getElementById("openAsk").addEventListener("click", () => {
   askDlg.showModal();
   // Off the official URL first: previews may lack the keys too, and this is the real reason.
   const gate = MapLib.askGate(location.origin, CONFIG.askOrigins, CONFIG.officialUrl);
-  if (!gate.ok) { showOffOrigin(gate.official); return; }
-  if (!CONFIG.turnstileSiteKey) {
+  if (!gate.ok && !gate.here) { showOffOrigin(gate.official); return; }
+  if (gate.here || !CONFIG.turnstileSiteKey) {
     askGo.disabled = true;
+    askQ.disabled = true;
     showAnswer("The question box isn't switched on yet. The map itself works as usual.", true);
     return;
   }
