@@ -306,10 +306,13 @@ function computeTrace(){
   if (state.trace) document.getElementById("traceText").textContent =
     `Tracing: ${byId[state.trace.id].name} · ${DEPTH_LABEL[state.trace.depth]}`;
 }
-function setTrace(t){
+// focusId: the panel control the visitor used. The panel is rebuilt, so focus moves to its replacement.
+function setTrace(t, focusId){
   state.trace = t;
   render();
   if (state.sel && visible(byId[state.sel])) select(state.sel);
+  const el = focusId && document.getElementById(focusId);
+  if (el) el.focus();
 }
 function visible(n){ return MapLib.nodeVisible(n, filters()); }
 function matches(n){ return MapLib.nodeMatches(n, filters()); }
@@ -594,16 +597,16 @@ function select(id){
   // Trace this node's lineage: hide everything that isn't upstream or downstream of it.
   const tracing = state.trace && state.trace.id === n.id;
   const depth = document.createElement("select");
-  depth.className = "depth"; depth.setAttribute("aria-label", "How far to trace");
+  depth.className = "depth"; depth.id = "traceDepth"; depth.setAttribute("aria-label", "How far to trace");
   depth.append(...Object.entries(DEPTH_LABEL).map(([v, l]) => new Option(l, v)));
   depth.value = tracing ? String(state.trace.depth) : "all";
   const asDepth = v => v === "all" ? "all" : Number(v);
-  depth.addEventListener("change", () => { if (tracing) setTrace({id: n.id, depth: asDepth(depth.value)}); });
+  depth.addEventListener("change", () => { if (tracing) setTrace({id: n.id, depth: asDepth(depth.value)}, "traceDepth"); });
   const trace = document.createElement("button");
-  trace.className = "btn"; trace.type = "button";
+  trace.className = "btn"; trace.type = "button"; trace.id = "traceBtn";
   trace.textContent = tracing ? "Stop tracing" : "Trace this lineage";
   trace.setAttribute("aria-pressed", String(!!tracing));
-  trace.addEventListener("click", () => setTrace(tracing ? null : {id: n.id, depth: asDepth(depth.value)}));
+  trace.addEventListener("click", () => setTrace(tracing ? null : {id: n.id, depth: asDepth(depth.value)}, "traceBtn"));
   actions.append(trace, depth);
   panel.appendChild(actions);
 }
@@ -614,6 +617,8 @@ function afterMineChanged(selectId){
   buildCards();
   state.sel = null;
   render();
+  // A node just added outside the traced lineage would open hidden; stop tracing so it shows.
+  if (selectId && state.traceSet && !state.traceSet.has(selectId)) { state.trace = null; render(); }
   if (selectId) select(selectId);
   else panel.innerHTML = "<p>Select a node to see its taglines, start-here reading, lineage, and tensions.</p>";
 }
