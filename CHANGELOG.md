@@ -4,7 +4,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
-- Three new works on **Systems psychodynamics & group relations**: Menzies, *The Functioning of Social Systems as a Defence against Anxiety* (1960); Hirschhorn, *The Workplace Within* (1988); and Obholzer & Roberts (eds), *The Unconscious at Work* (1994).
+- Three new works on **Systems psychodynamics & group relations**: Menzies, "A Case-Study in the Functioning of Social Systems as a Defence against Anxiety" (*Human Relations*, 1960); Hirschhorn, *The Workplace Within* (1988); and Obholzer & Roberts (eds), *The Unconscious at Work* (1994).
 
 ## 2026-12-04: Motivation, performance and agile at scale; lighter first load; tension lines ([#42](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/42))
 
