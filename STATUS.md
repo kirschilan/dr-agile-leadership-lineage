@@ -158,3 +158,4 @@ The published artifact still shows the old links until it's retired.
   - Axis labels don't overlap.
   - Hide with only Psychodynamic still fits 1960–2000.
   7 new tests, written first.
+- 2026-12-04: Release #42 (staging → main): #30, #32–#37, #39–#41. The owner asked Claude to merge #41 and the release ("merge all to main").

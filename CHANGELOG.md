@@ -4,6 +4,8 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+## 2026-12-04: Motivation, performance and agile at scale; lighter first load; tension lines ([#42](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/42))
+
 - The early decades take less room (#31, part B): years before 1950, which hold few nodes, are drawn at about 40% of the width of later ones. The timeline is 2,580px wide instead of 3,380px, so a desktop screen first shows 1900–1970 (22 nodes) instead of 1900–1940 (4). The reading guide says so.
 - Tensions can now be drawn as lines (#38): "in tension with" is a fourth line type in the legend, off at first. Tension lines are purple, have no direction, are drawn only between nodes on view, and are never traced or counted as links. Turning them on is kept in a shared link (`links=inh,ten`).
 - Easier first look on a phone (#31, part C): the intro is one sentence, with a folded "How to read the map" guide that explains the inherited-only start, the legend toggles, selecting and deselecting a node, and Lenses. The toolbar is more compact, so the map starts higher (on an iPhone 13, at 307px from the top instead of 527px), and the lane labels take less width.
