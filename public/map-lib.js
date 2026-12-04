@@ -515,6 +515,16 @@
     const min = Math.floor(Math.min(...ys) / 10) * 10;
     return { min, max: Math.max(min + 10, Math.ceil(Math.max(...ys) / 10) * 10) };
   }
+  // Year to x on the timeline (issue #31, part B). Years before `knee` hold few nodes, so they
+  // take `earlyPx` per year; from `knee` on, `px` per year as before. x0 is the left margin.
+  const TIME_SCALE = { x0: 20, px: 26, earlyPx: 10, knee: 1950 };
+  function timeScale(range) {
+    const { x0, px, earlyPx, knee } = TIME_SCALE;
+    const min = range.min;
+    const kneeX = x0 + Math.max(0, knee - min) * earlyPx;
+    const x = y => (y < knee ? x0 + (y - min) * earlyPx : kneeX + (y - Math.max(knee, min)) * px);
+    return { x, min, max: range.max };
+  }
   function yearRange(nodes) {
     const ys = nodes.map(n => n.y).filter(Number.isFinite);
     return {
@@ -525,7 +535,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, askGate, officialLink,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, askGate, officialLink,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

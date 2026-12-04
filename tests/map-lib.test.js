@@ -893,3 +893,47 @@ test("a tension chip shows when the lines are on, and clearing it turns them off
   assert.deepEqual(lib.clearFilter(f, chips[0].key).links, ["inh"]);
   assert.deepEqual(lib.clearAll(f).links, ["inh"]);
 });
+
+// ── First load, part B (issue #31): compressed early decades ────────────────
+// Years before 1950 hold few nodes, so they take less width; from 1950 on, the scale is unchanged.
+test("decades from 1950 on keep their width on the timeline", () => {
+  const s = lib.timeScale({ min: 1900, max: 2020 });
+  assert.equal(s.x(1990) - s.x(1980), 10 * lib.TIME_SCALE.px);
+  assert.equal(s.x(2020) - s.x(1950), 70 * lib.TIME_SCALE.px);
+});
+
+test("decades before 1950 are narrower", () => {
+  const s = lib.timeScale({ min: 1900, max: 2020 });
+  assert.ok(lib.TIME_SCALE.earlyPx < lib.TIME_SCALE.px);
+  assert.equal(s.x(1920) - s.x(1910), 10 * lib.TIME_SCALE.earlyPx);
+  assert.equal(s.x(1900), lib.TIME_SCALE.x0, "the axis starts at the left margin");
+  assert.equal(s.x(1950), lib.TIME_SCALE.x0 + 50 * lib.TIME_SCALE.earlyPx, "no jump at 1950");
+});
+
+test("the compressed timeline is narrower than the old one, and keeps years in order", () => {
+  const s = lib.timeScale({ min: 1900, max: 2020 });
+  const old = y => lib.TIME_SCALE.x0 + (y - 1900) * lib.TIME_SCALE.px;
+  assert.ok(s.x(2020) < old(2020));
+  const ys = [...new Set(nodes.map(n => n.y))].sort((a, b) => a - b);
+  for (let i = 1; i < ys.length; i++) assert.ok(s.x(ys[i]) > s.x(ys[i - 1]), `${ys[i - 1]} before ${ys[i]}`);
+});
+
+test("a view that starts at or after 1950 uses the full scale throughout", () => {
+  const s = lib.timeScale({ min: 1960, max: 2000 });
+  assert.equal(s.x(1960), lib.TIME_SCALE.x0);
+  assert.equal(s.x(1970) - s.x(1960), 10 * lib.TIME_SCALE.px);
+});
+
+test("a view that starts before 1900 is compressed up to 1950 too", () => {
+  const s = lib.timeScale({ min: 1800, max: 2020 });
+  assert.equal(s.x(1800), lib.TIME_SCALE.x0);
+  assert.equal(s.x(1850) - s.x(1840), 10 * lib.TIME_SCALE.earlyPx);
+  assert.equal(s.x(2000) - s.x(1990), 10 * lib.TIME_SCALE.px);
+});
+
+test("the timeline fitted to a narrowed view keeps the same scale rules", () => {
+  // Hide mode with only Psychodynamic fits 1960–2000 (viewRange): uniform full scale.
+  const r = lib.viewRange(nodes, lensBase({ tech: false, lanes: ["psychodynamic"], hide: true }));
+  const s = lib.timeScale(r);
+  assert.equal(s.x(r.max) - s.x(r.min), (r.max - r.min) * lib.TIME_SCALE.px);
+});
