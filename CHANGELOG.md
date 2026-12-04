@@ -4,6 +4,8 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- Three new works on **Systems psychodynamics & group relations**: Menzies, *The Functioning of Social Systems as a Defence against Anxiety* (1960); Hirschhorn, *The Workplace Within* (1988); and Obholzer & Roberts (eds), *The Unconscious at Work* (1994).
+
 ## 2026-12-04: Motivation, performance and agile at scale; lighter first load; tension lines ([#42](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/42))
 
 - The early decades take less room (#31, part B): years before 1950, which hold few nodes, are drawn at about 40% of the width of later ones. The timeline is 2,580px wide instead of 3,380px, so a desktop screen first shows 1900–1970 (22 nodes) instead of 1900–1940 (4). The reading guide says so.
