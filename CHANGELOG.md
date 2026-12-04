@@ -2,6 +2,21 @@
 
 Each release merges `staging` into `main` and goes live on https://dr-agile-leadership-lineage.vercel.app/. The newest is first. Each entry links its release pull request, which lists the changes in detail.
 
+## Unreleased
+
+- The early decades take less room (#31, part B): years before 1950, which hold few nodes, are drawn at about 40% of the width of later ones. The timeline is 2,580px wide instead of 3,380px, so a desktop screen first shows 1900–1970 (22 nodes) instead of 1900–1940 (4). The reading guide says so.
+- Tensions can now be drawn as lines (#38): "in tension with" is a fourth line type in the legend, off at first. Tension lines are purple, have no direction, are drawn only between nodes on view, and are never traced or counted as links. Turning them on is kept in a shared link (`links=inh,ten`).
+- Easier first look on a phone (#31, part C): the intro is one sentence, with a folded "How to read the map" guide that explains the inherited-only start, the legend toggles, selecting and deselecting a node, and Lenses. The toolbar is more compact, so the map starts higher (on an iPhone 13, at 307px from the top instead of 527px), and the lane labels take less width.
+- Footer note now reads "Verify against primary sources before use" (was "before workshop use").
+- The map opens less crowded (#31, part A): only "inherited from" links are drawn at first. Turn the other types on in the legend. A selected node always shows all of its own links. **Shared links made before this change** that don't name link types now open with only "inherited from" links; add `links=inh,loo,rea` to the address to see them all.
+- Two new loose links so fewer nodes float alone: Self-determination theory → Management 3.0 and Conway's law → Large-Scale Scrum.
+- Agile at scale (#28, part 2), shown with Tech threads on: new nodes **Scaled Agile Framework (SAFe)** (Leffingwell, from 2007), **Large-Scale Scrum (LeSS)** (Larman & Vodde, 2008), marked as in tension with each other, and **Management 3.0** (Appelo, 2010).
+- Agile roots (#28, part 1), shown with Tech threads on: new nodes **Conway's law** (1968), **Crystal methods** (Cockburn, from 1991) and **Adaptive software development** (Highsmith, 1999), with Crystal and ASD linked into the Agile Manifesto. New works: *The Mythical Man-Month* on Programmer human factors, *Extreme Programming Explained* 2nd edition on XP, Schwaber (2004) and Sutherland (2014) on Scrum, and two later Poppendieck books on Lean software development.
+- New nodes on performance and people practices (#26): **Against appraisal and ranking** (McGregor, 1957), **Freedom & responsibility** (Netflix, 2009) and **Employability: tours of duty** (Hoffman, Casnocha & Yeh, 2013). *No Rules Rules* moved from Holacracy to Freedom & responsibility.
+- New nodes: **Hierarchy of needs** (Maslow, 1943), which McGregor's Theory Y builds on, and **Self-determination theory** (Deci 1971; Deci & Ryan 1985), with *Drive* (Pink, 2009) and *Punished by Rewards* (Kohn, 1993) as works (#27).
+- "Suggest to the map" and the issue forms: a work can now be a book, article, paper, talk or case, and the Source field asks where it appeared (publisher, magazine or journal).
+- "Ask the map" on a preview or any other non-official URL now says it only works on the official site, links there with your view kept, and disables asking. Before, the bot check failed there with "Unable to connect".
+
 ## 2026-12-03: Terms and licenses, deselect, trace fix ([#29](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/29))
 
 - Terms, release notes and licenses: the footer now has a Terms section (accuracy, no warranty, how "Ask the map" and "+ Add your node" handle your input). The code is under the MIT License and the content under CC BY 4.0. The issue forms say that suggestions are shared under CC BY 4.0.

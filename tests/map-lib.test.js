@@ -467,7 +467,7 @@ test("the count mentions links only on the timeline, since Cards draws no lines 
 
 test("tracing one step gives the node and its direct neighbours", () => {
   const t = lib.lineageOf("scrum", edges, 1);
-  assert.deepEqual([...t].sort(), ["agile", "deming", "rugby", "scrum", "tavistock"]);
+  assert.deepEqual([...t].sort(), ["agile", "deming", "large-scale-scrum", "rugby", "scaled-agile", "scrum", "tavistock"]);
 });
 
 test("tracing all steps follows ancestors and descendants, not siblings", () => {
@@ -494,7 +494,7 @@ test("tracing only follows the links it is given", () => {
 test("while tracing, nodes outside the lineage are not shown and the count follows", () => {
   const f = { tech: true, links: ALL_LINKS, trace: lib.lineageOf("scrum", edges, 1) };
   const c = lib.viewCounts(nodes, edges, f);
-  assert.equal(c.nodes, 5);
+  assert.equal(c.nodes, 7);
   assert.ok(edges.filter(e => lib.edgeShown(e, nodes, f)).every(e => f.trace.has(e.from) && f.trace.has(e.to)));
   assert.equal(lib.nodeVisible(nodes.find(n => n.id === "senge"), f), false);
 });
@@ -538,10 +538,10 @@ test("search only dims, even in hide mode", () => {
   assert.equal(lib.nodeMatches(n, f), false);
 });
 
-test("bridge works only shows the 11 bridge works", () => {
+test("bridge works only shows the 12 bridge works", () => {
   const f = lensBase({ bridge: true, hide: true });
-  assert.equal(nodes.filter(n => n.bridge).length, 11);
-  assert.equal(lib.viewCounts(nodes, edges, f).nodes, 11);
+  assert.equal(nodes.filter(n => n.bridge).length, 12);
+  assert.equal(lib.viewCounts(nodes, edges, f).nodes, 12);
 });
 
 test("turning off my nodes hides the visitor's own nodes but no public ones", () => {
@@ -559,7 +559,7 @@ test("hide mode collapses lanes that were not picked; dim mode keeps every lane"
 });
 
 test("each active filter gets a chip naming it, and no chips when nothing is filtered", () => {
-  assert.deepEqual(lib.activeFilters(lensBase({ tech: false })), []);
+  assert.deepEqual(lib.activeFilters(lensBase({ tech: false, links: lib.DEFAULT_LINKS })), []);
   const chips = lib.activeFilters({
     tech: true, links: ["inh", "rea"], lanes: ["systems"], bands: ["roots"], bridge: true, mine: false, q: "lewin",
     tracing: { id: "scrum", name: "Scrum", depth: "all" }
@@ -567,20 +567,20 @@ test("each active filter gets a chip naming it, and no chips when nothing is fil
   const labels = chips.map(c => c.label);
   assert.deepEqual(labels, [
     "Lane: Systems & learning", "Era: Roots (to 1950s)", "Bridge works only", "My nodes hidden", "Tech threads on",
-    "No links: loosely inspired by", "Search: lewin", "Tracing: Scrum · all steps"
+    "Links: reacted against", "Search: lewin", "Tracing: Scrum · all steps"
   ]);
   assert.equal(new Set(chips.map(c => c.key)).size, chips.length, "each chip has its own key");
 });
 
 test("removing one chip clears just that filter, and Clear all returns to the default view", () => {
-  const f = { tech: true, links: ["inh"], lanes: ["systems", "practice"], bands: ["roots"], bridge: true, mine: false, q: "x",
+  const f = { tech: true, links: ["inh", "loo"], lanes: ["systems", "practice"], bands: ["roots"], bridge: true, mine: false, q: "x",
     tracing: { id: "scrum", name: "Scrum", depth: 1 }, trace: new Set(["scrum"]), hide: true };
   const chips = lib.activeFilters(f);
   const lane = lib.clearFilter(f, chips.find(c => c.key === "lane:systems").key);
   assert.deepEqual(lane.lanes, ["practice"]);
   assert.deepEqual(lane.bands, ["roots"], "other filters stay");
-  const loo = lib.clearFilter(f, chips.find(c => c.label === "No links: loosely inspired by").key);
-  assert.deepEqual(loo.links.slice().sort(), ["inh", "loo"]);
+  const loo = lib.clearFilter(f, chips.find(c => c.label === "Links: loosely inspired by").key);
+  assert.deepEqual(loo.links, ["inh"]);
   const untraced = lib.clearFilter(f, chips.find(c => /^Tracing/.test(c.label)).key);
   assert.equal(untraced.tracing, null);
   assert.equal(untraced.trace, null);
@@ -614,7 +614,7 @@ const defaultView = lib.filtersFromHash("", hashKnown);
 test("the default view has an empty hash, and an empty hash gives the default view", () => {
   assert.equal(lib.filtersToHash(defaultView), "");
   assert.deepEqual(defaultView, {
-    view: "timeline", lanes: [], bands: [], links: ["inh", "loo", "rea"], bridge: false, mine: true,
+    view: "timeline", lanes: [], bands: [], links: ["inh"], bridge: false, mine: true,
     tech: false, hide: false, q: "", trace: null
   });
 });
@@ -696,4 +696,244 @@ test("typing a multi-word search key by key keeps its spaces (Codex re-review of
   assert.equal(lib.filtersToHash({ ...defaultView, q: "theory " }), "q=theory", "spaces at the ends are trimmed when shared");
   assert.equal(lib.filtersToHash({ ...defaultView, q: "   " }), "", "a search of only spaces is no search");
   assert.ok(lib.nodeMatches(nodes.find(n => n.id === "scrum"), { q: "scrum " }), "matching ignores spaces at the ends");
+});
+
+// ── Ask the map: only from the official origin ─────────────────────────────
+const OFFICIAL = "https://dr-agile-leadership-lineage.vercel.app";
+
+test("the question box is open on an origin in the allowed list", () => {
+  assert.deepEqual(lib.askGate(OFFICIAL, [OFFICIAL]), { ok: true, official: OFFICIAL, here: false });
+});
+
+test("on a preview or other deployment URL the question box is closed and points to the official site", () => {
+  const preview = "https://dr-agile-leadership-line-git-5ae29d-ilan-kirschenbaums-projects.vercel.app";
+  assert.deepEqual(lib.askGate(preview, [OFFICIAL]), { ok: false, official: OFFICIAL, here: false });
+  assert.equal(lib.askGate("http://localhost:8765", [OFFICIAL]).ok, false);
+});
+
+test("the origin must match exactly, as api/ask.js checks it", () => {
+  assert.equal(lib.askGate(OFFICIAL, [OFFICIAL + "/"]).ok, false);
+  assert.equal(lib.askGate("http://dr-agile-leadership-lineage.vercel.app", [OFFICIAL]).ok, false);
+});
+
+test("with no allowed origins configured the question box is closed, with no link to offer", () => {
+  assert.deepEqual(lib.askGate(OFFICIAL, []), { ok: false, official: "", here: false });
+  assert.deepEqual(lib.askGate(OFFICIAL, undefined), { ok: false, official: "", here: false });
+});
+
+test("the official link keeps the visitor's view", () => {
+  assert.equal(lib.officialLink(OFFICIAL, "#view=cards&q=lewin"), OFFICIAL + "/#view=cards&q=lewin");
+  assert.equal(lib.officialLink(OFFICIAL, ""), OFFICIAL + "/");
+});
+
+test("with no allowed origins, the official link falls back to the URL the build was given", () => {
+  assert.deepEqual(lib.askGate("https://preview.example", [], OFFICIAL), { ok: false, official: OFFICIAL, here: false });
+  assert.deepEqual(lib.askGate(OFFICIAL, [OFFICIAL], "https://other.example"), { ok: true, official: OFFICIAL, here: false });
+});
+
+test("on the official site itself with no allowed origins, the box is off with no link back to the same page (Codex review of PR #30)", () => {
+  assert.deepEqual(lib.askGate(OFFICIAL, [], OFFICIAL), { ok: false, official: "", here: true });
+  assert.equal(lib.askGate("https://preview.example", [], OFFICIAL).here, false);
+});
+
+// Issue #26: "Microsoft's Lost Decade" is a magazine article, and the form only offered
+// "book, paper, or applied case". A work can be any citable piece; the source says where it appeared.
+test("a suggested work can be an article or a talk, in the page and in both issue forms", () => {
+  assert.match(lib.SUGGESTION_KINDS.work, /article/);
+  assert.match(lib.SUGGESTION_KINDS.work, /talk/);
+  for (const file of ["suggest.yml", "request-node.yml"]) {
+    const kind = formFields(file).find(f => f.id === "kind");
+    assert.ok(kind.options.includes(lib.SUGGESTION_KINDS.work), file);
+  }
+  const page = fs.readFileSync(path.join(root, "public/template.html"), "utf8");
+  assert.match(page, /<option value="work">[^<]*article[^<]*<\/option>/);
+});
+
+test("the Source fields ask where the work appeared, not only author, title and year", () => {
+  const page = fs.readFileSync(path.join(root, "public/template.html"), "utf8");
+  for (const id of ["sSource", "fSource"]) {
+    assert.match(page, new RegExp(`id="${id}"[^>]*placeholder="[^"]*where it appeared`), id);
+  }
+  for (const file of ["suggest.yml", "request-node.yml"]) {
+    const text = fs.readFileSync(path.join(root, ".github/ISSUE_TEMPLATE", file), "utf8");
+    const source = text.split(/\n  - type: /).find(b => /\n    id: source\n/.test(b));
+    assert.match(source, /where it appeared/, file);
+  }
+});
+
+// ── First load, part A (issue #31): fewer links by default ──────────────────
+// Only "inherited from" links are drawn at first; a selected node always shows all its own links.
+test("the default view draws only 'inherited from' links", () => {
+  assert.deepEqual(lib.DEFAULT_LINKS, ["inh"]);
+  const c = lib.viewCounts(nodes, edges, { tech: true, links: lib.DEFAULT_LINKS });
+  assert.equal(c.links, edges.filter(e => e.type === "inh").length);
+  assert.ok(c.links < edges.length);
+});
+
+test("a selected node shows all its own links, whatever the link filter", () => {
+  const f = { tech: true, links: ["inh"], selected: "scrum" };
+  const own = edges.filter(e => e.from === "scrum" || e.to === "scrum");
+  assert.ok(own.some(e => e.type === "loo"), "Scrum has 'loosely inspired by' links to test with");
+  for (const e of own) assert.equal(lib.edgeShown(e, nodes, f), true, `${e.from} → ${e.to}`);
+  const other = edges.find(e => e.type === "loo" && e.from !== "scrum" && e.to !== "scrum");
+  assert.equal(lib.edgeShown(other, nodes, f), false, "links that don't touch the selected node still follow the filter");
+});
+
+test("a selected node's own links still respect hidden nodes", () => {
+  const f = { tech: false, links: ["inh"], selected: "scrum" };
+  const toTech = edges.find(e => e.from === "scrum" && nodes.find(n => n.id === e.to).tech);
+  assert.ok(toTech, "Scrum links to a tech node");
+  assert.equal(lib.edgeShown(toTech, nodes, f), false);
+});
+
+test("the link count follows the selected node's exception", () => {
+  const base = lib.viewCounts(nodes, edges, { tech: true, links: ["inh"] }).links;
+  const sel = lib.viewCounts(nodes, edges, { tech: true, links: ["inh"], selected: "scrum" }).links;
+  const extra = edges.filter(e => e.type !== "inh" && (e.from === "scrum" || e.to === "scrum")).length;
+  assert.equal(sel, base + extra);
+});
+
+test("link types are written to the hash only when they differ from the default", () => {
+  assert.equal(lib.filtersToHash({ ...defaultView, links: ["inh"] }), "");
+  const all = lib.filtersToHash({ ...defaultView, links: ["inh", "loo", "rea"] });
+  assert.equal(all, "links=inh,loo,rea");
+  assert.deepEqual(lib.filtersFromHash(all, hashKnown).links, ["inh", "loo", "rea"]);
+  const none = lib.filtersToHash({ ...defaultView, links: [] });
+  assert.equal(none, "links=");
+  assert.deepEqual(lib.filtersFromHash(none, hashKnown).links, []);
+});
+
+test("link chips name the change from the default, and clearing them restores the default", () => {
+  assert.deepEqual(lib.activeFilters({ links: ["inh"] }), [], "the default shows no chip");
+  const f = { links: ["loo"] };
+  const labels = lib.activeFilters(f).map(c => c.label);
+  assert.deepEqual(labels, ["No links: inherited from", "Links: loosely inspired by"]);
+  assert.deepEqual(lib.clearAll(f).links, ["inh"]);
+  const inhBack = lib.clearFilter(f, lib.activeFilters(f)[0].key);
+  assert.deepEqual(inhBack.links.slice().sort(), ["inh", "loo"]);
+});
+
+// A trace must be the same when its shared URL is opened, where nothing is selected yet
+// (Codex review of PR #37): the trace root carries the selected node's exception itself.
+test("tracing from the hash follows the root's own non-default links without a selection", () => {
+  const f = { tech: true, links: ["inh"] };
+  const set = lib.lineageOnView("mcgregor", 1, nodes, edges, f);
+  assert.ok(set.has("edmondson"), "McGregor → Edmondson is 'loosely inspired by', and McGregor is the root");
+  assert.deepEqual([...set].sort(), [...lib.lineageOnView("mcgregor", 1, nodes, edges, { ...f, selected: "mcgregor" })].sort());
+});
+
+test("while tracing, the root's own links are drawn even with no node selected", () => {
+  const f = { tech: true, links: ["inh"], tracing: { id: "mcgregor", name: "Theory X / Theory Y", depth: 1 },
+    trace: lib.lineageOnView("mcgregor", 1, nodes, edges, { tech: true, links: ["inh"] }) };
+  const e = edges.find(x => x.from === "mcgregor" && x.to === "edmondson");
+  assert.equal(lib.edgeShown(e, nodes, f), true);
+  assert.equal(lib.viewCounts(nodes, edges, f).links, edges.filter(x => lib.edgeShown(x, nodes, f)).length);
+});
+
+// ── Tension lines (issue #38) ───────────────────────────────────────────────
+// "In tension with" is a fourth line type in the legend, off by default. Tensions are not
+// lineage links: no direction, not traced, not counted.
+test("tension lines are a line type that is off by default", () => {
+  assert.deepEqual(lib.LINE_TYPES, ["inh", "loo", "rea", "ten"]);
+  assert.ok(!lib.DEFAULT_LINKS.includes("ten"));
+  assert.deepEqual(lib.LINK_TYPES, ["inh", "loo", "rea"], "link types (forms, edges) don't include tension");
+  const [pair] = lib.tensionPairs(nodes).filter(p => p.a === "follett" || p.b === "follett");
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: lib.DEFAULT_LINKS }), false);
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: ["inh", "ten"] }), true);
+});
+
+test("each tension pair is drawn once, even when both nodes list it", () => {
+  const pairs = lib.tensionPairs(nodes);
+  const keys = pairs.map(p => [p.a, p.b].sort().join("|"));
+  assert.equal(new Set(keys).size, keys.length, "no pair twice");
+  assert.equal(keys.filter(k => k === "large-scale-scrum|scaled-agile").length, 1, "SAFe and LeSS list each other");
+  assert.equal(keys.filter(k => k === "mayo|taylor").length, 1, "Mayo and Taylor list each other");
+  const expected = new Set(nodes.flatMap(n => (n.tension || []).map(t => [n.id, t].sort().join("|"))));
+  assert.equal(pairs.length, expected.size);
+});
+
+test("tension pairs skip ids that aren't on the map", () => {
+  const pairs = lib.tensionPairs([{ id: "a", tension: ["b", "ghost"] }, { id: "b", tension: [] }]);
+  assert.deepEqual(pairs.map(p => [p.a, p.b]), [["a", "b"]]);
+});
+
+test("a tension line is drawn only between visible nodes", () => {
+  const pair = lib.tensionPairs(nodes).find(p => [p.a, p.b].sort().join("|") === "large-scale-scrum|scaled-agile");
+  assert.equal(lib.tensionShown(pair, nodes, { tech: false, links: ["ten"] }), false, "both are tech nodes");
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: ["ten"] }), true);
+  const trace = new Set(["scaled-agile", "scrum"]);
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: ["ten"], trace }), false, "LeSS is outside the trace");
+});
+
+test("a selected node doesn't turn tension lines on: off means off", () => {
+  const pair = lib.tensionPairs(nodes).find(p => p.a === "scaled-agile" || p.b === "scaled-agile");
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: ["inh"], selected: "scaled-agile" }), false);
+});
+
+test("tension lines are not traced and not counted as links", () => {
+  const f = { tech: true, links: ["inh", "loo", "rea"] };
+  const g = { ...f, links: [...f.links, "ten"] };
+  assert.deepEqual(lib.viewCounts(nodes, edges, g), lib.viewCounts(nodes, edges, f));
+  assert.deepEqual([...lib.lineageOnView("scaled-agile", "all", nodes, edges, g)].sort(),
+    [...lib.lineageOnView("scaled-agile", "all", nodes, edges, f)].sort());
+});
+
+test("tension lines are kept in the hash, and the default writes nothing", () => {
+  assert.equal(lib.filtersToHash({ ...defaultView, links: ["inh"] }), "");
+  const h = lib.filtersToHash({ ...defaultView, links: ["inh", "ten"] });
+  assert.equal(h, "links=inh,ten");
+  assert.deepEqual(lib.filtersFromHash(h, hashKnown).links, ["inh", "ten"]);
+  assert.deepEqual(lib.filtersFromHash("links=ten,bogus", hashKnown).links, ["ten"]);
+});
+
+test("a tension chip shows when the lines are on, and clearing it turns them off", () => {
+  const f = { links: ["inh", "ten"] };
+  const chips = lib.activeFilters(f);
+  assert.deepEqual(chips.map(c => c.label), ["Links: in tension with"]);
+  assert.deepEqual(lib.clearFilter(f, chips[0].key).links, ["inh"]);
+  assert.deepEqual(lib.clearAll(f).links, ["inh"]);
+});
+
+// ── First load, part B (issue #31): compressed early decades ────────────────
+// Years before 1950 hold few nodes, so they take less width; from 1950 on, the scale is unchanged.
+test("decades from 1950 on keep their width on the timeline", () => {
+  const s = lib.timeScale({ min: 1900, max: 2020 });
+  assert.equal(s.x(1990) - s.x(1980), 10 * lib.TIME_SCALE.px);
+  assert.equal(s.x(2020) - s.x(1950), 70 * lib.TIME_SCALE.px);
+});
+
+test("decades before 1950 are narrower", () => {
+  const s = lib.timeScale({ min: 1900, max: 2020 });
+  assert.ok(lib.TIME_SCALE.earlyPx < lib.TIME_SCALE.px);
+  assert.equal(s.x(1920) - s.x(1910), 10 * lib.TIME_SCALE.earlyPx);
+  assert.equal(s.x(1900), lib.TIME_SCALE.x0, "the axis starts at the left margin");
+  assert.equal(s.x(1950), lib.TIME_SCALE.x0 + 50 * lib.TIME_SCALE.earlyPx, "no jump at 1950");
+});
+
+test("the compressed timeline is narrower than the old one, and keeps years in order", () => {
+  const s = lib.timeScale({ min: 1900, max: 2020 });
+  const old = y => lib.TIME_SCALE.x0 + (y - 1900) * lib.TIME_SCALE.px;
+  assert.ok(s.x(2020) < old(2020));
+  const ys = [...new Set(nodes.map(n => n.y))].sort((a, b) => a - b);
+  for (let i = 1; i < ys.length; i++) assert.ok(s.x(ys[i]) > s.x(ys[i - 1]), `${ys[i - 1]} before ${ys[i]}`);
+});
+
+test("a view that starts at or after 1950 uses the full scale throughout", () => {
+  const s = lib.timeScale({ min: 1960, max: 2000 });
+  assert.equal(s.x(1960), lib.TIME_SCALE.x0);
+  assert.equal(s.x(1970) - s.x(1960), 10 * lib.TIME_SCALE.px);
+});
+
+test("a view that starts before 1900 is compressed up to 1950 too", () => {
+  const s = lib.timeScale({ min: 1800, max: 2020 });
+  assert.equal(s.x(1800), lib.TIME_SCALE.x0);
+  assert.equal(s.x(1850) - s.x(1840), 10 * lib.TIME_SCALE.earlyPx);
+  assert.equal(s.x(2000) - s.x(1990), 10 * lib.TIME_SCALE.px);
+});
+
+test("the timeline fitted to a narrowed view keeps the same scale rules", () => {
+  // Hide mode with only Psychodynamic fits 1960–2000 (viewRange): uniform full scale.
+  const r = lib.viewRange(nodes, lensBase({ tech: false, lanes: ["psychodynamic"], hide: true }));
+  const s = lib.timeScale(r);
+  assert.equal(s.x(r.max) - s.x(r.min), (r.max - r.min) * lib.TIME_SCALE.px);
 });

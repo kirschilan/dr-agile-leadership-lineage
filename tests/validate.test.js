@@ -51,3 +51,33 @@ test("tension must point to existing nodes", () => {
   d.nodes[1].tension = ["ghost"];
   assert.ok(validateData(d.nodes, d.edges).some(e => /unknown node "ghost"/.test(e)));
 });
+
+// ── Unlinked nodes (owner decision, December 2026) ──────────────────────────
+// A node with no lineage link in or out floats free on the map. Each one must be
+// accepted here with the reason; a new unlinked node fails until it is linked or added.
+const { unlinkedNodes } = require("../scripts/validate-lib.js");
+const fs = require("fs");
+const path = require("path");
+const readData = f => JSON.parse(fs.readFileSync(path.join(__dirname, "../data", f), "utf8"));
+
+const ACCEPTED_UNLINKED = {
+  leadership: "Fiedler and Hersey & Blanchard build on the Ohio State studies and Reddin, which are not on the map.",
+  freedom: "No source found tying the Netflix deck to an earlier node or a later one to it.",
+  alliance: "No source found tying Tours of Duty to an earlier node."
+};
+
+test("a node with no lineage link in or out is reported as unlinked", () => {
+  const d = good();
+  d.nodes.push({ ...d.nodes[0], id: "c" });
+  assert.deepEqual(unlinkedNodes(d.nodes, d.edges), ["c"]);
+});
+
+test("tension alone does not count as a link", () => {
+  const d = good();
+  d.edges = [];
+  assert.deepEqual(unlinkedNodes(d.nodes, d.edges).sort(), ["a", "b"]);
+});
+
+test("every unlinked node on the map is an accepted one, and every accepted one is still unlinked", () => {
+  assert.deepEqual(unlinkedNodes(readData("nodes.json"), readData("edges.json")).sort(), Object.keys(ACCEPTED_UNLINKED).sort());
+});

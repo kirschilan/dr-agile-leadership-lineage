@@ -98,7 +98,7 @@
   // or GitHub won't pre-select them.
   const SUGGESTION_KINDS = {
     node: NEW_NODE_KIND,
-    work: "New work (book, paper, or applied case) for an existing node",
+    work: "New work (book, article, paper, talk, or case) for an existing node",
     link: "New lineage link between two existing nodes",
     correction: "Correction to an existing entry"
   };
@@ -287,6 +287,13 @@
     { id: "modern", title: "Modern practice (1980s–now)" }
   ];
   const LINK_TYPES = ["inh", "loo", "rea"];
+  // Drawn on first load (issue #31): only "inherited from", so the map opens less crowded.
+  const DEFAULT_LINKS = ["inh"];
+  // Line types in the legend: the link types plus "in tension with" (issue #38). Tensions come
+  // from each node's `tension` list, not from edges, so a trace or the link count never sees them.
+  const LINE_TYPES = [...LINK_TYPES, "ten"];
+  const LINE_LABEL = { ...EDGE_LABEL, ten: "in tension with" };
+  const sameLinks = (a, b) => LINE_TYPES.every(t => list(a).includes(t) === list(b).includes(t));
   const DEPTH_LABEL = { 1: "1 step", 2: "2 steps", all: "all steps" };
   const list = v => (Array.isArray(v) ? v : []);
 
@@ -316,7 +323,11 @@
     if (f.bridge) chips.push({ key: "bridge", label: "Bridge works only" });
     if (f.mine === false) chips.push({ key: "mine", label: "My nodes hidden" });
     if (f.tech) chips.push({ key: "tech", label: "Tech threads on" });
-    for (const t of LINK_TYPES) if (!list(f.links).includes(t)) chips.push({ key: "link:" + t, label: "No links: " + EDGE_LABEL[t] });
+    // Link chips name what differs from the default: a default type switched off, or another switched on.
+    for (const t of LINE_TYPES) {
+      const on = list(f.links).includes(t), byDefault = DEFAULT_LINKS.includes(t);
+      if (on !== byDefault) chips.push({ key: "link:" + t, label: (on ? "Links: " : "No links: ") + LINE_LABEL[t] });
+    }
     if (str(f.q).trim()) chips.push({ key: "q", label: "Search: " + str(f.q).trim() });
     if (f.tracing) chips.push({ key: "trace", label: `Tracing: ${f.tracing.name} · ${DEPTH_LABEL[f.tracing.depth] || f.tracing.depth}` });
     return chips;
@@ -327,7 +338,10 @@
     const [kind, val] = String(key).split(":");
     if (kind === "lane") g.lanes = g.lanes.filter(x => x !== val);
     else if (kind === "band") g.bands = g.bands.filter(x => x !== val);
-    else if (kind === "link" && LINK_TYPES.includes(val) && !g.links.includes(val)) g.links.push(val);
+    else if (kind === "link" && LINE_TYPES.includes(val)) {
+      g.links = g.links.filter(x => x !== val);
+      if (DEFAULT_LINKS.includes(val)) g.links.push(val);
+    }
     else if (kind === "bridge") g.bridge = false;
     else if (kind === "mine") g.mine = true;
     else if (kind === "tech") g.tech = false;
@@ -364,7 +378,9 @@
   // link types, and in hide mode the lenses), so a trace never passes through a hidden node.
   function lineageOnView(id, depth, nodes, edges, f) {
     const byId = new Map(nodes.map(n => [n.id, n]));
-    const base = { ...f, trace: null };
+    // The root keeps all its own links, as a selected node does; this doesn't depend on
+    // the selection, so a shared URL rebuilds the same trace (Codex review of PR #37).
+    const base = { ...f, trace: null, selected: id };
     return lineageOf(id, edges.filter(e => edgeShown(e, byId, base)), depth);
   }
   // ── The view in the URL hash, so a prepared view can be shared ────────────
@@ -376,6 +392,21 @@
   // emoji is never split), with any lone half of a surrogate pair dropped so it can be encoded.
   // It keeps spaces as typed (the search box holds it while the visitor types); trimming
   // happens only when matching and when sharing.
+  // Ask the map works only from the origins in ALLOWED_ORIGIN (api/ask.js rejects the rest,
+  // and the Turnstile widget fails on other hostnames). Exact match, as the server checks it.
+  // `here`: the page is already on the official URL (e.g. production missing ALLOWED_ORIGIN),
+  // so there is nowhere to send the visitor; the box is just not switched on.
+  function askGate(origin, allowed, fallback) {
+    const list = Array.isArray(allowed) ? allowed : [];
+    const ok = list.includes(origin);
+    const official = list[0] || fallback || "";
+    const here = !ok && official === origin;
+    return { ok, official: here ? "" : official, here };
+  }
+  function officialLink(official, hash) {
+    return official + "/" + (hash || "");
+  }
+
   function capQuery(q) {
     const raw = typeof q === "string" ? q : q == null ? "" : String(q);
     return Array.from(raw).filter(ch => !/^[\uD800-\uDFFF]$/.test(ch)).slice(0, MAX_Q).join("");
@@ -386,7 +417,7 @@
     if (v.view === "cards") add("view", "cards");
     if (list(v.lanes).length) parts.push("lanes=" + list(v.lanes).join(","));
     if (list(v.bands).length) parts.push("eras=" + list(v.bands).join(","));
-    if (!LINK_TYPES.every(t => list(v.links).includes(t))) parts.push("links=" + LINK_TYPES.filter(t => list(v.links).includes(t)).join(","));
+    if (!sameLinks(v.links, DEFAULT_LINKS)) parts.push("links=" + LINE_TYPES.filter(t => list(v.links).includes(t)).join(","));
     if (v.bridge) add("bridge", 1);
     if (v.mine === false) add("mine", 0);
     if (v.tech) add("tech", 1);
@@ -415,7 +446,7 @@
       view: raw.view === "cards" ? "cards" : "timeline",
       lanes: pick("lanes", LANE_IDS) || [],
       bands: pick("eras", BANDS.map(b => b.id)) || [],
-      links: pick("links", LINK_TYPES) || LINK_TYPES.slice(),
+      links: pick("links", LINE_TYPES) || DEFAULT_LINKS.slice(),
       bridge: raw.bridge === "1",
       mine: raw.mine !== "0",
       tech: raw.tech === "1",
@@ -429,10 +460,34 @@
     const textHit = !q || [n.name, n.era, ...(n.tags || [])].join(" ").toLowerCase().includes(q);
     return textHit && lensMatch(n, f);
   }
+  // A link is drawn when both ends are visible and its type is on, or when it touches
+  // the selected node (f.selected) or the traced root (f.tracing.id), whose own lineage is always shown.
   function edgeShown(e, nodes, f) {
     const byId = nodes instanceof Map ? nodes : new Map(nodes.map(n => [n.id, n]));
     const a = byId.get(e.from), b = byId.get(e.to);
-    return !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f) && (f.links || []).includes(e.type);
+    const roots = [f.selected, f.tracing && f.tracing.id].filter(Boolean);
+    const own = roots.includes(e.from) || roots.includes(e.to);
+    return !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f) && (own || list(f.links).includes(e.type));
+  }
+  // Tensions as undirected pairs, one per pair even when both nodes list it; unknown ids are skipped.
+  function tensionPairs(nodes) {
+    const ids = new Set(nodes.map(n => n.id)), seen = new Set(), pairs = [];
+    for (const n of nodes) {
+      for (const t of list(n.tension)) {
+        const key = [n.id, t].sort().join("\n");
+        if (t === n.id || !ids.has(t) || seen.has(key)) continue;
+        seen.add(key);
+        pairs.push({ a: n.id, b: t });
+      }
+    }
+    return pairs;
+  }
+  // A tension line is drawn only when the type is on and both nodes are visible.
+  // Unlike links, a selected node doesn't turn them on: off means off.
+  function tensionShown(pair, nodes, f) {
+    const byId = nodes instanceof Map ? nodes : new Map(nodes.map(n => [n.id, n]));
+    const a = byId.get(pair.a), b = byId.get(pair.b);
+    return list(f.links).includes("ten") && !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f);
   }
   function viewCounts(nodes, edges, f) {
     const byId = new Map(nodes.map(n => [n.id, n]));
@@ -460,6 +515,16 @@
     const min = Math.floor(Math.min(...ys) / 10) * 10;
     return { min, max: Math.max(min + 10, Math.ceil(Math.max(...ys) / 10) * 10) };
   }
+  // Year to x on the timeline (issue #31, part B). Years before `knee` hold few nodes, so they
+  // take `earlyPx` per year; from `knee` on, `px` per year as before. x0 is the left margin.
+  const TIME_SCALE = { x0: 20, px: 26, earlyPx: 10, knee: 1950 };
+  function timeScale(range) {
+    const { x0, px, earlyPx, knee } = TIME_SCALE;
+    const min = range.min;
+    const kneeX = x0 + Math.max(0, knee - min) * earlyPx;
+    const x = y => (y < knee ? x0 + (y - min) * earlyPx : kneeX + (y - Math.max(knee, min)) * px);
+    return { x, min, max: range.max };
+  }
   function yearRange(nodes) {
     const ys = nodes.map(n => n.y).filter(Number.isFinite);
     return {
@@ -470,7 +535,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, askGate, officialLink,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

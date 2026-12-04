@@ -15,7 +15,7 @@ body:
       label: What are you suggesting?
       options:
         - New node (a school of thought, method, or practice)
-        - New work (book, paper, or applied case) for an existing node
+        - New work (book, article, paper, talk, or case) for an existing node
         - New lineage link between two existing nodes
         - Correction to an existing entry
     validations:
@@ -36,7 +36,7 @@ body:
     id: source
     attributes:
       label: Source
-      description: Full citation or link. Needed for a new node, work or link; optional for a correction.
+      description: "Full citation: author, title, where it appeared (publisher, magazine, journal or site) and year, or a link. Needed for a new node, work or link; optional for a correction."
   - type: textarea
     id: reason
     attributes:
