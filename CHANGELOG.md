@@ -4,6 +4,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- Easier first look on a phone (#31, part C): the intro is one sentence, with a folded "How to read the map" guide that explains the inherited-only start, the legend toggles, selecting and deselecting a node, and Lenses. The toolbar is more compact, so the map starts higher (on an iPhone 13, at 307px from the top instead of 527px), and the lane labels take less width.
 - Footer note now reads "Verify against primary sources before use" (was "before workshop use").
 - The map opens less crowded (#31, part A): only "inherited from" links are drawn at first. Turn the other types on in the legend. A selected node always shows all of its own links. **Shared links made before this change** that don't name link types now open with only "inherited from" links; add `links=inh,loo,rea` to the address to see them all.
 - Two new loose links so fewer nodes float alone: Self-determination theory → Management 3.0 and Conway's law → Large-Scale Scrum.

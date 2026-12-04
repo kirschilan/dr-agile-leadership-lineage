@@ -14,7 +14,10 @@
 body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);line-height:1.45}
 .top{max-width:1400px;margin:0 auto;padding:22px 32px 0}
 h1{font-size:26px;margin:0 0 6px;font-weight:600}
-.sub{color:var(--muted);font-size:15px;margin:0 0 12px;max-width:880px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 4px;max-width:880px}
+.howto{color:var(--muted);font-size:14px;margin:0 0 10px;max-width:880px}
+.howto summary{cursor:pointer;color:var(--ink);font-size:14px}
+.howto p{margin:6px 0}
 .toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip,.tog{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
@@ -138,13 +141,35 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   .lens-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.28)}
   .sheet-done{display:block;width:100%;margin-top:4px}
 }
+/* Phones (issue #31, part C): the map starts within the first screen; controls take at most two rows. */
+@media (max-width:640px){
+  .top{padding-top:14px}
+  h1{font-size:21px;margin-bottom:2px}
+  .sub{font-size:14px}
+  .controls{gap:6px}
+  .controls .sep{display:none}
+  .controls .tog{padding:5px 10px;font-size:12px}
+  .controls input[type=search]{flex:1 1 90px;min-width:0;max-width:none;font-size:14px}
+  .controls .act{flex:1 1 0;padding:5px 6px;white-space:nowrap}
+  .legend{gap:8px;margin-top:8px;font-size:11px}
+  .lgd{padding:2px 8px;font-size:11px}
+  .vcount{width:100%}
+  .tl-wrap{--label-w:104px}
+  .lane-label{padding:0 6px;font-size:10px;letter-spacing:0;overflow-wrap:anywhere;hyphens:auto}
+}
 @media (max-width:640px){.top,main,#detail,footer{padding-left:16px;padding-right:16px}.dlg .row{grid-template-columns:1fr}.dlg .link-row{grid-template-columns:1fr 1fr 32px}.dlg .link-row .link-node{grid-column:1/-1;grid-row:1}}
 </style>
 </head>
 <body>
 <div class="top">
   <h1>Leadership & Organization Lineage</h1>
-  <p class="sub">Time runs left to right. Lanes are paradigms. Solid lines show direct inheritance, dashed lines loose inspiration, and red dotted lines a reaction against. Click a line type in the legend to show or hide it, and open Lenses to pick lanes, eras, bridge works or tech threads. Scroll inside the map: the years and paradigm lanes stay in place. Click any node for its reading, taglines, and lineage; click it again or press Esc to deselect it.</p>
+  <p class="sub">A century of ideas on leading and organizing, traced as a family tree of paradigms.</p>
+  <details class="howto"><summary>How to read the map</summary>
+    <p>Time runs left to right, and each lane is a paradigm. Scroll inside the map: the years and lanes stay in place.</p>
+    <p>At first only solid lines are drawn, showing what each idea inherited from an earlier one. Click a line type in the legend to add dashed lines (loose inspiration) or red dotted lines (a reaction against).</p>
+    <p>Click a node for its reading, taglines and lineage; all of its own lines are drawn while it is selected. Click it again or press Esc to deselect it.</p>
+    <p>Open Lenses to pick lanes, eras, bridge works or tech threads.</p>
+  </details>
   <div class="toolbar">
     <div class="controls">
       <button class="tog" id="vTimeline" aria-pressed="true">Timeline</button>
@@ -174,8 +199,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <div class="lens-backdrop" id="lensBackdrop" hidden></div>
     <div class="legend" role="group" aria-label="Link types: click to show or hide">
       <button class="lgd" type="button" data-link="inh" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--ink)" stroke-width="1.6"/></svg><span class="lbl">inherited from</span></button>
-      <button class="lgd" type="button" data-link="loo" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6 4"/></svg><span class="lbl">loosely inspired by</span></button>
-      <button class="lgd" type="button" data-link="rea" aria-pressed="true" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--reaction)" stroke-width="2" stroke-dasharray="2 3"/></svg><span class="lbl">reacted against</span></button>
+      <button class="lgd" type="button" data-link="loo" aria-pressed="false" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="6 4"/></svg><span class="lbl">loosely inspired by</span></button>
+      <button class="lgd" type="button" data-link="rea" aria-pressed="false" title="Show or hide these links"><svg width="36" height="8" aria-hidden="true"><line x1="0" y1="4" x2="36" y2="4" stroke="var(--reaction)" stroke-width="2" stroke-dasharray="2 3"/></svg><span class="lbl">reacted against</span></button>
       <span><svg width="36" height="12"><rect x="1" y="1" width="34" height="10" rx="5" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 2"/></svg>bridge work</span>
       <span class="vcount" id="vcount" aria-live="polite"></span>
     </div>
