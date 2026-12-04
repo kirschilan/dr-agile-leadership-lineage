@@ -166,7 +166,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <h1>Leadership & Organization Lineage</h1>
   <p class="sub">A century of ideas on leading and organizing, traced as a family tree of paradigms.</p>
   <details class="howto"><summary>How to read the map</summary>
-    <p>Time runs left to right, and each lane is a paradigm. Scroll inside the map: the years and lanes stay in place.</p>
+    <p>Time runs left to right, and each lane is a paradigm. The decades before 1950, which hold few ideas, are drawn narrower. Scroll inside the map: the years and lanes stay in place.</p>
     <p>At first only solid lines are drawn, showing what each idea inherited from an earlier one. Click a line type in the legend to add dashed lines (loose inspiration), red dotted lines (a reaction against) or purple lines between ideas in tension. Tension lines have no direction, are never traced, and show only while that legend button is on.</p>
     <p>Click a node for its reading, taglines and lineage; all of its own lineage links are drawn while it is selected, and its tension lines only if they are switched on in the legend. Click it again or press Esc to deselect it.</p>
     <p>Open Lenses to pick lanes, eras, bridge works or tech threads.</p>
@@ -387,9 +387,10 @@ function updateCount(){
   document.getElementById("vcount").textContent = MapLib.countLabel(c, state.view);
 }
 
-const PX = 26, X0 = 20, PW = 200, PH = 30, ROW = 40, PAD = 14, AXIS = 40;
+const PW = 200, PH = 30, ROW = 40, PAD = 14, AXIS = 40;
 let YEAR_MIN = 1900, YEAR_MAX = 2020;
-const xOf = y => X0 + (y - YEAR_MIN) * PX;
+// Year to x: decades before 1950 are narrower (MapLib.timeScale, issue #31 part B).
+let xOf = MapLib.timeScale({min: YEAR_MIN, max: YEAR_MAX}).x;
 
 function layoutTimeline(){
   const pos = {};
@@ -422,6 +423,7 @@ function el(tag, attrs, parent){
 
 function drawTimeline(){
   ({min: YEAR_MIN, max: YEAR_MAX} = MapLib.viewRange(NODES, filters()));
+  xOf = MapLib.timeScale({min: YEAR_MIN, max: YEAR_MAX}).x;
   const L = layoutTimeline();
 
   axisSvg.innerHTML = "";

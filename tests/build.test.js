@@ -163,6 +163,10 @@ test("the reading guide explains the default links, the legend and the selected 
   assert.match(h, /Esc/);
 });
 
+test("the reading guide says the decades before 1950 are drawn narrower", () => {
+  assert.match(howTo(realTemplate).replace(/<[^>]+>/g, " "), /before 1950[^.]*narrower/);
+});
+
 test("the reading guide uses no #anchor links, since the URL hash holds the view", () => {
   assert.doesNotMatch(howTo(realTemplate), /href="#/);
 });
