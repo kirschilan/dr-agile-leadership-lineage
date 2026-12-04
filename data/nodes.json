@@ -87,7 +87,7 @@
    "tags":["Groups regress under anxiety.","Authority works as a container, not just a title."],
    "start":"Bion, Experiences in Groups (1961)",
    "change":"Leaders become targets of projection; clear roles and boundaries contain the anxiety.",
-   "tension":["mcgregor"],"works":[{"t":"Rice, The Enterprise and Its Environment (1963)","k":"theory"}]},
+   "tension":["mcgregor"],"works":[{"t":"Menzies, A Case-Study in the Functioning of Social Systems as a Defence against Anxiety (Human Relations 13, 1960)","k":"theory"},{"t":"Rice, The Enterprise and Its Environment (1963)","k":"theory"},{"t":"Hirschhorn, The Workplace Within (1988)","k":"theory"},{"t":"Obholzer & Roberts (eds), The Unconscious at Work (1994)","k":"applied"}]},
 
   {"id":"contingency","y":1961,"band":"verticals","p":"systems","name":"Contingency & structural design","era":"1961–67 · Burns & Stalker; Lawrence & Lorsch",
    "tags":["No single best structure.","Fit the design to the environment."],
