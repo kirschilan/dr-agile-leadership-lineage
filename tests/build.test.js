@@ -141,3 +141,33 @@ test("the official URL is the first allowed origin, else Vercel's production hos
   assert.equal(cfg({ productionHost: "p.example" }).officialUrl, "https://p.example");
   assert.equal(cfg({}).officialUrl, "");
 });
+
+// ── First load, part C (issue #31): the map within the first screen on a phone ──
+const introOf = html => html.match(/<p class="sub">([\s\S]*?)<\/p>/)[1];
+const howTo = html => (html.match(/<details class="howto">([\s\S]*?)<\/details>/) || [])[1];
+
+test("the intro is one short sentence, with the rest under 'How to read the map'", () => {
+  const intro = introOf(realTemplate).replace(/<[^>]+>/g, "");
+  assert.ok(intro.length <= 120, `intro is ${intro.length} characters`);
+  assert.equal((intro.match(/[.!?](\s|$)/g) || []).length, 1, "one sentence");
+  const h = howTo(realTemplate);
+  assert.ok(h, "a details block holds the reading guide");
+  assert.match(h, /<summary>How to read the map<\/summary>/);
+});
+
+test("the reading guide explains the default links, the legend and the selected node", () => {
+  const h = howTo(realTemplate).replace(/<[^>]+>/g, " ");
+  assert.match(h, /inherited/i);
+  assert.match(h, /legend/i);
+  assert.match(h, /select|click/i);
+  assert.match(h, /Esc/);
+});
+
+test("the reading guide uses no #anchor links, since the URL hash holds the view", () => {
+  assert.doesNotMatch(howTo(realTemplate), /href="#/);
+});
+
+test("the legend starts with only 'inherited from' pressed, matching the default view", () => {
+  const pressed = [...realTemplate.matchAll(/data-link="(\w+)" aria-pressed="(\w+)"/g)].map(m => m[1] + "=" + m[2]);
+  assert.deepEqual(pressed, ["inh=true", "loo=false", "rea=false"]);
+});
