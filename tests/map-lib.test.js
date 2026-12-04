@@ -829,3 +829,67 @@ test("while tracing, the root's own links are drawn even with no node selected",
   assert.equal(lib.edgeShown(e, nodes, f), true);
   assert.equal(lib.viewCounts(nodes, edges, f).links, edges.filter(x => lib.edgeShown(x, nodes, f)).length);
 });
+
+// ── Tension lines (issue #38) ───────────────────────────────────────────────
+// "In tension with" is a fourth line type in the legend, off by default. Tensions are not
+// lineage links: no direction, not traced, not counted.
+test("tension lines are a line type that is off by default", () => {
+  assert.deepEqual(lib.LINE_TYPES, ["inh", "loo", "rea", "ten"]);
+  assert.ok(!lib.DEFAULT_LINKS.includes("ten"));
+  assert.deepEqual(lib.LINK_TYPES, ["inh", "loo", "rea"], "link types (forms, edges) don't include tension");
+  const [pair] = lib.tensionPairs(nodes).filter(p => p.a === "follett" || p.b === "follett");
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: lib.DEFAULT_LINKS }), false);
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: ["inh", "ten"] }), true);
+});
+
+test("each tension pair is drawn once, even when both nodes list it", () => {
+  const pairs = lib.tensionPairs(nodes);
+  const keys = pairs.map(p => [p.a, p.b].sort().join("|"));
+  assert.equal(new Set(keys).size, keys.length, "no pair twice");
+  assert.equal(keys.filter(k => k === "large-scale-scrum|scaled-agile").length, 1, "SAFe and LeSS list each other");
+  assert.equal(keys.filter(k => k === "mayo|taylor").length, 1, "Mayo and Taylor list each other");
+  const expected = new Set(nodes.flatMap(n => (n.tension || []).map(t => [n.id, t].sort().join("|"))));
+  assert.equal(pairs.length, expected.size);
+});
+
+test("tension pairs skip ids that aren't on the map", () => {
+  const pairs = lib.tensionPairs([{ id: "a", tension: ["b", "ghost"] }, { id: "b", tension: [] }]);
+  assert.deepEqual(pairs.map(p => [p.a, p.b]), [["a", "b"]]);
+});
+
+test("a tension line is drawn only between visible nodes", () => {
+  const pair = lib.tensionPairs(nodes).find(p => [p.a, p.b].sort().join("|") === "large-scale-scrum|scaled-agile");
+  assert.equal(lib.tensionShown(pair, nodes, { tech: false, links: ["ten"] }), false, "both are tech nodes");
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: ["ten"] }), true);
+  const trace = new Set(["scaled-agile", "scrum"]);
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: ["ten"], trace }), false, "LeSS is outside the trace");
+});
+
+test("a selected node doesn't turn tension lines on: off means off", () => {
+  const pair = lib.tensionPairs(nodes).find(p => p.a === "scaled-agile" || p.b === "scaled-agile");
+  assert.equal(lib.tensionShown(pair, nodes, { tech: true, links: ["inh"], selected: "scaled-agile" }), false);
+});
+
+test("tension lines are not traced and not counted as links", () => {
+  const f = { tech: true, links: ["inh", "loo", "rea"] };
+  const g = { ...f, links: [...f.links, "ten"] };
+  assert.deepEqual(lib.viewCounts(nodes, edges, g), lib.viewCounts(nodes, edges, f));
+  assert.deepEqual([...lib.lineageOnView("scaled-agile", "all", nodes, edges, g)].sort(),
+    [...lib.lineageOnView("scaled-agile", "all", nodes, edges, f)].sort());
+});
+
+test("tension lines are kept in the hash, and the default writes nothing", () => {
+  assert.equal(lib.filtersToHash({ ...defaultView, links: ["inh"] }), "");
+  const h = lib.filtersToHash({ ...defaultView, links: ["inh", "ten"] });
+  assert.equal(h, "links=inh,ten");
+  assert.deepEqual(lib.filtersFromHash(h, hashKnown).links, ["inh", "ten"]);
+  assert.deepEqual(lib.filtersFromHash("links=ten,bogus", hashKnown).links, ["ten"]);
+});
+
+test("a tension chip shows when the lines are on, and clearing it turns them off", () => {
+  const f = { links: ["inh", "ten"] };
+  const chips = lib.activeFilters(f);
+  assert.deepEqual(chips.map(c => c.label), ["Links: in tension with"]);
+  assert.deepEqual(lib.clearFilter(f, chips[0].key).links, ["inh"]);
+  assert.deepEqual(lib.clearAll(f).links, ["inh"]);
+});
