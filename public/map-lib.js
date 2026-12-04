@@ -289,7 +289,11 @@
   const LINK_TYPES = ["inh", "loo", "rea"];
   // Drawn on first load (issue #31): only "inherited from", so the map opens less crowded.
   const DEFAULT_LINKS = ["inh"];
-  const sameLinks = (a, b) => LINK_TYPES.every(t => list(a).includes(t) === list(b).includes(t));
+  // Line types in the legend: the link types plus "in tension with" (issue #38). Tensions come
+  // from each node's `tension` list, not from edges, so a trace or the link count never sees them.
+  const LINE_TYPES = [...LINK_TYPES, "ten"];
+  const LINE_LABEL = { ...EDGE_LABEL, ten: "in tension with" };
+  const sameLinks = (a, b) => LINE_TYPES.every(t => list(a).includes(t) === list(b).includes(t));
   const DEPTH_LABEL = { 1: "1 step", 2: "2 steps", all: "all steps" };
   const list = v => (Array.isArray(v) ? v : []);
 
@@ -320,9 +324,9 @@
     if (f.mine === false) chips.push({ key: "mine", label: "My nodes hidden" });
     if (f.tech) chips.push({ key: "tech", label: "Tech threads on" });
     // Link chips name what differs from the default: a default type switched off, or another switched on.
-    for (const t of LINK_TYPES) {
+    for (const t of LINE_TYPES) {
       const on = list(f.links).includes(t), byDefault = DEFAULT_LINKS.includes(t);
-      if (on !== byDefault) chips.push({ key: "link:" + t, label: (on ? "Links: " : "No links: ") + EDGE_LABEL[t] });
+      if (on !== byDefault) chips.push({ key: "link:" + t, label: (on ? "Links: " : "No links: ") + LINE_LABEL[t] });
     }
     if (str(f.q).trim()) chips.push({ key: "q", label: "Search: " + str(f.q).trim() });
     if (f.tracing) chips.push({ key: "trace", label: `Tracing: ${f.tracing.name} · ${DEPTH_LABEL[f.tracing.depth] || f.tracing.depth}` });
@@ -334,7 +338,7 @@
     const [kind, val] = String(key).split(":");
     if (kind === "lane") g.lanes = g.lanes.filter(x => x !== val);
     else if (kind === "band") g.bands = g.bands.filter(x => x !== val);
-    else if (kind === "link" && LINK_TYPES.includes(val)) {
+    else if (kind === "link" && LINE_TYPES.includes(val)) {
       g.links = g.links.filter(x => x !== val);
       if (DEFAULT_LINKS.includes(val)) g.links.push(val);
     }
@@ -413,7 +417,7 @@
     if (v.view === "cards") add("view", "cards");
     if (list(v.lanes).length) parts.push("lanes=" + list(v.lanes).join(","));
     if (list(v.bands).length) parts.push("eras=" + list(v.bands).join(","));
-    if (!sameLinks(v.links, DEFAULT_LINKS)) parts.push("links=" + LINK_TYPES.filter(t => list(v.links).includes(t)).join(","));
+    if (!sameLinks(v.links, DEFAULT_LINKS)) parts.push("links=" + LINE_TYPES.filter(t => list(v.links).includes(t)).join(","));
     if (v.bridge) add("bridge", 1);
     if (v.mine === false) add("mine", 0);
     if (v.tech) add("tech", 1);
@@ -442,7 +446,7 @@
       view: raw.view === "cards" ? "cards" : "timeline",
       lanes: pick("lanes", LANE_IDS) || [],
       bands: pick("eras", BANDS.map(b => b.id)) || [],
-      links: pick("links", LINK_TYPES) || DEFAULT_LINKS.slice(),
+      links: pick("links", LINE_TYPES) || DEFAULT_LINKS.slice(),
       bridge: raw.bridge === "1",
       mine: raw.mine !== "0",
       tech: raw.tech === "1",
@@ -464,6 +468,26 @@
     const roots = [f.selected, f.tracing && f.tracing.id].filter(Boolean);
     const own = roots.includes(e.from) || roots.includes(e.to);
     return !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f) && (own || list(f.links).includes(e.type));
+  }
+  // Tensions as undirected pairs, one per pair even when both nodes list it; unknown ids are skipped.
+  function tensionPairs(nodes) {
+    const ids = new Set(nodes.map(n => n.id)), seen = new Set(), pairs = [];
+    for (const n of nodes) {
+      for (const t of list(n.tension)) {
+        const key = [n.id, t].sort().join("\n");
+        if (t === n.id || !ids.has(t) || seen.has(key)) continue;
+        seen.add(key);
+        pairs.push({ a: n.id, b: t });
+      }
+    }
+    return pairs;
+  }
+  // A tension line is drawn only when the type is on and both nodes are visible.
+  // Unlike links, a selected node doesn't turn them on: off means off.
+  function tensionShown(pair, nodes, f) {
+    const byId = nodes instanceof Map ? nodes : new Map(nodes.map(n => [n.id, n]));
+    const a = byId.get(pair.a), b = byId.get(pair.b);
+    return list(f.links).includes("ten") && !!a && !!b && nodeVisible(a, f) && nodeVisible(b, f);
   }
   function viewCounts(nodes, edges, f) {
     const byId = new Map(nodes.map(n => [n.id, n]));
@@ -501,7 +525,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, askGate, officialLink,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, askGate, officialLink,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

@@ -169,5 +169,14 @@ test("the reading guide uses no #anchor links, since the URL hash holds the view
 
 test("the legend starts with only 'inherited from' pressed, matching the default view", () => {
   const pressed = [...realTemplate.matchAll(/data-link="(\w+)" aria-pressed="(\w+)"/g)].map(m => m[1] + "=" + m[2]);
-  assert.deepEqual(pressed, ["inh=true", "loo=false", "rea=false"]);
+  assert.deepEqual(pressed, ["inh=true", "loo=false", "rea=false", "ten=false"]);
+});
+
+test("the legend offers tension lines, and the reading guide says they are off at first", () => {
+  assert.match(realTemplate, /data-link="ten"[^>]*>.*?<span class="lbl">in tension with<\/span>/);
+  const h = howTo(realTemplate).replace(/<[^>]+>/g, " ");
+  assert.match(h, /tension/i);
+  // A selected node doesn't turn tension lines on, so the guide mustn't promise "all of its own lines".
+  assert.doesNotMatch(h, /all of its own lines/);
+  assert.match(h, /own lineage links/);
 });
