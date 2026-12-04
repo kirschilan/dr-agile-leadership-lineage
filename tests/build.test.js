@@ -174,5 +174,9 @@ test("the legend starts with only 'inherited from' pressed, matching the default
 
 test("the legend offers tension lines, and the reading guide says they are off at first", () => {
   assert.match(realTemplate, /data-link="ten"[^>]*>.*?<span class="lbl">in tension with<\/span>/);
-  assert.match(howTo(realTemplate).replace(/<[^>]+>/g, " "), /tension/i);
+  const h = howTo(realTemplate).replace(/<[^>]+>/g, " ");
+  assert.match(h, /tension/i);
+  // A selected node doesn't turn tension lines on, so the guide mustn't promise "all of its own lines".
+  assert.doesNotMatch(h, /all of its own lines/);
+  assert.match(h, /own lineage links/);
 });
