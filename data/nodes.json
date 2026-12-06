@@ -27,7 +27,7 @@
    "tags":["Decisions are bounded; design for that.","Satisfice, do not maximize."],
    "start":"Simon, Administrative Behavior (1947)",
    "change":"Organizations are decision systems, and structure decides what people can notice and decide.",
-   "tension":["taylor"],"works":[]},
+   "tension":["taylor"],"works":[{"t":"Kahneman, Thinking, Fast and Slow (2011)","k":"bridge"}]},
 
   {"id":"ntl","y":1947,"band":"verticals","p":"humanistic","name":"T-groups & process consultation","era":"1947–69 · Bradford, Benne, Schein",
    "tags":["Learn from the here-and-now.","Help the client see how the work actually happens."],
@@ -81,7 +81,13 @@
    "tags":["Diagnose the system, then fix it.","The organization is an object to be read."],
    "start":"Beckhard, Organization Development: Strategies and Models (1969)",
    "change":"The consultant holds the expertise and the diagnosis.",
-   "tension":["dialogic-od"],"works":[]},
+   "tension":["dialogic-od"],"works":[{"t":"Levy & Merry, Organizational Transformation: Approaches, Strategies, Theories (1986)","k":"theory"}]},
+
+  {"id":"second-order","y":1974,"band":"verticals","p":"systems","name":"Second-order change & systemic consultation","era":"1974 · Watzlawick, Weakland & Fisch; Selvini Palazzoli",
+   "tags":["Some fixes keep the problem going.","Change the rules, not only the moves."],
+   "start":"Watzlawick, Weakland & Fisch, Change: Principles of Problem Formation and Problem Resolution (1974)",
+   "change":"Consultants look for the attempted solutions that keep a problem going, and reframe them instead of pushing harder.",
+   "tension":[],"works":[{"t":"Selvini Palazzoli et al., The Hidden Games of Organizations (1986; Italian original 1981)","k":"applied"}]},
 
   {"id":"bion","y":1961,"band":"verticals","p":"psychodynamic","name":"Systems psychodynamics & group relations","era":"1961 · Bion, A.K. Rice, AKRI",
    "tags":["Groups regress under anxiety.","Authority works as a container, not just a title."],
