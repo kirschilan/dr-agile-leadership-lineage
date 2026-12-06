@@ -4,6 +4,10 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+## 2026-12-06: Arrows and clearer links; product discovery, OKRs and Lean Startup; new readings ([#56](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/56))
+
+In short: Links now end in arrows and no longer run behind ideas they don't connect, plus new ideas on product discovery, OKRs and Lean Startup, and new readings.
+
 - New work on **Servant leadership**: Sinek, *Leaders Eat Last* (2014), a popular synthesis.
 - New work on **Freedom & responsibility**: Marquet, *Turn the Ship Around!* (2012), an applied case: how a submarine captain moved decisions to his crew.
 - A new tech idea on the map, **Empowered product teams & discovery** (2008), started by Cagan's *Inspired*, with Cagan & Jones, *Empowered*, Perri, *Escaping the Build Trap*, and Cagan, *Transformed*. It shows when "Tech threads" is on.
