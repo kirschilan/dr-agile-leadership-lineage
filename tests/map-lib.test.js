@@ -937,3 +937,45 @@ test("the timeline fitted to a narrowed view keeps the same scale rules", () => 
   const s = lib.timeScale(r);
   assert.equal(s.x(r.max) - s.x(r.min), (r.max - r.min) * lib.TIME_SCALE.px);
 });
+
+// ── Launch splash: welcome for new visitors, what's new for returning ones ──
+const REL = [50, 46, 42].map(pr => ({ pr, date: "2026-12-0" + (pr % 9), title: "R" + pr, summary: "s" + pr }));
+
+test("a new visitor gets the welcome", () => {
+  assert.deepEqual(lib.splashFor({ seen: null, hasOwnNodes: false, storage: true }, REL), { kind: "welcome", releases: [] });
+});
+
+test("a returning visitor who has seen the latest release gets nothing", () => {
+  assert.equal(lib.splashFor({ seen: 50, storage: true }, REL), null);
+});
+
+test("a returning visitor gets the releases since their last visit, newest first", () => {
+  assert.deepEqual(lib.splashFor({ seen: 42, storage: true }, REL), { kind: "whatsnew", releases: REL.slice(0, 2) });
+});
+
+test("a visitor whose last release is older than all shown gets the latest three", () => {
+  assert.deepEqual(lib.splashFor({ seen: 17, storage: true }, REL).releases.map(r => r.pr), [50, 46, 42]);
+});
+
+test("a visitor from before the splash, with own nodes saved, counts as returning", () => {
+  assert.equal(lib.splashFor({ seen: null, hasOwnNodes: true, storage: true }, REL).kind, "whatsnew");
+});
+
+test("without browser storage there is no splash", () => {
+  assert.equal(lib.splashFor({ seen: null, storage: false }, REL), null);
+});
+
+test("the stored marker is the latest release, and a bad stored value reads as none", () => {
+  assert.equal(lib.splashMarker(REL), 50);
+  assert.equal(lib.splashMarker([]), null);
+  assert.equal(lib.readSeen("46"), 46);
+  for (const bad of [null, "", "abc", "-3", "4.5"]) assert.equal(lib.readSeen(bad), null, String(bad));
+});
+
+test("closing the splash only moves the stored marker forward (another tab may have stored a newer one)", () => {
+  assert.equal(lib.nextSeen(null, 46), 46);
+  assert.equal(lib.nextSeen(42, 46), 46);
+  assert.equal(lib.nextSeen(50, 46), 50);
+  assert.equal(lib.nextSeen(46, null), 46);
+  assert.equal(lib.nextSeen(null, null), null);
+});

@@ -25,7 +25,9 @@ function renderPage(template, data, options = {}) {
     askOrigins,
     // Where to send visitors from other URLs: the first allowed origin, else Vercel's production host.
     officialUrl: askOrigins[0] || (host ? "https://" + host : ""),
-    repo: REPO
+    repo: REPO,
+    // The latest releases for the launch splash (scripts/changelog-lib.js splashReleases).
+    releases: Array.isArray(options.releases) ? options.releases : []
   };
   return fill(fill(template, PLACEHOLDER, data), CONFIG_PLACEHOLDER, config);
 }

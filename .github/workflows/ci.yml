@@ -19,3 +19,6 @@ jobs:
         run: npm run validate
       - name: Build page
         run: npm run build
+      - name: Release notes dated (pull requests into main only)
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: node scripts/check-release-notes.js
