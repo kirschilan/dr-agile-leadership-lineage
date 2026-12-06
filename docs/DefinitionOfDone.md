@@ -30,7 +30,7 @@ Re-read your own diff against this list and fix what it shows:
 - Does every claim in a comment or doc have a test or a source behind it?
 - Does any new code path reach the paid model without passing every guard first?
 - Does any new JSON field have a validator rule?
-- For a release PR (`staging` → `main`): does `CHANGELOG.md` have its entry, in plain words for visitors, linking the release PR?
+- For a release PR (`staging` → `main`): does `CHANGELOG.md` have its entry, in plain words for visitors, linking the release PR? Open the release PR first, then date the entries through a PR into `staging`; CI fails a PR into `main` while `## Unreleased` still has entries (`scripts/check-release-notes.js`).
 
 ## 5. Review
 
