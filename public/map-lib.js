@@ -525,6 +525,34 @@
     const x = y => (y < knee ? x0 + (y - min) * earlyPx : kneeX + (y - Math.max(knee, min)) * px);
     return { x, min, max: range.max };
   }
+  // Launch splash. `releases` are the latest ones, newest first, each with a PR number.
+  // The browser keeps the PR number of the latest release the visitor has seen (SPLASH_KEY).
+  // New visitors get the welcome; returning ones get the releases since their last visit;
+  // without browser storage, nothing (the reading guide is still on the page).
+  const SPLASH_KEY = "lineage-map:last-release";
+  function readSeen(v) {
+    return typeof v === "string" && /^\d+$/.test(v) ? Number(v) : null;
+  }
+  function splashMarker(releases) {
+    return releases && releases.length ? releases[0].pr : null;
+  }
+  // The marker to store on close: never older than what is stored now (another tab may have moved it on).
+  function nextSeen(stored, latest) {
+    if (stored === null || stored === undefined) return latest === undefined ? null : latest;
+    if (latest === null || latest === undefined) return stored;
+    return Math.max(stored, latest);
+  }
+  function splashFor(visitor, releases) {
+    if (!visitor.storage) return null;
+    const list = releases || [];
+    if (visitor.seen === null || visitor.seen === undefined) {
+      // Visitors from before the splash have no marker, but their own nodes show they've been here.
+      if (!visitor.hasOwnNodes) return { kind: "welcome", releases: [] };
+      return list.length ? { kind: "whatsnew", releases: list.slice() } : null;
+    }
+    const fresh = list.filter(r => r.pr > visitor.seen);
+    return fresh.length ? { kind: "whatsnew", releases: fresh } : null;
+  }
   function yearRange(nodes) {
     const ys = nodes.map(n => n.y).filter(Number.isFinite);
     return {
@@ -535,7 +563,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, askGate, officialLink,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, splashFor, splashMarker, readSeen, nextSeen, SPLASH_KEY, askGate, officialLink,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });
