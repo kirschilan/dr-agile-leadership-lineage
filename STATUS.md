@@ -208,4 +208,13 @@ The published artifact still shows the old links until it's retired.
   - **Link:** `agile` → `product-discovery`, loo. *Inspired*'s chapter "Beyond Lean and Agile" builds discovery on top of agile delivery rather than rejecting it.
   - **Not added (medium or lower):** Torres, *Continuous Discovery Habits*; Adzic, *Impact Mapping*.
   - **Routing:** the pass-through measure is unchanged (0 / 1 / 2).
-  - **Further works proposed for owner choice:** Blank, *Four Steps to the Epiphany*, and Ries, *The Lean Startup*, as a possible customer-development node; Cagan, *Transformed*; an OKRs node (Grove, Doerr).
+  - **Owner chose further additions,** on the same PR:
+    - **Work:** Cagan, *Transformed: Moving to the Product Operating Model* (Wiley, 2024; applied) on `product-discovery`.
+    - **New node `okr`:** "Objectives and key results (OKRs)", 1983, Practice lane. Start work: Grove, *High Output Management* (1983); OKRs were used at Intel in the 1970s, but 1983 is their first appearance in print. Work: Doerr, *Measure What Matters* (2018; bridge).
+    - **New node `lean-startup`:** "Customer development & Lean Startup", 2005, Practice lane, not a tech node. Start work: Blank, *The Four Steps to the Epiphany* (2005). Work: Ries, *The Lean Startup* (2011; applied).
+    - **Links:**
+      - `drucker` → `okr`, inh: Grove based Intel's system on Drucker's MBO.
+      - `okr` → `product-discovery`, loo: Cagan treats OKRs as the technique for team objectives (*Empowered*, Part VII; SVPG).
+      - `lean` → `lean-startup`, loo: Ries named and modelled the method on lean manufacturing (Ohno, Shingo). It is loo, not inh, because Blank's customer development, the node's start, doesn't build on lean.
+      - `lean-startup` → `product-discovery`, loo: customer development and Lean Startup are named influences on modern discovery (Torres, "The Rise of Modern Product Discovery").
+    - **Routing:** still 0 / 1 / 2 links that seem to pass through a node, with no overlaps.
