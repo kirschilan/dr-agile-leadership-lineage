@@ -1025,6 +1025,20 @@ test("routed links sharing a gap get their own lanes, a few pixels apart, all in
   for (const r of rs) for (const id of Object.keys(pos)) if (id !== r.a && id !== r.b) assert.ok(!r.points.some(pt => inside(pt, pos[id])), `${r.a}>${r.b} ${id}`);
 });
 
+test("when no single gap is clear, a routed link steps from one gap to another through a clear column", () => {
+  // Owner review of #53: Sociocracy -> Holacracy with OKRs under the source and Beyond Budgeting
+  // beside the target. Rows 40px apart, 10px gaps: the drop into the lower gap is blocked by
+  // "under", the rise out of the upper gap by "beside", so only a step between gaps clears.
+  const pos = { a: box(0, 0), under: box(80, 40), mid: box(700, 40), beside: box(1250, 40), c: box(1400, 80) };
+  const [r] = lib.routeLinks([{ a: "a", b: "c", type: "inh" }], pos, { gap: 10 });
+  assert.equal(r.routed, true);
+  for (const id of ["under", "mid", "beside"]) assert.ok(!r.points.some(pt => inside(pt, pos[id])), id);
+  assert.deepEqual(r.points[0], [200, 15]);
+  assert.deepEqual(r.points[r.points.length - 1], [1400, 95]);
+  const ys = new Set(r.points.filter(pt => pt[0] > 230 && pt[0] < 1370).map(pt => Math.round(pt[1])));
+  assert.ok(ys.has(35) && ys.has(75), "runs in both gaps: " + [...ys]);
+});
+
 test("a link with no clear route still gets drawn, as its plain curve", () => {
   // A neighbour 5px from the source's right side leaves no room to turn.
   const pos = { a: box(0, 0), tight: box(205, 0), c: box(700, 0) };

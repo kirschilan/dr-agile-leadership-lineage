@@ -548,6 +548,19 @@
       run: [from, to]
     };
   }
+  // Two gaps: drop into gap g1, run to column xc, step to gap g2, run on, rise into the target.
+  function detour2(x1, y1, x2, y2, g1, g2, xc, s, e) {
+    const t = 7, from = x1 + 2*s, to = x2 - 2*e;
+    const line = (u, v, g) => { const out = [], n = Math.max(1, Math.ceil((v - u) / 8));
+      for (let i = 1; i < n; i++) out.push([u + (v - u) * i / n, g]); return out; };
+    return {
+      d: `M${x1},${y1} C${x1+s},${y1} ${x1+s},${g1} ${from},${g1} L${xc-t},${g1} C${xc},${g1} ${xc},${g2} ${xc+t},${g2} L${to},${g2} C${x2-e},${g2} ${x2-e},${y2} ${x2},${y2}`,
+      points: bezierPts([x1,y1], [x1+s,y1], [x1+s,g1], [from,g1], 12).concat(line(from, xc - t, g1),
+        bezierPts([xc-t,g1], [xc,g1], [xc,g2], [xc+t,g2], 12), line(xc + t, to, g2),
+        bezierPts([to,g2], [x2-e,g2], [x2-e,y2], [x2,y2], 12)),
+      runs: [[g1, from, xc - t], [g2, xc + t, to]]
+    };
+  }
   function routeLinks(links, pos, opts) {
     const gap = (opts && opts.gap) || 10, half = gap / 2;
     const lanes = [0];
@@ -598,7 +611,29 @@
           }
         }
       }
-      return shared ? { a, b, type, routed: true, d: shared.d, points: shared.points } : plain;
+      if (shared) return { a, b, type, routed: true, d: shared.d, points: shared.points };
+      // No single gap is clear: step from a gap near the source to one near the target,
+      // in the first clear column, on lanes not yet taken.
+      const byDist = y => levels.slice().sort((u, v) => Math.abs(u - y) - Math.abs(v - y) || u - v).slice(0, 4);
+      for (const [s, e] of [[14, 14], [5, 14], [14, 5], [5, 5]]) {
+        const lo = x1 + 2*s + 14, hi = x2 - 2*e - 14;
+        if (hi <= lo) continue;
+        for (const g1 of byDist(y1)) for (const g2 of byDist(y2)) {
+          if (g1 === g2) continue;
+          for (let xc = lo; xc <= hi; xc += 8) {
+            if (!clear(detour2(x1, y1, x2, y2, g1, g2, xc, s, e).points, a, b)) continue;
+            for (const lane of lanes) {
+              const r = detour2(x1, y1, x2, y2, g1 + lane, g2 + lane, xc, s, e);
+              const free = r.runs.every(([g, f, t]) => !(taken[g - lane] || []).some(u => u.lane === lane && u.from < t && f < u.to));
+              if (!free || !clear(r.points, a, b)) continue;
+              for (const [g, f, t] of r.runs) (taken[g - lane] || (taken[g - lane] = [])).push({ lane, from: f, to: t });
+              return { a, b, type, routed: true, d: r.d, points: r.points };
+            }
+            break;  // the column is clear but every lane is taken: try the next pair of gaps
+          }
+        }
+      }
+      return plain;
     });
   }
 
