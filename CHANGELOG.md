@@ -1,16 +1,21 @@
 # Release notes
 
-Each release merges `staging` into `main` and goes live on https://dr-agile-leadership-lineage.vercel.app/. The newest is first. Each entry links its release pull request, which lists the changes in detail.
+Each release merges `staging` into `main` and goes live on https://dr-agile-leadership-lineage.vercel.app/. Each release opens with an "In short:" line, which returning visitors see on the map. The newest is first. Each entry links its release pull request, which lists the changes in detail.
 
 ## Unreleased
 
+- A welcome on your first visit: what the map is and how to read it. On later visits, a short "What's new" lists the releases since you were last here.
 - Release notes can no longer fall behind: a check now stops a release until its notes are dated.
 
 ## 2026-12-04: Systems psychodynamics readings ([#46](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/46))
 
+In short: Three classic readings on how organizations defend against anxiety, on the Systems psychodynamics node.
+
 - Three new works on **Systems psychodynamics & group relations**: Menzies, "A Case-Study in the Functioning of Social Systems as a Defence against Anxiety" (*Human Relations*, 1960); Hirschhorn, *The Workplace Within* (1988); and Obholzer & Roberts (eds), *The Unconscious at Work* (1994).
 
 ## 2026-12-04: Motivation, performance and agile at scale; lighter first load; tension lines ([#42](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/42))
+
+In short: New ideas on motivation, performance reviews and agile at scale, a lighter first view, and tension lines you can switch on.
 
 - The early decades take less room (#31, part B): years before 1950, which hold few nodes, are drawn at about 40% of the width of later ones. The timeline is 2,580px wide instead of 3,380px, so a desktop screen first shows 1900–1970 (22 nodes) instead of 1900–1940 (4). The reading guide says so.
 - Tensions can now be drawn as lines (#38): "in tension with" is a fourth line type in the legend, off at first. Tension lines are purple, have no direction, are drawn only between nodes on view, and are never traced or counted as links. Turning them on is kept in a shared link (`links=inh,ten`).
@@ -26,6 +31,8 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 - "Ask the map" on a preview or any other non-official URL now says it only works on the official site, links there with your view kept, and disables asking. Before, the bot check failed there with "Unable to connect".
 
 ## 2026-12-03: Terms and licenses, deselect, trace fix ([#29](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/29))
+
+In short: Terms and licenses in the footer, and a selected node now deselects when you click it again or press Esc.
 
 - Terms, release notes and licenses: the footer now has a Terms section (accuracy, no warranty, how "Ask the map" and "+ Add your node" handle your input). The code is under the MIT License and the content under CC BY 4.0. The issue forms say that suggestions are shared under CC BY 4.0.
 - Ending a trace brings the lineage links back to full strength.

@@ -184,3 +184,22 @@ test("the legend offers tension lines, and the reading guide says they are off a
   assert.doesNotMatch(h, /all of its own lines/);
   assert.match(h, /own lineage links/);
 });
+
+// ── Launch splash ───────────────────────────────────────────────────────────
+test("the page config carries the releases the splash shows", () => {
+  const releases = [{ pr: 46, date: "2026-12-04", title: "T", summary: "S </script>" }];
+  const html = renderPage("<script>const DATA = /*__DATA__*/null; const CONFIG = /*__CONFIG__*/null;</script>", { nodes: [], edges: [] }, { releases });
+  const cfg = JSON.parse(html.match(/const CONFIG = (.*?);<\/script>/)[1]);
+  assert.deepEqual(cfg.releases, releases);
+  assert.doesNotMatch(html, /S <\/script>/, "release text can't close the script tag");
+});
+
+test("the splash dialog has the welcome steps and the link to earlier releases", () => {
+  const d = realTemplate.match(/<dialog id="splash"[\s\S]*?<\/dialog>/);
+  assert.ok(d, "a splash dialog");
+  assert.match(d[0], /aria-labelledby="splashTitle"/);
+  assert.match(d[0], /For earlier releases, click here for full release notes/);
+  assert.match(d[0], /href="https:\/\/github\.com\/kirschilan\/dr-agile-leadership-lineage\/blob\/main\/CHANGELOG\.md"/);
+  const text = d[0].replace(/<[^>]+>/g, " ");
+  for (const word of [/lane/i, /node/i, /legend/i, /Lenses/]) assert.match(text, word);
+});

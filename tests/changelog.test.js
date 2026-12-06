@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const { unreleasedItems } = require("../scripts/changelog-lib.js");
+const { unreleasedItems, releases, splashReleases } = require("../scripts/changelog-lib.js");
 
 const md = (unreleased) => `# Release notes
 
@@ -41,4 +41,33 @@ test("the check script fails while Unreleased has items, and passes once it is e
   fs.writeFileSync(dated, md("\n"));
   assert.throws(() => execFileSync("node", [script, pending], { stdio: "pipe" }), /Not yet dated/);
   assert.match(execFileSync("node", [script, dated], { encoding: "utf8" }), /OK/);
+});
+
+// ── Launch splash: the latest releases, each with a one-line summary for visitors ──
+const rel = (date, title, n, summary) => `## ${date}: ${title} ([#${n}](https://github.com/o/r/pull/${n}))\n\n${summary ? "In short: " + summary + "\n\n" : ""}- Detail.\n\n`;
+const log = (...parts) => "# Release notes\n\nIntro.\n\n## Unreleased\n\n- Pending.\n\n" + parts.join("");
+
+test("releases are read newest first with date, title, PR number and summary; Unreleased is skipped", () => {
+  const r = releases(log(rel("2026-12-04", "Second", 42, "Two new things."), rel("2026-12-03", "First", 29, "")));
+  assert.deepEqual(r, [
+    { date: "2026-12-04", title: "Second", pr: 42, summary: "Two new things." },
+    { date: "2026-12-03", title: "First", pr: 29, summary: null }
+  ]);
+});
+
+test("the splash takes the latest three releases", () => {
+  const md = log(rel("2026-12-06", "D", 50, "d."), rel("2026-12-05", "C", 46, "c."), rel("2026-12-04", "B", 42, "b."), rel("2026-12-03", "A", 29, ""));
+  assert.deepEqual(splashReleases(md).map(r => r.pr), [50, 46, 42]);
+});
+
+test("the splash refuses a shown release without a summary, and names it", () => {
+  const md = log(rel("2026-12-05", "C", 46, "c."), rel("2026-12-04", "No summary", 42, ""));
+  assert.throws(() => splashReleases(md), /#42.*In short/);
+});
+
+test("the real release notes have a summary for each release the splash shows", () => {
+  const md = fs.readFileSync(path.join(__dirname, "..", "CHANGELOG.md"), "utf8");
+  const shown = splashReleases(md);
+  assert.equal(shown.length, 3);
+  for (const r of shown) assert.ok(r.summary.length <= 160, `#${r.pr} summary is one short line`);
 });

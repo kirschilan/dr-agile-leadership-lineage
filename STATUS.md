@@ -35,7 +35,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 53 nodes and 69 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 199 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Tests: 212 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
 - Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
 - Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
 - Suggestions: "Suggest to the map" opens a short issue form (`suggest.yml`) pre-filled for a new node, a new work, a link between two existing nodes, or a correction, without building a node first.
@@ -166,3 +166,15 @@ The published artifact still shows the old links until it's retired.
   - Returning visitors get "What's new" for up to 3 releases, with a closing link: "For earlier releases, click here for full release notes".
   - Each release gets a one-line visitor summary, proposed by Claude and reviewed by the owner.
   - The splash itself is PR B.
+- 2026-12-06: PR B of the plan, the launch splash. A `<dialog id="splash">` opens on load.
+  - **New visitors:** a welcome with what the map is, four steps, and "How to read the map" (opens the guide) or "Explore the map".
+  - **Returning visitors:** "What's new since your last visit" lists the releases after the one they last saw, up to 3, newest first, each with its title, date and "In short:" line. It ends with the link "For earlier releases, click here for full release notes".
+  - **Visitors from before the splash:** with no marker but their own nodes saved, they count as returning and see the latest 3.
+  - **Storage:** without browser storage, nothing shows. Closing the dialog stores the latest release's PR number in `localStorage` (`lineage-map:last-release`), in the visitor's browser only.
+  - **Shared links:** these get the dialog too, and the shared view is ready behind it. This is the owner's preference for a dialog over a banner.
+  - **Code:**
+    - `scripts/changelog-lib.js` `releases` / `splashReleases` read the dated releases. The build embeds the latest 3 as `CONFIG.releases`, and fails if one lacks its "In short:" line.
+    - `MapLib.splashFor` / `splashMarker` / `readSeen` decide what to show.
+    - Release text is set with `textContent`.
+  - **Summaries:** "In short:" lines for #46, #42 and #29, proposed by Claude for owner review.
+  - **Tests and checks:** 13 new tests, written first. A headless browser check covered a new visitor, Esc, reload, seen #42 and seen #17, own nodes without a marker, a shared trace link with the guide button, and phone width.

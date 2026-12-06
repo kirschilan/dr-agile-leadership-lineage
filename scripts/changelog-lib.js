@@ -15,4 +15,34 @@ function unreleasedItems(md) {
   return items;
 }
 
-module.exports = { unreleasedItems };
+// Dated releases, newest first (the file's order): "## YYYY-MM-DD: Title ([#N](url))".
+// A release's visitor summary is the line "In short: ..." under its heading, before its bullets.
+const HEADING = /^## (\d{4}-\d{2}-\d{2}): (.*?) \(\[#(\d+)\]\([^)]*\)\)\s*$/;
+function releases(md) {
+  const out = [];
+  let cur = null;
+  for (const line of String(md).split(/\r?\n/)) {
+    if (/^## /.test(line)) {
+      const m = line.match(HEADING);
+      cur = m ? { date: m[1], title: m[2], pr: Number(m[3]), summary: null } : null;
+      if (cur) out.push(cur);
+      continue;
+    }
+    const s = cur && cur.summary === null && line.match(/^In short: (.*\S)\s*$/);
+    if (s) cur.summary = s[1];
+  }
+  return out;
+}
+
+// The releases the launch splash can show: the latest three, each with a summary.
+const SPLASH_COUNT = 3;
+function splashReleases(md) {
+  const shown = releases(md).slice(0, SPLASH_COUNT);
+  const missing = shown.filter(r => !r.summary);
+  if (missing.length) {
+    throw new Error(`CHANGELOG.md: release ${missing.map(r => "#" + r.pr).join(", ")} needs an "In short: ..." line under its heading (the launch splash shows it).`);
+  }
+  return shown;
+}
+
+module.exports = { unreleasedItems, releases, splashReleases, SPLASH_COUNT };

@@ -115,6 +115,12 @@ dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(640px
 dialog::backdrop{background:rgba(0,0,0,.35)}
 .dlg{padding:20px 24px 22px}
 .dlg h2{font-size:20px;margin:0 0 4px;font-weight:600}
+.dlg .steps{margin:0 0 16px;padding-left:22px;line-height:1.5}
+.dlg .steps li{margin:0 0 6px}
+.dlg .releases{list-style:none;margin:8px 0 12px;padding:0}
+.dlg .releases li{margin:0 0 12px}
+.dlg .releases .when{color:var(--muted);font-size:13px}
+.dlg .releases p{margin:2px 0 0}
 .dlg .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
 .dlg label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
 .dlg label small{font-weight:400;color:var(--muted)}
@@ -321,6 +327,30 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       <button class="btn primary" type="submit">Open on GitHub</button>
     </div>
   </form>
+</dialog>
+
+<!-- Launch splash: a welcome for new visitors, what's new for returning ones (MapLib.splashFor). -->
+<dialog id="splash" aria-labelledby="splashTitle">
+  <div class="dlg">
+    <h2 id="splashTitle">Welcome to the lineage map</h2>
+    <div id="splashWelcome">
+      <p class="hint">A century of ideas on leading and organizing, traced as a family tree of paradigms. Each node is an idea, with where it started and what to read.</p>
+      <ol class="steps">
+        <li>Time runs left to right, and each lane is a paradigm.</li>
+        <li>Click a node for its reading, taglines and lineage.</li>
+        <li>At first only "inherited from" lines are drawn. Click a line type in the legend to add others.</li>
+        <li>Open Lenses to pick lanes, eras, bridge works or tech threads.</li>
+      </ol>
+    </div>
+    <div id="splashNews" hidden>
+      <ul class="releases" id="splashList"></ul>
+      <p class="hint"><a href="https://github.com/kirschilan/dr-agile-leadership-lineage/blob/main/CHANGELOG.md" target="_blank" rel="noopener">For earlier releases, click here for full release notes</a></p>
+    </div>
+    <div class="btns">
+      <button class="btn" type="button" id="splashGuide">How to read the map</button>
+      <button class="btn primary" type="button" data-close id="splashGo">Explore the map</button>
+    </div>
+  </div>
 </dialog>
 
 <script src="map-lib.js"></script>
@@ -1130,6 +1160,47 @@ buildCards();
 setView(readHash().view);
 // A shared link that traces a node opens that node's panel too.
 if (state.trace && visible(byId[state.trace.id])) select(state.trace.id);
+
+// ── Launch splash ───────────────────────────────────────────────────────────
+// New visitors get a welcome; returning ones get the releases since their last visit
+// (MapLib.splashFor, at most the 3 releases the build embeds). Closing it remembers the
+// latest release in this browser only. Release text is set as text, never as HTML.
+(function splash(){
+  const dlg = document.getElementById("splash");
+  const releases = Array.isArray(CONFIG.releases) ? CONFIG.releases : [];
+  let seen = null;
+  try { seen = MapLib.readSeen(store && store.getItem(MapLib.SPLASH_KEY)); } catch (e) { /* storage blocked */ }
+  const show = MapLib.splashFor({seen, hasOwnNodes: mine.length > 0, storage: !!store}, releases);
+  if (!show || typeof dlg.showModal !== "function") return;
+  if (show.kind === "whatsnew") {
+    document.getElementById("splashTitle").textContent = "What's new since your last visit";
+    document.getElementById("splashWelcome").hidden = true;
+    document.getElementById("splashGuide").hidden = true;
+    document.getElementById("splashNews").hidden = false;
+    const list = document.getElementById("splashList");
+    show.releases.forEach(r => {
+      const li = document.createElement("li");
+      const h = document.createElement("strong"); h.textContent = r.title;
+      const when = document.createElement("span"); when.className = "when"; when.textContent = " · " + r.date;
+      const p = document.createElement("p"); p.textContent = r.summary;
+      li.append(h, when, p);
+      list.appendChild(li);
+    });
+  }
+  dlg.addEventListener("close", () => {
+    const latest = MapLib.splashMarker(releases);
+    if (latest !== null) { try { store.setItem(MapLib.SPLASH_KEY, String(latest)); } catch (e) { /* storage blocked */ } }
+  }, {once: true});
+  document.getElementById("splashGuide").addEventListener("click", () => {
+    dlg.close();
+    const guide = document.querySelector("details.howto");
+    guide.open = true;
+    guide.scrollIntoView({block: "start"});
+    guide.querySelector("summary").focus();
+  });
+  dlg.showModal();
+  document.getElementById("splashGo").focus();
+})();
 </script>
 </body>
 </html>
