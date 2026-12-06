@@ -4,6 +4,10 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+## 2026-12-06: Launch splash ([#49](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/49))
+
+In short: A welcome for first-time visitors, and this "What's new" list for returning ones.
+
 - A welcome on your first visit: what the map is and how to read it. On later visits, a short "What's new" lists the releases since you were last here.
 - Release notes can no longer fall behind: a release can't go out until its notes are dated.
 

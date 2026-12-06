@@ -187,3 +187,4 @@ The published artifact still shows the old links until it's retired.
   - **P3:** a stale tab closing its splash could move the stored marker back. On close, the page re-reads the marker and only moves it forward (`MapLib.nextSeen`). Checked in a headless browser with two tabs.
   - 2 new tests, written first.
 - 2026-12-06: Owner added the `main` ruleset requiring `check` (verified via the API: active, no bypass, GitHub Actions `check`). The CHANGELOG and DoD now say the release-notes check blocks a release. Codex's repro cases from #47 and #48 re-run against `fcd0ce0`: all caught.
+- 2026-12-06: Release #49 (staging → main): launch splash (#48) and the release-notes guard (#47). The owner asked for it ("merge pending changes from staging to main"). Notes dated through a PR into `staging` first, per the release order. The "In short:" line for #49 was proposed by Claude.
