@@ -581,10 +581,13 @@
       const mid = (y1 + y2) / 2;
       const near = [p1.y + p1.h + half, p1.y - half, p2.y - half, p2.y + p2.h + half];
       const order = near.concat(levels.slice().sort((u, v) => Math.abs(u - mid) - Math.abs(v - mid) || u - v));
+      let shared = null;  // the first clear route, if every lane of every clear gap is taken
       for (const [s, e] of [[14, 14], [5, 14], [14, 5], [5, 5]]) {
         if (x2 - x1 <= 2*s + 2*e) continue;
         for (const g of order) {
-          if (!clear(detour(x1, y1, x2, y2, g, s, e).points, a, b)) continue;
+          const middle = detour(x1, y1, x2, y2, g, s, e);
+          if (!clear(middle.points, a, b)) continue;
+          if (!shared) shared = middle;
           const used = taken[g] || (taken[g] = []);
           for (const lane of lanes) {
             const r = detour(x1, y1, x2, y2, g + lane, s, e);
@@ -593,11 +596,9 @@
             used.push({ lane, from: r.run[0], to: r.run[1] });
             return { a, b, type, routed: true, d: r.d, points: r.points };
           }
-          const r = detour(x1, y1, x2, y2, g, s, e);  // every lane busy: share the middle one
-          return { a, b, type, routed: true, d: r.d, points: r.points };
         }
       }
-      return plain;
+      return shared ? { a, b, type, routed: true, d: shared.d, points: shared.points } : plain;
     });
   }
 

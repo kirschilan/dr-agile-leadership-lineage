@@ -1032,3 +1032,15 @@ test("a link with no clear route still gets drawn, as its plain curve", () => {
   assert.equal(r.routed, false);
   assert.match(r.d, /^M200,15 C/);
 });
+
+test("when every lane in one gap is taken, a routed link tries the next clear gap before sharing a lane", () => {
+  // Owner review of #51: four same-row boxes, four links crossing the middle one, 10px gap (3 lanes).
+  const pos = { a: box(0, 0), mid: box(300, 0), c: box(700, 0), d: box(950, 0) };
+  const links = [["a", "c", "inh"], ["a", "c", "loo"], ["a", "c", "rea"], ["a", "d", "inh"]].map(([a, b, type]) => ({ a, b, type }));
+  const rs = lib.routeLinks(links, pos, { gap: 10 });
+  assert.ok(rs.every(r => r.routed));
+  const runY = r => r.points.find(pt => pt[0] > 520 && pt[0] < 560)[1];
+  const ys = rs.map(runY);
+  assert.equal(new Set(ys).size, 4, "four separate runs: " + ys);
+  assert.ok(ys.some(y => y < 0) && ys.some(y => y > 30), "uses the gaps above and below the row: " + ys);
+});

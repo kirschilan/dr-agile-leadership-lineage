@@ -35,7 +35,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 53 nodes and 69 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 225 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Tests: 226 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
 - Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
 - Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
 - Suggestions: "Suggest to the map" opens a short issue form (`suggest.yml`) pre-filled for a new node, a new work, a link between two existing nodes, or a correction, without building a node first.
@@ -196,3 +196,4 @@ The published artifact still shows the old links until it's retired.
   - **Arrowheads:** links end in an arrowhead in their type's colour. The legend swatches show it, and the reading guide says arrows point at the later idea. Tension lines stay undirected.
   - **Tests and checks:** 8 new tests, written first. A headless browser check covered the default view, a selected node (faded links fade their arrows too), all link types in dark mode, and iPhone 13 width, with no page errors.
   - **Prototype:** with every blocked link rerouted, the long detours hugged node edges (T-groups → Appreciative Inquiry). Hence the narrower rule.
+- 2026-12-06: Owner review of #51 at `613b729`, P3 fixed: when every lane in the first clear gap was taken, a routed link shared the middle lane without trying the next clear gap. It now tries every clear gap first and shares a lane only when all are full. 1 new test (the owner's four-box layout), written first. Real map unchanged: 0 overlaps in all three views.
