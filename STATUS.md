@@ -35,7 +35,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 53 nodes and 69 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 194 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Tests: 199 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
 - Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
 - Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
 - Suggestions: "Suggest to the map" opens a short issue form (`suggest.yml`) pre-filled for a new node, a new work, a link between two existing nodes, or a correction, without building a node first.
@@ -96,6 +96,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-03: Unlinked nodes (owner decision): a node with no lineage link in or out must be listed, with its reason, in `ACCEPTED_UNLINKED` in `tests/validate.test.js`; `unlinkedNodes` in `scripts/validate-lib.js` finds them, and the test fails on a new unlinked node or a stale entry. Tension doesn't count as a link. Accepted now: `leadership`, `freedom`, `alliance` (no source found).
 - 2026-12-03: Tensions drawn as lines (#38, owner decision): a fourth line type "in tension with", off by default. It comes after PR 7 (first load C) and before PR 8 (first load B). Tension lines are not followed by a trace and don't count as links for the unlinked-node check.
 - 2026-12-04: Tension lines and a selected node: off means off (owner decision, given in the Claude Code session, not in the PR review). While "in tension with" is off, a selected node draws none of its tension lines; its panel still lists them.
+- 2026-12-06: Release notes are checked, not just remembered (owner decision). CI fails a pull request into `main` while `CHANGELOG.md` lists entries under `## Unreleased` (`scripts/check-release-notes.js`, rules in `scripts/changelog-lib.js`). Release order: open the release PR, then date the notes through a PR into `staging`, then merge the release. Cause: #42 merged before its notes reached `staging`, and #46 shipped with its works still under Unreleased.
 
 ## Session log
 
@@ -160,3 +161,8 @@ The published artifact still shows the old links until it's retired.
   7 new tests, written first.
 - 2026-12-04: Release #42 (staging → main): #30, #32–#37, #39–#41. The owner asked Claude to merge #41 and the release ("merge all to main").
 - 2026-12-04: The owner proposed eight works, and Claude rated their fit. The owner chose the three high-fit ones, all added to `bion`: Menzies, "A Case-Study in the Functioning of Social Systems as a Defence against Anxiety" (*Human Relations* 13, 95–121, 1960, doi:10.1177/001872676001300201; journal title used after review of PR #45; theory), Hirschhorn (MIT Press, 1988; theory) and Obholzer & Roberts (eds) (Routledge, 1994; applied; written by the Tavistock Clinic's "Consulting to Institutions" Workshop). Not added for now: *The Starfish and the Spider* (medium fit, on `laloux`) and *Loonshots* (thematic fit to `contingency`). Also *The Responsibility Process* and *Teamwork Is an Individual Skill* (Avery), which have no clean home; the Responsibility Process would need a source for when the model first appeared, before it could be a node. And Octalysis (gamification, outside leading and organizing). No new links.
+- 2026-12-06: PR A of the launch-splash plan: release #46 dated in `CHANGELOG.md`, and the CI guard for undated release notes on pull requests into `main`. 5 tests in `tests/changelog.test.js`, written first. Splash plan agreed with the owner:
+  - New visitors get a welcome dialog (not a banner).
+  - Returning visitors get "What's new" for up to 3 releases, with a closing link: "For earlier releases, click here for full release notes".
+  - Each release gets a one-line visitor summary, proposed by Claude and reviewed by the owner.
+  - The splash itself is PR B.
