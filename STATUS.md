@@ -223,3 +223,9 @@ The published artifact still shows the old links until it's retired.
   - **Not added (owner decision):**
     - *Start With Why* (2009): a model for communicating purpose that builds on no thread on the map.
     - *The Infinite Game* (2019): it adapts Carse's *Finite and Infinite Games* (1986), which isn't on the map and has no lineage into it.
+- 2026-12-06: The owner proposed Marquet, *Turn the Ship Around!*, and chose option (a) of three.
+  - **Added:** Marquet, *Turn the Ship Around!* (Greenleaf Book Group Press, 2012; Portfolio edition 2013; bridge) on `freedom` (Freedom & responsibility).
+  - **Basis:** the placement rests on a shared idea, not a citation. Both move decisions to the people who hold the information and replace control with context or clarity: Marquet's "leader-leader" model; Netflix's "context, not control". Neither Hastings nor Marquet cites the other.
+  - **Options not taken:**
+    - (b) Theory X / Theory Y: no source names McGregor.
+    - (c) A new "Intent-based leadership" node: it would have had no sourced links.
