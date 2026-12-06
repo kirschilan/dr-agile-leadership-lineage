@@ -979,3 +979,56 @@ test("closing the splash only moves the stored marker forward (another tab may h
   assert.equal(lib.nextSeen(46, null), 46);
   assert.equal(lib.nextSeen(null, null), null);
 });
+
+// Link routing: a link must not seem to pass through a node it doesn't touch.
+const box = (x, y) => ({ x, y, w: 200, h: 30 });
+const inside = (pt, b) => pt[0] > b.x && pt[0] < b.x + b.w && pt[1] > b.y && pt[1] < b.y + b.h;
+const ROUTE = { gap: 16 };
+
+test("a link with a clear path keeps its plain curve, from the source's right side to the target's left side", () => {
+  const pos = { a: box(0, 0), b: box(400, 46) };
+  const [r] = lib.routeLinks([{ a: "a", b: "b", type: "inh" }], pos, ROUTE);
+  assert.equal(r.routed, false);
+  assert.match(r.d, /^M200,15 C/);
+  assert.deepEqual(r.points[r.points.length - 1], [400, 61]);
+});
+
+test("a link that only crosses behind a node at an angle keeps its plain curve (it doesn't look like it passes through)", () => {
+  const pos = { a: box(0, 0), mid: box(350, 100), c: box(700, 200) };
+  const [r] = lib.routeLinks([{ a: "a", b: "c", type: "inh" }], pos, ROUTE);
+  assert.ok(r.points.some(pt => inside(pt, pos.mid)), "precondition: the curve crosses behind mid");
+  assert.equal(r.routed, false);
+});
+
+test("a link that would run behind a node on its row goes around it, through the gap between rows", () => {
+  const pos = { a: box(0, 0), mid: box(300, 0), c: box(700, 0) };
+  const [r] = lib.routeLinks([{ a: "a", b: "c", type: "inh" }], pos, ROUTE);
+  assert.equal(r.routed, true);
+  assert.ok(!r.points.some(pt => inside(pt, pos.mid)), "never behind the middle node");
+  assert.deepEqual(r.points[0], [200, 15]);
+  assert.deepEqual(r.points[r.points.length - 1], [700, 15]);
+});
+
+test("a routed link never runs behind any node, even with neighbours right next to its ends", () => {
+  const pos = { a: box(0, 46), n1: box(212, 46), mid: box(500, 46), c: box(900, 46), n2: box(688, 46), up: box(450, 0), down: box(450, 92) };
+  const [r] = lib.routeLinks([{ a: "a", b: "c", type: "loo" }], pos, ROUTE);
+  assert.equal(r.routed, true);
+  for (const id of ["n1", "mid", "n2", "up", "down"]) assert.ok(!r.points.some(pt => inside(pt, pos[id])), id);
+});
+
+test("routed links sharing a gap get their own lanes, a few pixels apart, all inside the gap", () => {
+  const pos = { a: box(0, 0), b: box(50, 46), mid: box(400, 0), mid2: box(450, 46), c: box(800, 0), d: box(850, 46) };
+  const rs = lib.routeLinks([{ a: "a", b: "c", type: "inh" }, { a: "b", b: "d", type: "loo" }, { a: "a", b: "c", type: "rea" }], pos, ROUTE);
+  assert.ok(rs.every(r => r.routed));
+  const runs = rs.map(r => r.points.find(pt => pt[0] > 600 && pt[0] < 700)[1]);
+  assert.equal(new Set(runs).size, 3, "three different heights: " + runs);
+  for (const r of rs) for (const id of Object.keys(pos)) if (id !== r.a && id !== r.b) assert.ok(!r.points.some(pt => inside(pt, pos[id])), `${r.a}>${r.b} ${id}`);
+});
+
+test("a link with no clear route still gets drawn, as its plain curve", () => {
+  // A neighbour 5px from the source's right side leaves no room to turn.
+  const pos = { a: box(0, 0), tight: box(205, 0), c: box(700, 0) };
+  const [r] = lib.routeLinks([{ a: "a", b: "c", type: "inh" }], pos, ROUTE);
+  assert.equal(r.routed, false);
+  assert.match(r.d, /^M200,15 C/);
+});

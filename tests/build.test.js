@@ -203,3 +203,20 @@ test("the splash dialog has the welcome steps and the link to earlier releases",
   const text = d[0].replace(/<[^>]+>/g, " ");
   for (const word of [/lane/i, /node/i, /legend/i, /Lenses/]) assert.match(text, word);
 });
+
+// ── Link routing and arrowheads ─────────────────────────────────────────────
+test("links end in an arrowhead of their own type; tension lines, which have no direction, don't", () => {
+  for (const t of ["inh", "loo", "rea"]) {
+    assert.match(realTemplate, new RegExp(`<marker id="arrow-${t}"`), `a marker for ${t}`);
+    const swatch = realTemplate.match(new RegExp(`data-link="${t}"[^>]*><svg[\\s\\S]*?</svg>`))[0];
+    assert.match(swatch, /<path class="arrowhead/, `the ${t} legend swatch shows the arrowhead`);
+  }
+  assert.doesNotMatch(realTemplate, /arrow-ten/);
+  assert.doesNotMatch(realTemplate.match(/data-link="ten"[^>]*><svg[\s\S]*?<\/svg>/)[0], /arrowhead/);
+  assert.match(realTemplate, /"marker-end"/);
+  assert.match(howTo(realTemplate).replace(/<[^>]+>/g, " "), /arrow/i);
+});
+
+test("the page draws links through MapLib.routeLinks, so no link seems to pass through a node", () => {
+  assert.match(realTemplate, /MapLib\.routeLinks\(/);
+});
