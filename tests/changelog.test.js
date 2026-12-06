@@ -24,6 +24,18 @@ test("bullets under Unreleased are listed, up to the next heading", () => {
   assert.deepEqual(unreleasedItems(md("\n- First change.\n- Second change.\n\n")), ["First change.", "Second change."]);
 });
 
+test("any Markdown bullet marker (-, *, +) under Unreleased counts as an item", () => {
+  assert.deepEqual(unreleasedItems(md("\n* Star entry.\n+ Plus entry.\n  - Nested entry.\n\n")), ["Star entry.", "Plus entry.", "Nested entry."]);
+});
+
+test("ordered-list items under Unreleased count as items too", () => {
+  assert.deepEqual(unreleasedItems(md("\n1. First.\n2) Second.\n\n")), ["First.", "Second."]);
+});
+
+test("plain text under Unreleased counts as an item, so no formatting slips past the check", () => {
+  assert.deepEqual(unreleasedItems(md("\nA note without a bullet.\n\n")), ["A note without a bullet."]);
+});
+
 test("a changelog without an Unreleased heading has no unreleased items", () => {
   assert.deepEqual(unreleasedItems("# Release notes\n\n## 2026-12-04: A release\n\n- Shipped.\n"), []);
 });

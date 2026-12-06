@@ -35,7 +35,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 53 nodes and 69 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 212 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Tests: 215 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
 - Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
 - Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
 - Suggestions: "Suggest to the map" opens a short issue form (`suggest.yml`) pre-filled for a new node, a new work, a link between two existing nodes, or a correction, without building a node first.
@@ -68,6 +68,7 @@ The published artifact still shows the old links until it's retired.
 - [ ] Add the usability and security passes (Copilot) once the site is live.
 - [x] Add your node: allow successor links (an existing node built on the new one). [Issue #13](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/13). Built 2026-12-03.
 - [x] Quick "Suggest to the map" path, including links between existing nodes and corrections, without building a node first. [Issue #14](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/14). Built 2026-12-03; released in #24, replied and closed.
+- [ ] Make the `check` job a required status check on `main` (owner, GitHub settings: Settings → Rules → Rulesets → New branch ruleset, target `main`, turn on "Require status checks to pass" and add `check`). Until then the release-notes check reports undated notes but doesn't block a merge (Codex post-merge review of #47, P2).
 - [ ] Retest "Suggest to the map" on production (owner). `suggest.yml` has been on `main` since release #24, and the live form builds a `template=suggest.yml` link with every field filled; that GitHub then shows the short form needs a signed-in check. GitHub reads issue forms only from the default branch, so on previews the link falls back to a blank issue with the title only.
 - [x] Map congestion: more filters and a revised Lenses bar. [Issue #19](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/19). Four phases (#20–#23) built 2026-12-03; released in #24, replied and closed.
 
@@ -178,3 +179,6 @@ The published artifact still shows the old links until it's retired.
     - Release text is set with `textContent`.
   - **Summaries:** "In short:" lines for #46, #42 and #29, proposed by Claude for owner review.
   - **Tests and checks:** 13 new tests, written first. A headless browser check covered a new visitor, Esc, reload, seen #42 and seen #17, own nodes without a marker, a shared trace link with the guide button, and phone width.
+- 2026-12-06: Codex post-merge review of #47, fixed on #48.
+  - **P3:** the release-notes check read only `- ` bullets, so `* entry` passed. Every non-blank line under Unreleased now counts, whatever its list marker. 3 new tests, written first.
+  - **P2:** `main` has no branch protection or rulesets, so a failing check doesn't block a merge. Claude can't change repository settings. Added an owner open item, and reworded the CHANGELOG entry and the DoD so they don't claim the check blocks.

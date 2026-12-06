@@ -5,7 +5,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 ## Unreleased
 
 - A welcome on your first visit: what the map is and how to read it. On later visits, a short "What's new" lists the releases since you were last here.
-- Release notes can no longer fall behind: a check now stops a release until its notes are dated.
+- Release notes are now checked before each release: a release whose notes aren't dated yet is flagged.
 
 ## 2026-12-04: Systems psychodynamics readings ([#46](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/46))
 
