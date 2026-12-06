@@ -68,7 +68,7 @@ The published artifact still shows the old links until it's retired.
 - [ ] Add the usability and security passes (Copilot) once the site is live.
 - [x] Add your node: allow successor links (an existing node built on the new one). [Issue #13](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/13). Built 2026-12-03.
 - [x] Quick "Suggest to the map" path, including links between existing nodes and corrections, without building a node first. [Issue #14](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/14). Built 2026-12-03; released in #24, replied and closed.
-- [ ] Make the `check` job a required status check on `main` (owner, GitHub settings: Settings → Rules → Rulesets → New branch ruleset, target `main`, turn on "Require status checks to pass" and add `check`). Until then the release-notes check reports undated notes but doesn't block a merge (Codex post-merge review of #47, P2).
+- [x] Make the `check` job a required status check on `main`. Owner added the ruleset "Require status checks for main" on 2026-12-06: target `main`, required check `check` from GitHub Actions, no bypass, force pushes and deletion blocked, up-to-date not required (Codex post-merge review of #47, P2).
 - [ ] Retest "Suggest to the map" on production (owner). `suggest.yml` has been on `main` since release #24, and the live form builds a `template=suggest.yml` link with every field filled; that GitHub then shows the short form needs a signed-in check. GitHub reads issue forms only from the default branch, so on previews the link falls back to a blank issue with the title only.
 - [x] Map congestion: more filters and a revised Lenses bar. [Issue #19](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/19). Four phases (#20–#23) built 2026-12-03; released in #24, replied and closed.
 
@@ -186,3 +186,4 @@ The published artifact still shows the old links until it's retired.
   - **P2:** a dated heading without the PR link was skipped silently, so a new release could miss "What's new". The build now fails on any `## ` heading in `CHANGELOG.md` that isn't Unreleased or a readable release, and quotes it.
   - **P3:** a stale tab closing its splash could move the stored marker back. On close, the page re-reads the marker and only moves it forward (`MapLib.nextSeen`). Checked in a headless browser with two tabs.
   - 2 new tests, written first.
+- 2026-12-06: Owner added the `main` ruleset requiring `check` (verified via the API: active, no bypass, GitHub Actions `check`). The CHANGELOG and DoD now say the release-notes check blocks a release. Codex's repro cases from #47 and #48 re-run against `fcd0ce0`: all caught.
