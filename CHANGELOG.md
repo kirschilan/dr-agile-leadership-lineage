@@ -5,6 +5,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 ## Unreleased
 
 - New work on **Servant leadership**: Sinek, *Leaders Eat Last* (2014), a popular synthesis.
+- New work on **Freedom & responsibility**: Marquet, *Turn the Ship Around!* (2012), an applied case: how a submarine captain moved decisions to his crew.
 - A new tech idea on the map, **Empowered product teams & discovery** (2008), started by Cagan's *Inspired*, with Cagan & Jones, *Empowered*, Perri, *Escaping the Build Trap*, and Cagan, *Transformed*. It shows when "Tech threads" is on.
 - Two more new ideas on the map: **Objectives and key results (OKRs)** (used at Intel by 1975; Grove, *High Output Management*, 1983, with Doerr's *Measure What Matters*), which grew out of management by objectives and feeds into product discovery; and **Customer development & Lean Startup** (Blank, *The Four Steps to the Epiphany*, 2005, with Ries's *The Lean Startup*), which grew partly out of lean manufacturing.
 - No link now seems to pass through a box it doesn't touch. When no single gap between rows is clear, a link steps from one gap to another where the column is clear. This fixes Bounded rationality → Knowledge creation, Lean/TPS → LeSS, and Sociocracy → Holacracy.
