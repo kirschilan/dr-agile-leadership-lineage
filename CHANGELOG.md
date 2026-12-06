@@ -5,7 +5,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 ## Unreleased
 
 - A new tech idea on the map, **Empowered product teams & discovery** (2008), started by Cagan's *Inspired*, with Cagan & Jones, *Empowered*, Perri, *Escaping the Build Trap*, and Cagan, *Transformed*. It shows when "Tech threads" is on.
-- Two more new ideas on the map: **Objectives and key results (OKRs)** (Grove, *High Output Management*, 1983, with Doerr's *Measure What Matters*), which grew out of management by objectives; and **Customer development & Lean Startup** (Blank, *The Four Steps to the Epiphany*, 2005, with Ries's *The Lean Startup*), which grew partly out of lean manufacturing. Both feed into product discovery.
+- Two more new ideas on the map: **Objectives and key results (OKRs)** (used at Intel by 1975; Grove, *High Output Management*, 1983, with Doerr's *Measure What Matters*), which grew out of management by objectives and feeds into product discovery; and **Customer development & Lean Startup** (Blank, *The Four Steps to the Epiphany*, 2005, with Ries's *The Lean Startup*), which grew partly out of lean manufacturing.
 - A new idea on the map, **Second-order change & systemic consultation** (1974): Watzlawick, Weakland & Fisch's *Change*, with Selvini Palazzoli et al., *The Hidden Games of Organizations*. Two more works: Levy & Merry, *Organizational Transformation* (1986), on Diagnostic OD, and Kahneman, *Thinking, Fast and Slow* (2011), on Bounded rationality.
 - Links no longer seem to run through ideas they don't connect: a link that would pass behind a node on its way goes around it, through the gap between rows. Every link now ends in an arrow pointing at the later idea.
 

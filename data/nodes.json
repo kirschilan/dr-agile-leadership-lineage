@@ -311,7 +311,7 @@
    "start":"Larman & Vodde, Scaling Lean & Agile Development (Addison-Wesley, December 2008)",
    "change":"Many teams share one product backlog and owner; roles, handoffs and coordination layers are removed rather than added.",
    "tension":["taylor","scaled-agile"],"works":[{"t":"Larman & Vodde, Practices for Scaling Lean & Agile Development (2010)","k":"applied","tech":true},{"t":"Larman & Vodde, Large-Scale Scrum: More with LeSS (2016)","k":"applied","tech":true}]},
-  {"id":"okr","y":1983,"band":"modern","p":"practice","name":"Objectives and key results (OKRs)","era":"1970s–83 · Andy Grove (Intel); John Doerr",
+  {"id":"okr","y":1975,"band":"modern","p":"practice","name":"Objectives and key results (OKRs)","era":"1975–83 · Andy Grove (Intel); John Doerr",
    "tags":["Few objectives, each with measurable key results.","Say where to go; let teams find the way."],
    "start":"Grove, High Output Management (1983)",
    "change":"Management by objectives becomes a short, frequent cycle: a few qualitative objectives, each checked against measurable key results.",

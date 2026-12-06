@@ -210,11 +210,11 @@ The published artifact still shows the old links until it's retired.
   - **Routing:** the pass-through measure is unchanged (0 / 1 / 2).
   - **Owner chose further additions,** on the same PR:
     - **Work:** Cagan, *Transformed: Moving to the Product Operating Model* (Wiley, 2024; applied) on `product-discovery`.
-    - **New node `okr`:** "Objectives and key results (OKRs)", 1983, Practice lane. Start work: Grove, *High Output Management* (1983); OKRs were used at Intel in the 1970s, but 1983 is their first appearance in print. Work: Doerr, *Measure What Matters* (2018; bridge).
+    - **New node `okr`:** "Objectives and key results (OKRs)", 1975, Practice lane. Dated by the earliest supportable use: Doerr attended Grove's Intel course on "iMBOs" in 1975 (*Measure What Matters*, p. 31, as cited by Wikipedia). Start work, kept as the reading: Grove, *High Output Management* (1983). Changed from 1983 after the owner's review (P3). Work: Doerr, *Measure What Matters* (2018; bridge).
     - **New node `lean-startup`:** "Customer development & Lean Startup", 2005, Practice lane, not a tech node. Start work: Blank, *The Four Steps to the Epiphany* (2005). Work: Ries, *The Lean Startup* (2011; applied).
     - **Links:**
       - `drucker` → `okr`, inh: Grove based Intel's system on Drucker's MBO.
       - `okr` → `product-discovery`, loo: Cagan treats OKRs as the technique for team objectives (*Empowered*, Part VII; SVPG).
       - `lean` → `lean-startup`, loo: Ries named and modelled the method on lean manufacturing (Ohno, Shingo). It is loo, not inh, because Blank's customer development, the node's start, doesn't build on lean.
-      - `lean-startup` → `product-discovery`, loo: customer development and Lean Startup are named influences on modern discovery (Torres, "The Rise of Modern Product Discovery").
-    - **Routing:** still 0 / 1 / 2 links that seem to pass through a node, with no overlaps.
+      - **Removed after the owner's review (P2):** `lean-startup` → `product-discovery`. Torres's account supports influence on discovery as a field, not on Cagan's 2008 *Inspired*. No source ties Blank's customer development to *Inspired*. Cagan's own review of *The Lean Startup* (SVPG, "Lean Thinking", October 2011) reads it as "primarily about product discovery" in his terms: a later convergence, not lineage into the 2008 node. The map links nodes, not works, so there is no node to attach a 2011-onward influence to.
+    - **Routing:** 0 / 1 / 3 links seem to pass through a node, with no overlaps. With OKRs at 1975 in the Practice lane, Sociocracy → Holacracy runs behind Beyond Budgeting again when "Tech threads" is on. No single row gap clears it; like the two accepted cases, it needs a two-gap route. **Open, for the owner:** add two-gap routing, or keep OKRs at 1983.
