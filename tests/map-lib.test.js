@@ -971,3 +971,11 @@ test("the stored marker is the latest release, and a bad stored value reads as n
   assert.equal(lib.readSeen("46"), 46);
   for (const bad of [null, "", "abc", "-3", "4.5"]) assert.equal(lib.readSeen(bad), null, String(bad));
 });
+
+test("closing the splash only moves the stored marker forward (another tab may have stored a newer one)", () => {
+  assert.equal(lib.nextSeen(null, 46), 46);
+  assert.equal(lib.nextSeen(42, 46), 46);
+  assert.equal(lib.nextSeen(50, 46), 50);
+  assert.equal(lib.nextSeen(46, null), 46);
+  assert.equal(lib.nextSeen(null, null), null);
+});

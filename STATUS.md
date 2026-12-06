@@ -35,7 +35,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 53 nodes and 69 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 215 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Tests: 217 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
 - Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
 - Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
 - Suggestions: "Suggest to the map" opens a short issue form (`suggest.yml`) pre-filled for a new node, a new work, a link between two existing nodes, or a correction, without building a node first.
@@ -182,3 +182,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-06: Codex post-merge review of #47, fixed on #48.
   - **P3:** the release-notes check read only `- ` bullets, so `* entry` passed. Every non-blank line under Unreleased now counts, whatever its list marker. 3 new tests, written first.
   - **P2:** `main` has no branch protection or rulesets, so a failing check doesn't block a merge. Claude can't change repository settings. Added an owner open item, and reworded the CHANGELOG entry and the DoD so they don't claim the check blocks.
+- 2026-12-06: Owner review of #48 at `155b09b`, fixed.
+  - **P2:** a dated heading without the PR link was skipped silently, so a new release could miss "What's new". The build now fails on any `## ` heading in `CHANGELOG.md` that isn't Unreleased or a readable release, and quotes it.
+  - **P3:** a stale tab closing its splash could move the stored marker back. On close, the page re-reads the marker and only moves it forward (`MapLib.nextSeen`). Checked in a headless browser with two tabs.
+  - 2 new tests, written first.

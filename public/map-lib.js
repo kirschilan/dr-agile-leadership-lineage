@@ -536,6 +536,12 @@
   function splashMarker(releases) {
     return releases && releases.length ? releases[0].pr : null;
   }
+  // The marker to store on close: never older than what is stored now (another tab may have moved it on).
+  function nextSeen(stored, latest) {
+    if (stored === null || stored === undefined) return latest === undefined ? null : latest;
+    if (latest === null || latest === undefined) return stored;
+    return Math.max(stored, latest);
+  }
   function splashFor(visitor, releases) {
     if (!visitor.storage) return null;
     const list = releases || [];
@@ -557,7 +563,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, splashFor, splashMarker, readSeen, SPLASH_KEY, askGate, officialLink,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, splashFor, splashMarker, readSeen, nextSeen, SPLASH_KEY, askGate, officialLink,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

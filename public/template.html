@@ -1188,8 +1188,11 @@ if (state.trace && visible(byId[state.trace.id])) select(state.trace.id);
     });
   }
   dlg.addEventListener("close", () => {
-    const latest = MapLib.splashMarker(releases);
-    if (latest !== null) { try { store.setItem(MapLib.SPLASH_KEY, String(latest)); } catch (e) { /* storage blocked */ } }
+    // Re-read the marker: another tab may have stored a newer one while this dialog was open.
+    try {
+      const next = MapLib.nextSeen(MapLib.readSeen(store.getItem(MapLib.SPLASH_KEY)), MapLib.splashMarker(releases));
+      if (next !== null) store.setItem(MapLib.SPLASH_KEY, String(next));
+    } catch (e) { /* storage blocked */ }
   }, {once: true});
   document.getElementById("splashGuide").addEventListener("click", () => {
     dlg.close();

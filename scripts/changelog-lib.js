@@ -38,6 +38,11 @@ function releases(md) {
 // The releases the launch splash can show: the latest three, each with a summary.
 const SPLASH_COUNT = 3;
 function splashReleases(md) {
+  // A "## " heading that is neither Unreleased nor a readable release would drop that release silently.
+  const unread = String(md).split(/\r?\n/).filter(l => /^## /.test(l) && !/^## Unreleased\s*$/.test(l) && !HEADING.test(l));
+  if (unread.length) {
+    throw new Error(`CHANGELOG.md: can't read the release heading "${unread[0].trim()}". Use "## YYYY-MM-DD: Title ([#N](link to the release PR))".`);
+  }
   const shown = releases(md).slice(0, SPLASH_COUNT);
   const missing = shown.filter(r => !r.summary);
   if (missing.length) {

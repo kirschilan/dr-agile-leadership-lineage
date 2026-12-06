@@ -77,6 +77,14 @@ test("the splash refuses a shown release without a summary, and names it", () =>
   assert.throws(() => splashReleases(md), /#42.*In short/);
 });
 
+test("the splash refuses a release heading it can't read, wherever it is, and quotes it", () => {
+  const bad = "## 2026-12-06: New release\n\nIn short: x.\n\n- Shipped.\n\n";
+  const md = log(bad, rel("2026-12-05", "C", 46, "c."), rel("2026-12-04", "B", 42, "b."), rel("2026-12-03", "A", 29, "a."));
+  assert.throws(() => splashReleases(md), /## 2026-12-06: New release/);
+  const old = log(rel("2026-12-05", "C", 46, "c."), rel("2026-12-04", "B", 42, "b."), rel("2026-12-03", "A", 29, "a."), "## Older notes\n\n- x.\n");
+  assert.throws(() => splashReleases(old), /## Older notes/);
+});
+
 test("the real release notes have a summary for each release the splash shows", () => {
   const md = fs.readFileSync(path.join(__dirname, "..", "CHANGELOG.md"), "utf8");
   const shown = splashReleases(md);
