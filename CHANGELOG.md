@@ -4,6 +4,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- A new tech idea on the map, **Empowered product teams & discovery** (2008), started by Cagan's *Inspired*, with Cagan & Jones, *Empowered*, and Perri, *Escaping the Build Trap*. It shows when "Tech threads" is on.
 - A new idea on the map, **Second-order change & systemic consultation** (1974): Watzlawick, Weakland & Fisch's *Change*, with Selvini Palazzoli et al., *The Hidden Games of Organizations*. Two more works: Levy & Merry, *Organizational Transformation* (1986), on Diagnostic OD, and Kahneman, *Thinking, Fast and Slow* (2011), on Bounded rationality.
 - Links no longer seem to run through ideas they don't connect: a link that would pass behind a node on its way goes around it, through the gap between rows. Every link now ends in an arrow pointing at the later idea.
 

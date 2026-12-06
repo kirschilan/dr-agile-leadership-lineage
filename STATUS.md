@@ -202,3 +202,10 @@ The published artifact still shows the old links until it's retired.
   - **New node:** `second-order`, "Second-order change & systemic consultation", 1974, Systems lane. Started by Watzlawick, Weakland & Fisch, *Change* (Norton, 1974), which drew the first-order / second-order distinction. Work: Selvini Palazzoli, Anolli, Di Blasio, Giossi, Pisano, Ricci, Sacchi & Ugazio, *The Hidden Games of Organizations* (Pantheon, 1986; Italian original *Sul fronte dell'organizzazione*, Feltrinelli, 1981; foreword by Watzlawick; applied).
   - **No links yet:** the planned links had no source. `sysdyn` → `second-order` fails because the Palo Alto group's cybernetics comes from Bateson's project, not Forrester or Beer. `second-order` → `dialogic-od` fails because no source shows Bushe & Marshak building on second-order change. The node is accepted as unlinked in `tests/validate.test.js`, with that reason.
   - **Not added:** Heath & Heath, *Switch* (low fit; a popularization with no clear lineage on the map).
+- 2026-12-06: The owner proposed five product-management works and chose those rated high or medium-high.
+  - **New tech node:** `product-discovery`, "Empowered product teams & discovery", 2008, Practice lane. Start work: Cagan, *Inspired: How to Create Products Customers Love* (SVPG Press, 2008; 2nd ed. Wiley, 2017).
+  - **Works:** Cagan & Jones, *Empowered* (Wiley, 2020; theory) and Perri, *Escaping the Build Trap* (O'Reilly, 2018; applied).
+  - **Link:** `agile` → `product-discovery`, loo. *Inspired*'s chapter "Beyond Lean and Agile" builds discovery on top of agile delivery rather than rejecting it.
+  - **Not added (medium or lower):** Torres, *Continuous Discovery Habits*; Adzic, *Impact Mapping*.
+  - **Routing:** the pass-through measure is unchanged (0 / 1 / 2).
+  - **Further works proposed for owner choice:** Blank, *Four Steps to the Epiphany*, and Ries, *The Lean Startup*, as a possible customer-development node; Cagan, *Transformed*; an OKRs node (Grove, Doerr).
