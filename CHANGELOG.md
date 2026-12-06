@@ -4,6 +4,8 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- Links no longer seem to run through ideas they don't connect: a link that would pass behind a node on its way goes around it, through the gap between rows. Every link now ends in an arrow pointing at the later idea.
+
 ## 2026-12-06: Launch splash ([#49](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/49))
 
 In short: A welcome for first-time visitors, and this "What's new" list for returning ones.

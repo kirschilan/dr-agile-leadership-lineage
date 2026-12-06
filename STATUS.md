@@ -35,7 +35,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 53 nodes and 69 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 217 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Tests: 226 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
 - Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
 - Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
 - Suggestions: "Suggest to the map" opens a short issue form (`suggest.yml`) pre-filled for a new node, a new work, a link between two existing nodes, or a correction, without building a node first.
@@ -98,6 +98,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-03: Tensions drawn as lines (#38, owner decision): a fourth line type "in tension with", off by default. It comes after PR 7 (first load C) and before PR 8 (first load B). Tension lines are not followed by a trace and don't count as links for the unlinked-node check.
 - 2026-12-04: Tension lines and a selected node: off means off (owner decision, given in the Claude Code session, not in the PR review). While "in tension with" is off, a selected node draws none of its tension lines; its panel still lists them.
 - 2026-12-06: Release notes are checked, not just remembered (owner decision). CI fails a pull request into `main` while `CHANGELOG.md` lists entries under `## Unreleased` (`scripts/check-release-notes.js`, rules in `scripts/changelog-lib.js`). Release order: open the release PR, then date the notes through a PR into `staging`, then merge the release. Cause: #42 merged before its notes reached `staging`, and #46 shipped with its works still under Unreleased.
+- 2026-12-06: Link routing (owner approved options 1+2 from a preview). Only a link that reads as passing through a node (meets both its sides) is rerouted, through the gap between rows; links crossing behind a node at an angle keep their curve. Links sharing a gap get lanes 3px apart. The row gap stays 10px: the owner allowed widening to about 16px if needed, but with lanes no rerouted links overlap at 10px.
 
 ## Session log
 
@@ -188,3 +189,11 @@ The published artifact still shows the old links until it's retired.
   - 2 new tests, written first.
 - 2026-12-06: Owner added the `main` ruleset requiring `check` (verified via the API: active, no bypass, GitHub Actions `check`). The CHANGELOG and DoD now say the release-notes check blocks a release. Codex's repro cases from #47 and #48 re-run against `fcd0ce0`: all caught.
 - 2026-12-06: Release #49 (staging → main): launch splash (#48) and the release-notes guard (#47). The owner asked for it ("merge pending changes from staging to main"). Notes dated through a PR into `staging` first, per the release order. The "In short:" line for #49 was proposed by Claude.
+- 2026-12-06: Link routing and arrowheads (owner's report: Sociocracy → Holacracy seemed to run through Rugby and Scrum).
+  - **Measurement:** every drawn link was sampled against every node box. Links that seemed to pass through a node went from 1 / 7 / 9 to 0 / 1 / 2 (default view / all link types / all link types plus tech).
+  - **Not fixed:** the 2 left (Bounded rationality → Knowledge creation, Lean/TPS → LeSS, both "loosely inspired by") would need to step between two gaps partway along.
+  - **Code:** `MapLib.routeLinks` picks the route; the page draws through it.
+  - **Arrowheads:** links end in an arrowhead in their type's colour. The legend swatches show it, and the reading guide says arrows point at the later idea. Tension lines stay undirected.
+  - **Tests and checks:** 8 new tests, written first. A headless browser check covered the default view, a selected node (faded links fade their arrows too), all link types in dark mode, and iPhone 13 width, with no page errors.
+  - **Prototype:** with every blocked link rerouted, the long detours hugged node edges (T-groups → Appreciative Inquiry). Hence the narrower rule.
+- 2026-12-06: Owner review of #51 at `613b729`, P3 fixed: when every lane in the first clear gap was taken, a routed link shared the middle lane without trying the next clear gap. It now tries every clear gap first and shares a lane only when all are full. 1 new test (the owner's four-box layout), written first. Real map unchanged: 0 overlaps in all three views.
