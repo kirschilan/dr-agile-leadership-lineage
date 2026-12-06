@@ -237,7 +237,7 @@
    "tags":["Lead by serving.","Growth of people comes first."],
    "start":"Greenleaf, The Servant as Leader (1970)",
    "change":"Leaders measure themselves by how the people they serve grow.",
-   "tension":["taylor"],"works":[{"t":"Hsieh, Delivering Happiness (2010)","k":"applied"}]},
+   "tension":["taylor"],"works":[{"t":"Hsieh, Delivering Happiness (2010)","k":"applied"},{"t":"Sinek, Leaders Eat Last (2014)","k":"bridge"}]},
 
   {"id":"holacracy","y":2007,"band":"modern","p":"practice","name":"Holacracy","era":"2007– · Brian Robertson",
    "tags":["Authority attaches to roles, not people.","Governance through explicit rules."],
