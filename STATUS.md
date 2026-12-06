@@ -229,3 +229,4 @@ The published artifact still shows the old links until it's retired.
   - **Options not taken:**
     - (b) Theory X / Theory Y: no source names McGregor.
     - (c) A new "Intent-based leadership" node: it would have had no sourced links.
+- 2026-12-06: Release #56 (`staging` → `main`), at the owner's request. It carries #51, #52, #53, #54 and #55. Notes dated in a separate PR into staging.
