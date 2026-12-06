@@ -525,6 +525,118 @@
     const x = y => (y < knee ? x0 + (y - min) * earlyPx : kneeX + (y - Math.max(knee, min)) * px);
     return { x, min, max: range.max };
   }
+  // Link routing. A link runs from the right side of its source to the left side of its target.
+  // Drawn as a plain curve, it can run behind a node it doesn't touch, meeting both its sides, and
+  // seem to pass through it (Sociocracy → Holacracy behind Rugby and Scrum). Such a link drops into a gap between rows
+  // instead, runs along it, and rises into its target. Links sharing a gap get their own lanes.
+  // `pos` maps node id → {x, y, w, h}; `opts.gap` is the space between rows.
+  function bezierPts(p0, p1, p2, p3, n) {
+    const out = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, u = 1 - t;
+      out.push([0, 1].map(k => Math.round((u*u*u*p0[k] + 3*u*u*t*p1[k] + 3*u*t*t*p2[k] + t*t*t*p3[k]) * 10) / 10));
+    }
+    return out;
+  }
+  function detour(x1, y1, x2, y2, g, s, e) {
+    const run = [];
+    const from = x1 + 2*s, to = x2 - 2*e, steps = Math.max(1, Math.ceil((to - from) / 8));
+    for (let i = 1; i < steps; i++) run.push([from + (to - from) * i / steps, g]);
+    return {
+      d: `M${x1},${y1} C${x1+s},${y1} ${x1+s},${g} ${from},${g} L${to},${g} C${x2-e},${g} ${x2-e},${y2} ${x2},${y2}`,
+      points: bezierPts([x1,y1], [x1+s,y1], [x1+s,g], [from,g], 12).concat(run, bezierPts([to,g], [x2-e,g], [x2-e,y2], [x2,y2], 12)),
+      run: [from, to]
+    };
+  }
+  // Two gaps: drop into gap g1, run to column xc, step to gap g2, run on, rise into the target.
+  function detour2(x1, y1, x2, y2, g1, g2, xc, s, e) {
+    const t = 7, from = x1 + 2*s, to = x2 - 2*e;
+    const line = (u, v, g) => { const out = [], n = Math.max(1, Math.ceil((v - u) / 8));
+      for (let i = 1; i < n; i++) out.push([u + (v - u) * i / n, g]); return out; };
+    return {
+      d: `M${x1},${y1} C${x1+s},${y1} ${x1+s},${g1} ${from},${g1} L${xc-t},${g1} C${xc},${g1} ${xc},${g2} ${xc+t},${g2} L${to},${g2} C${x2-e},${g2} ${x2-e},${y2} ${x2},${y2}`,
+      points: bezierPts([x1,y1], [x1+s,y1], [x1+s,g1], [from,g1], 12).concat(line(from, xc - t, g1),
+        bezierPts([xc-t,g1], [xc,g1], [xc,g2], [xc+t,g2], 12), line(xc + t, to, g2),
+        bezierPts([to,g2], [x2-e,g2], [x2-e,y2], [x2,y2], 12)),
+      runs: [[g1, from, xc - t], [g2, xc + t, to]]
+    };
+  }
+  function routeLinks(links, pos, opts) {
+    const gap = (opts && opts.gap) || 10, half = gap / 2;
+    const lanes = [0];
+    for (let k = 3; k <= half - 2; k += 3) lanes.push(-k, k);
+    const ids = Object.keys(pos);
+    const clear = (pts, a, b) => !ids.some(id => {
+      if (id === a || id === b) return false;
+      const o = pos[id];
+      return pts.some(([x, y]) => x > o.x - 2 && x < o.x + o.w + 2 && y > o.y - 1 && y < o.y + o.h + 1);
+    });
+    // Reads as passing through a node: the line meets both its left and its right side.
+    // A line that only crosses behind a node at an angle reads fine and keeps its curve.
+    const yAt = (pts, x) => { let best = null;
+      for (const p of pts) if (!best || Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p;
+      return best && Math.abs(best[0] - x) < 6 ? best[1] : null; };
+    const passesThrough = (pts, a, b) => ids.some(id => {
+      if (id === a || id === b) return false;
+      const o = pos[id], l = yAt(pts, o.x), r = yAt(pts, o.x + o.w);
+      return l !== null && r !== null && l > o.y && l < o.y + o.h && r > o.y && r < o.y + o.h;
+    });
+    const levels = [...new Set(ids.flatMap(id => [pos[id].y - half, pos[id].y + pos[id].h + half]))];
+    const taken = {};  // gap level → [{lane, from, to}]
+    return links.map(({ a, b, type }) => {
+      const p1 = pos[a], p2 = pos[b];
+      const x1 = p1.x + p1.w, y1 = p1.y + p1.h / 2, x2 = p2.x, y2 = p2.y + p2.h / 2;
+      const dx = Math.max(40, (x2 - x1) / 2);
+      const plain = { a, b, type, routed: false,
+        d: `M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`,
+        points: bezierPts([x1,y1], [x1+dx,y1], [x2-dx,y2], [x2,y2], Math.max(60, Math.ceil(Math.abs(x2 - x1) / 4))) };
+      if (!passesThrough(plain.points, a, b)) return plain;
+      const mid = (y1 + y2) / 2;
+      const near = [p1.y + p1.h + half, p1.y - half, p2.y - half, p2.y + p2.h + half];
+      const order = near.concat(levels.slice().sort((u, v) => Math.abs(u - mid) - Math.abs(v - mid) || u - v));
+      let shared = null;  // the first clear route, if every lane of every clear gap is taken
+      for (const [s, e] of [[14, 14], [5, 14], [14, 5], [5, 5]]) {
+        if (x2 - x1 <= 2*s + 2*e) continue;
+        for (const g of order) {
+          const middle = detour(x1, y1, x2, y2, g, s, e);
+          if (!clear(middle.points, a, b)) continue;
+          if (!shared) shared = middle;
+          const used = taken[g] || (taken[g] = []);
+          for (const lane of lanes) {
+            const r = detour(x1, y1, x2, y2, g + lane, s, e);
+            if (used.some(u => u.lane === lane && u.from < r.run[1] && r.run[0] < u.to)) continue;
+            if (!clear(r.points, a, b)) continue;
+            used.push({ lane, from: r.run[0], to: r.run[1] });
+            return { a, b, type, routed: true, d: r.d, points: r.points };
+          }
+        }
+      }
+      if (shared) return { a, b, type, routed: true, d: shared.d, points: shared.points };
+      // No single gap is clear: step from a gap near the source to one near the target,
+      // in the first clear column, on lanes not yet taken.
+      const byDist = y => levels.slice().sort((u, v) => Math.abs(u - y) - Math.abs(v - y) || u - v).slice(0, 4);
+      for (const [s, e] of [[14, 14], [5, 14], [14, 5], [5, 5]]) {
+        const lo = x1 + 2*s + 14, hi = x2 - 2*e - 14;
+        if (hi <= lo) continue;
+        for (const g1 of byDist(y1)) for (const g2 of byDist(y2)) {
+          if (g1 === g2) continue;
+          for (let xc = lo; xc <= hi; xc += 8) {
+            if (!clear(detour2(x1, y1, x2, y2, g1, g2, xc, s, e).points, a, b)) continue;
+            for (const lane of lanes) {
+              const r = detour2(x1, y1, x2, y2, g1 + lane, g2 + lane, xc, s, e);
+              const free = r.runs.every(([g, f, t]) => !(taken[g - lane] || []).some(u => u.lane === lane && u.from < t && f < u.to));
+              if (!free || !clear(r.points, a, b)) continue;
+              for (const [g, f, t] of r.runs) (taken[g - lane] || (taken[g - lane] = [])).push({ lane, from: f, to: t });
+              return { a, b, type, routed: true, d: r.d, points: r.points };
+            }
+            break;  // the column is clear but every lane is taken: try the next pair of gaps
+          }
+        }
+      }
+      return plain;
+    });
+  }
+
   // Launch splash. `releases` are the latest ones, newest first, each with a PR number.
   // The browser keeps the PR number of the latest release the visitor has seen (SPLASH_KEY).
   // New visitors get the welcome; returning ones get the releases since their last visit;
@@ -563,7 +675,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, splashFor, splashMarker, readSeen, nextSeen, SPLASH_KEY, askGate, officialLink,
+    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, routeLinks, splashFor, splashMarker, readSeen, nextSeen, SPLASH_KEY, askGate, officialLink,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

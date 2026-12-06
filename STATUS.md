@@ -35,7 +35,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Data: 53 nodes and 69 lineage links, seeded from the master map published on 2026-12-02, with the first verification pass applied (see Session log).
 - Page: built from `public/template.html` and `data/`. Timeline and cards views, search, paradigm filters, tech lens.
 - Deployed at https://dr-agile-leadership-lineage.vercel.app/ (map only). The first deploy showed no data because of a build bug, fixed 2026-12-02.
-- Tests: 217 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
+- Tests: 226 passing (validator rules, question-box guards, built page, page logic in `public/map-lib.js`). `npm run check` runs tests, validation, and build.
 - Question box: "Ask the map" dialog and server code written and tested, **not live**. Needs environment variables, including `TURNSTILE_SITE_KEY`, and a store (see `.env.example`).
 - Your own nodes: "+ Add your node" saves a node in the visitor's browser (never on the server) and offers "Propose for the public map", which opens the request issue form pre-filled.
 - Suggestions: "Suggest to the map" opens a short issue form (`suggest.yml`) pre-filled for a new node, a new work, a link between two existing nodes, or a correction, without building a node first.
@@ -98,6 +98,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-03: Tensions drawn as lines (#38, owner decision): a fourth line type "in tension with", off by default. It comes after PR 7 (first load C) and before PR 8 (first load B). Tension lines are not followed by a trace and don't count as links for the unlinked-node check.
 - 2026-12-04: Tension lines and a selected node: off means off (owner decision, given in the Claude Code session, not in the PR review). While "in tension with" is off, a selected node draws none of its tension lines; its panel still lists them.
 - 2026-12-06: Release notes are checked, not just remembered (owner decision). CI fails a pull request into `main` while `CHANGELOG.md` lists entries under `## Unreleased` (`scripts/check-release-notes.js`, rules in `scripts/changelog-lib.js`). Release order: open the release PR, then date the notes through a PR into `staging`, then merge the release. Cause: #42 merged before its notes reached `staging`, and #46 shipped with its works still under Unreleased.
+- 2026-12-06: Link routing (owner approved options 1+2 from a preview). Only a link that reads as passing through a node (meets both its sides) is rerouted, through the gap between rows; links crossing behind a node at an angle keep their curve. Links sharing a gap get lanes 3px apart. The row gap stays 10px: the owner allowed widening to about 16px if needed, but with lanes no rerouted links overlap at 10px.
 
 ## Session log
 
@@ -188,3 +189,44 @@ The published artifact still shows the old links until it's retired.
   - 2 new tests, written first.
 - 2026-12-06: Owner added the `main` ruleset requiring `check` (verified via the API: active, no bypass, GitHub Actions `check`). The CHANGELOG and DoD now say the release-notes check blocks a release. Codex's repro cases from #47 and #48 re-run against `fcd0ce0`: all caught.
 - 2026-12-06: Release #49 (staging → main): launch splash (#48) and the release-notes guard (#47). The owner asked for it ("merge pending changes from staging to main"). Notes dated through a PR into `staging` first, per the release order. The "In short:" line for #49 was proposed by Claude.
+- 2026-12-06: Link routing and arrowheads (owner's report: Sociocracy → Holacracy seemed to run through Rugby and Scrum).
+  - **Measurement:** every drawn link was sampled against every node box. Links that seemed to pass through a node went from 1 / 7 / 9 to 0 / 1 / 2 (default view / all link types / all link types plus tech).
+  - **Not fixed:** the 2 left (Bounded rationality → Knowledge creation, Lean/TPS → LeSS, both "loosely inspired by") would need to step between two gaps partway along.
+  - **Code:** `MapLib.routeLinks` picks the route; the page draws through it.
+  - **Arrowheads:** links end in an arrowhead in their type's colour. The legend swatches show it, and the reading guide says arrows point at the later idea. Tension lines stay undirected.
+  - **Tests and checks:** 8 new tests, written first. A headless browser check covered the default view, a selected node (faded links fade their arrows too), all link types in dark mode, and iPhone 13 width, with no page errors.
+  - **Prototype:** with every blocked link rerouted, the long detours hugged node edges (T-groups → Appreciative Inquiry). Hence the narrower rule.
+- 2026-12-06: Owner review of #51 at `613b729`, P3 fixed: when every lane in the first clear gap was taken, a routed link shared the middle lane without trying the next clear gap. It now tries every clear gap first and shares a lane only when all are full. 1 new test (the owner's four-box layout), written first. Real map unchanged: 0 overlaps in all three views.
+- 2026-12-06: The owner proposed four works, and Claude rated their fit. The owner chose the two recommended works plus a new node.
+  - **Added works:** Levy & Merry, *Organizational Transformation: Approaches, Strategies, Theories* (Praeger, 1986; theory) on `diagnostic`. Kahneman, *Thinking, Fast and Slow* (2011; bridge) on `simon`; Kahneman framed his work as mapping bounded rationality (Nobel lecture, revised as "Maps of Bounded Rationality", *AER* 93(5), 2003).
+  - **New node:** `second-order`, "Second-order change & systemic consultation", 1974, Systems lane. Started by Watzlawick, Weakland & Fisch, *Change* (Norton, 1974), which drew the first-order / second-order distinction. Work: Selvini Palazzoli, Anolli, Di Blasio, Giossi, Pisano, Ricci, Sacchi & Ugazio, *The Hidden Games of Organizations* (Pantheon, 1986; Italian original *Sul fronte dell'organizzazione*, Feltrinelli, 1981; foreword by Watzlawick; applied).
+  - **No links yet:** the planned links had no source. `sysdyn` → `second-order` fails because the Palo Alto group's cybernetics comes from Bateson's project, not Forrester or Beer. `second-order` → `dialogic-od` fails because no source shows Bushe & Marshak building on second-order change. The node is accepted as unlinked in `tests/validate.test.js`, with that reason.
+  - **Not added:** Heath & Heath, *Switch* (low fit; a popularization with no clear lineage on the map).
+- 2026-12-06: The owner proposed five product-management works and chose those rated high or medium-high.
+  - **New tech node:** `product-discovery`, "Empowered product teams & discovery", 2008, Practice lane. Start work: Cagan, *Inspired: How to Create Products Customers Love* (SVPG Press, 2008; 2nd ed. Wiley, 2017).
+  - **Works:** Cagan & Jones, *Empowered* (Wiley, 2020; theory) and Perri, *Escaping the Build Trap* (O'Reilly, 2018; applied).
+  - **Link:** `agile` → `product-discovery`, loo. *Inspired*'s chapter "Beyond Lean and Agile" builds discovery on top of agile delivery rather than rejecting it.
+  - **Not added (medium or lower):** Torres, *Continuous Discovery Habits*; Adzic, *Impact Mapping*.
+  - **Routing:** the pass-through measure is unchanged (0 / 1 / 2).
+  - **Owner chose further additions,** on the same PR:
+    - **Work:** Cagan, *Transformed: Moving to the Product Operating Model* (Wiley, 2024; applied) on `product-discovery`.
+    - **New node `okr`:** "Objectives and key results (OKRs)", 1975, Practice lane. Dated by the earliest supportable use: Doerr attended Grove's Intel course on "iMBOs" in 1975 (*Measure What Matters*, p. 31, as cited by Wikipedia). Start work, kept as the reading: Grove, *High Output Management* (1983). Changed from 1983 after the owner's review (P3). Work: Doerr, *Measure What Matters* (2018; bridge).
+    - **New node `lean-startup`:** "Customer development & Lean Startup", 2005, Practice lane, not a tech node. Start work: Blank, *The Four Steps to the Epiphany* (2005). Work: Ries, *The Lean Startup* (2011; applied).
+    - **Links:**
+      - `drucker` → `okr`, inh: Grove based Intel's system on Drucker's MBO.
+      - `okr` → `product-discovery`, loo: Cagan treats OKRs as the technique for team objectives (*Empowered*, Part VII; SVPG).
+      - `lean` → `lean-startup`, loo: Ries named and modelled the method on lean manufacturing (Ohno, Shingo). It is loo, not inh, because Blank's customer development, the node's start, doesn't build on lean.
+      - **Removed after the owner's review (P2):** `lean-startup` → `product-discovery`. Torres's account supports influence on discovery as a field, not on Cagan's 2008 *Inspired*. No source ties Blank's customer development to *Inspired*. Cagan's own review of *The Lean Startup* (SVPG, "Lean Thinking", October 2011) reads it as "primarily about product discovery" in his terms: a later convergence, not lineage into the 2008 node. The map links nodes, not works, so there is no node to attach a 2011-onward influence to.
+    - **Routing:** with OKRs at 1975 in the Practice lane, Sociocracy → Holacracy ran behind Beyond Budgeting again when "Tech threads" was on (0 / 1 / 3). No single row gap cleared it. **Owner chose two-gap routing (option a):** when no single gap is clear, `MapLib.routeLinks` drops into a gap near the source, steps in the first clear column to a gap near the target (the 4 nearest gaps to each end are tried), and rises into the target. Lanes are taken in both gaps. A single-gap route is still preferred, shared lane included. Now 0 / 0 / 0 links pass through a node, with no overlaps. Three links take two gaps: Sociocracy → Holacracy, and the two cases accepted before (Bounded rationality → Knowledge creation, Lean/TPS → LeSS). 1 new test, written first and failing.
+- 2026-12-06: The owner proposed three Simon Sinek books, and Claude rated their fit.
+  - **Added:** Sinek, *Leaders Eat Last* (Portfolio, 2014; bridge) on `greenleaf` (Servant leadership). Its core idea is in Sinek's own words: leaders "put people's interests before [their] own" (CBS News interview, January 2014). The publisher's description says the same. Sinek doesn't use the term "servant leadership"; reviewers apply it to the book.
+  - **Not added (owner decision):**
+    - *Start With Why* (2009): a model for communicating purpose that builds on no thread on the map.
+    - *The Infinite Game* (2019): it adapts Carse's *Finite and Infinite Games* (1986), which isn't on the map and has no lineage into it.
+- 2026-12-06: The owner proposed Marquet, *Turn the Ship Around!*, and chose option (a) of three.
+  - **Added:** Marquet, *Turn the Ship Around!* (Greenleaf Book Group Press, 2012; Portfolio edition 2013; applied, changed from bridge after the owner's review of #55: it is a case, like *No Rules Rules*) on `freedom` (Freedom & responsibility).
+  - **Basis:** the placement rests on a shared idea, not a citation. Both move decisions to the people who hold the information and replace control with context or clarity: Marquet's "leader-leader" model; Netflix's "context, not control". Neither Hastings nor Marquet cites the other.
+  - **Options not taken:**
+    - (b) Theory X / Theory Y: no source names McGregor.
+    - (c) A new "Intent-based leadership" node: it would have had no sourced links.
+- 2026-12-06: Release #56 (`staging` → `main`), at the owner's request. It carries #51, #52, #53, #54 and #55. Notes dated in a separate PR into staging.
