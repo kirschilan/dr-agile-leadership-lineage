@@ -254,5 +254,6 @@ The published artifact still shows the old links until it's retired.
   - **Routing:** 0 / 0 / 0 links pass through a node, with no overlaps. The DevOps link shows only when "Tech threads" is on.
 - 2026-12-08: Hidden-links note in the node panel (owner, from a screenshot of the `new-view` panel on #60).
   - **Problem:** with "Tech threads" off, the panel said "No mapped lineage links yet." for `new-view` and `sdt`, whose only links go to hidden tech nodes.
-  - **Fix:** `MapLib.hiddenLinksNote` counts the links the panel leaves out and the panel says so, e.g. "1 link to a software idea is hidden. Turn on Tech threads to see it." Links hidden by other filters (trace, my nodes, hide-mode lenses) get "hidden by the current view." "No mapped lineage links yet." now shows only when a node has no links at all.
+  - **Fix:** `MapLib.hiddenLinksNote` counts the links the panel leaves out and the panel says so, e.g. "1 link is hidden. Turn on Tech threads to see it." Links hidden by other filters (trace, my nodes, hide-mode lenses) get "hidden by the current view." "No mapped lineage links yet." now shows only when a node has no links at all.
+  - **Wording (owner decision):** no "software idea" and no target names. "1 link to a software idea is hidden" read as if HOP itself were software, and naming the hidden ideas was more than needed (YAGNI).
   - **Scope:** counts only links passed on. The panel already lists links received even when their source is hidden; that is unchanged.
