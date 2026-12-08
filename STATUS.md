@@ -231,7 +231,8 @@ The published artifact still shows the old links until it's retired.
     - (c) A new "Intent-based leadership" node: it would have had no sourced links.
 - 2026-12-06: Release #56 (`staging` → `main`), at the owner's request. It carries #51, #52, #53, #54 and #55. Notes dated in a separate PR into staging.
 - 2026-12-08: One PR per release (owner decision). Release #56 took two PRs: #57 dated the notes into `staging`, then #56 merged `staging` into `main`. The owner called the second PR waste.
-  - **New release flow:** Claude syncs its working branch with `staging`, opens one PR from that branch into `main`, and pushes a commit to that PR dating the notes under its number. The required `check`, including the release-notes guard, runs on that PR.
-  - **Afterwards:** the dating commit reaches `staging` with Claude's next PR into it. `staging` lags `main` only in `CHANGELOG.md` until then.
+  - **New release flow:** the release author syncs a branch with `staging`, opens one PR from it into `main`, and pushes a commit to that PR dating the notes under its number. The release author is whoever opens the release, person or agent. The required `check`, including the release-notes guard, runs on that PR. The owner reviews and approves it.
+  - **Afterwards:** `staging` lags `main` only in `CHANGELOG.md` until a later PR carries the dating commit in.
+  - **Reconcile with `main`:** before the next `CHANGELOG.md` edit or the next release, whichever comes first, merge `main` into the working branch and check that `## Unreleased` holds only unshipped entries. This applies on any branch, fresh or reused, so shipped notes are never dated twice. Added after the owner's review of #58 (P2); roles in place of tool names after P3.
   - **Supersedes:** the 2026-12-06 release order (open the release PR, date the notes through a PR into `staging`, then merge). `docs/DefinitionOfDone.md` is updated to match.
   - **Unchanged:** content PRs into `staging` stay one per request, and incremental PRs (like #54 and #55) are normal.
