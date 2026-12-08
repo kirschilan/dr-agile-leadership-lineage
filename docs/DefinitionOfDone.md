@@ -2,7 +2,7 @@
 
 The standing bar every change clears before it is called done. Update this file by pull request when a working agreement changes.
 
-For what has been decided, see `STATUS.md`. For how to write a test here, see `.claude/skills/tdd/SKILL.md`.
+For what has been decided, see `STATUS.md`. For how to write a test here, see `docs/TDD.md`. Shared instructions for every agent and contributor are in `AGENTS.md`.
 
 ## 1. Testing
 
@@ -14,7 +14,7 @@ For what has been decided, see `STATUS.md`. For how to write a test here, see `.
 
 - Every node and work has a citable source in the PR description.
 - Start years are when the idea or work first appeared.
-- Lineage types follow the rules in `CLAUDE.md`. Inherited links need an explicit source that builds on the earlier work.
+- Lineage types follow the rules in `AGENTS.md`. Inherited links need an explicit source that builds on the earlier work.
 
 ## 3. Security and cost (question box)
 
@@ -34,7 +34,7 @@ Re-read your own diff against this list and fix what it shows:
 
 ## 5. Review
 
-- Codex reviews pull requests. Copilot runs usability and security passes on request.
+- Current workflow preference (owner's choice of tools, not a requirement of the bar): Codex reviews pull requests; Copilot runs usability and security passes on request. Any reviewer, person or agent, follows the rest of this section.
 - When an LLM (Codex, Claude, Copilot) reviews a pull request, its findings go on the PR as comments, not only into a chat, so the review stays with the change. The author answers each finding on the PR: what was fixed and in which commit, or why it was left.
 - A human approves content changes. Nothing reaches `main` without that approval.
 
