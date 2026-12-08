@@ -241,3 +241,18 @@ The published artifact still shows the old links until it's retired.
   - **Adapters:** `CLAUDE.md` imports `AGENTS.md` and adds only Claude Code specifics. The test-first workflow moved to `docs/TDD.md`; `.claude/skills/tdd/SKILL.md` points to it.
   - **DoD section 5:** the Codex and Copilot roles are now marked as the owner's current workflow preference, not part of the bar.
   - **Kept as written:** historical attribution in this log and the app's Anthropic integration.
+- 2026-12-08: The owner proposed two Todd Conklin books and chose option (a) with one of them.
+  - **New node `new-view`:** "New view of safety & HOP", 2002, Systems lane, not a tech node.
+    - Start work: Dekker, *The Field Guide to Human Error Investigations* (2002; year per Wikipedia's list of Dekker's works). Le Coze (*Cognition, Technology & Work*, 2022) credits Dekker with coining the "new view" in the early 2000s, from the cognitive systems engineering of Rasmussen, Hollnagel and Woods. None of them is on the map.
+    - Work: Conklin, *Pre-Accident Investigations: An Introduction to Organizational Safety* (Ashgate, 2012; applied). Conklin popularised Human & Organizational Performance (HOP) from the US Department of Energy's human-performance work (IMCA information note).
+  - **Link:** `new-view` → `devops`, loo.
+    - Allspaw's "Blameless PostMortems and a Just Culture" (Etsy Code as Craft, May 2012) frames blameless post-mortems with Dekker's "Bad Apple Theory".
+    - *The DevOps Handbook* cites Allspaw's post and recommends blameless post-mortems to enable a just culture.
+    - The Etsy and O'Reilly pages refused automated fetches, so the citations were confirmed through search results that quote them.
+  - **No incoming link:** its roots (Rasmussen, Reason, Hollnagel) aren't on the map, and no source ties it to Deming or Edmondson.
+  - **Not added (owner decision):** Conklin, *The 5 Principles of Human Performance* (2019): a short, informal, self-published update that adds little to *Pre-Accident Investigations*.
+  - **Routing:** 0 / 0 / 0 links pass through a node, with no overlaps. The DevOps link shows only when "Tech threads" is on.
+- 2026-12-08: Hidden-links note in the node panel (owner, from a screenshot of the `new-view` panel on #60).
+  - **Problem:** with "Tech threads" off, the panel said "No mapped lineage links yet." for `new-view` and `sdt`, whose only links go to hidden tech nodes.
+  - **Fix:** `MapLib.hiddenLinksNote` counts the links the panel leaves out and the panel says so, e.g. "1 link to a software idea is hidden. Turn on Tech threads to see it." Links hidden by other filters (trace, my nodes, hide-mode lenses) get "hidden by the current view." "No mapped lineage links yet." now shows only when a node has no links at all.
+  - **Scope:** counts only links passed on. The panel already lists links received even when their source is hidden; that is unchanged.

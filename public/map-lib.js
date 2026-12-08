@@ -307,6 +307,25 @@
     return (!!f.tech || !n.tech) && (f.mine !== false || !n.local) && (!f.trace || f.trace.has(n.id)) &&
       (!f.hide || lensMatch(n, f));
   }
+  // The panel lists only links to nodes on view. Say how many it leaves out, so a node whose
+  // links all go to hidden nodes doesn't read as having none. Tech is named: it has a toggle.
+  function hiddenLinksNote(id, edges, nodes, f) {
+    const byId = {};
+    nodes.forEach(n => { byId[n.id] = n; });
+    let tech = 0, other = 0;
+    edges.forEach(e => {
+      // Only links passed on: the panel lists links received even when their source is hidden.
+      const far = e.from === id ? byId[e.to] : null;
+      if (!far || nodeVisible(far, f)) return;
+      if (far.tech && !f.tech) tech++; else other++;
+    });
+    const out = [];
+    if (tech) out.push(tech === 1 ? "1 link to a software idea is hidden. Turn on Tech threads to see it."
+      : tech + " links to software ideas are hidden. Turn on Tech threads to see them.");
+    if (other) out.push(other === 1 ? "1 " + (tech ? "more link is" : "link is") + " hidden by the current view."
+      : other + " " + (tech ? "more links are" : "links are") + " hidden by the current view.");
+    return out.length ? out.join(" ") : null;
+  }
   // Lanes that take space on the timeline: in hide mode, only the picked ones.
   function lanesOnView(lanes, f) {
     const picked = list(f.lanes);
@@ -675,7 +694,7 @@
 
   return {
     PARADIGMS, EDGE_LABEL, STORAGE_KEY, SUGGESTION_KINDS, SUGGESTION_LIMITS, suggestionUrl,
-    nodeVisible, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, routeLinks, splashFor, splashMarker, readSeen, nextSeen, SPLASH_KEY, askGate, officialLink,
+    nodeVisible, hiddenLinksNote, nodeMatches, lanesOnView, activeFilters, clearFilter, clearAll, BANDS, LINK_TYPES, LINE_TYPES, LINE_LABEL, DEFAULT_LINKS, DEPTH_LABEL, edgeShown, tensionPairs, tensionShown, viewCounts, countLabel, lineageOf, lineageOnView, filtersToHash, filtersFromHash, capQuery, viewRange, timeScale, TIME_SCALE, routeLinks, splashFor, splashMarker, readSeen, nextSeen, SPLASH_KEY, askGate, officialLink,
     yearRange, slugify, draftToNode, issueUrl, publicShape, loadLocal, saveLocal, removeLocal, answerSegments
   };
 });

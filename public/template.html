@@ -671,7 +671,9 @@ function select(id, rebuild){
   [["Inherited from", inh], ["Loosely inspired by", loo], ["Reacted against", rea],
    ["Passed on to", passInh], ["Loosely passed on to", passLoo], ["Reacted against by", passRea]
   ].forEach(([t, ids]) => { const r = relList(t, ids); if (r) panel.appendChild(r); });
-  if (!inh.length && !loo.length && !rea.length && !passInh.length && !passLoo.length && !passRea.length) {
+  const hiddenNote = MapLib.hiddenLinksNote(id, EDGES.map(e => ({from: e[0], to: e[1], type: e[2]})), NODES, filters());
+  if (hiddenNote) para(hiddenNote);
+  else if (!inh.length && !loo.length && !rea.length && !passInh.length && !passLoo.length && !passRea.length) {
     para("No mapped lineage links yet.");
   }
 
