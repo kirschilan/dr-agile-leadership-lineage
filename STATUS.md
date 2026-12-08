@@ -230,3 +230,8 @@ The published artifact still shows the old links until it's retired.
     - (b) Theory X / Theory Y: no source names McGregor.
     - (c) A new "Intent-based leadership" node: it would have had no sourced links.
 - 2026-12-06: Release #56 (`staging` → `main`), at the owner's request. It carries #51, #52, #53, #54 and #55. Notes dated in a separate PR into staging.
+- 2026-12-08: One PR per release (owner decision). Release #56 took two PRs: #57 dated the notes into `staging`, then #56 merged `staging` into `main`. The owner called the second PR waste.
+  - **New release flow:** Claude syncs its working branch with `staging`, opens one PR from that branch into `main`, and pushes a commit to that PR dating the notes under its number. The required `check`, including the release-notes guard, runs on that PR.
+  - **Afterwards:** the dating commit reaches `staging` with Claude's next PR into it. `staging` lags `main` only in `CHANGELOG.md` until then.
+  - **Supersedes:** the 2026-12-06 release order (open the release PR, date the notes through a PR into `staging`, then merge). `docs/DefinitionOfDone.md` is updated to match.
+  - **Unchanged:** content PRs into `staging` stay one per request, and incremental PRs (like #54 and #55) are normal.

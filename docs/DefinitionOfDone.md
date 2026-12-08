@@ -30,7 +30,7 @@ Re-read your own diff against this list and fix what it shows:
 - Does every claim in a comment or doc have a test or a source behind it?
 - Does any new code path reach the paid model without passing every guard first?
 - Does any new JSON field have a validator rule?
-- For a release PR (`staging` → `main`): does `CHANGELOG.md` have its entry, in plain words for visitors, linking the release PR? Open the release PR first, then date the entries through a PR into `staging`; CI fails a PR into `main` while `## Unreleased` still has entries (`scripts/check-release-notes.js`). The `check` job is a required status check on `main` (ruleset "Require status checks for main", no bypass), so that failure blocks the merge. Each dated release opens with an "In short:" line for visitors (the launch splash shows the latest three; the build fails without it). Claude proposes it; the owner reviews it with the release.
+- For a release PR (one PR into `main`, carrying `staging`): does `CHANGELOG.md` have its entry, in plain words for visitors, linking the release PR? Claude syncs its working branch with `staging`, opens the PR from that branch into `main`, then pushes one commit to the same PR dating the entries under its number. `staging` gets that commit with Claude's next PR into it. No separate PR dates the notes. CI fails a PR into `main` while `## Unreleased` still has entries (`scripts/check-release-notes.js`). The `check` job is a required status check on `main` (ruleset "Require status checks for main", no bypass), so that failure blocks the merge. Each dated release opens with an "In short:" line for visitors (the launch splash shows the latest three; the build fails without it). Claude proposes it; the owner reviews it with the release.
 
 ## 5. Review
 
