@@ -257,3 +257,8 @@ The published artifact still shows the old links until it's retired.
   - **Fix:** `MapLib.hiddenLinksNote` counts the links the panel leaves out and the panel says so, e.g. "1 link is hidden. Turn on Tech threads to see it." Links hidden by other filters (trace, my nodes, hide-mode lenses) get "hidden by the current view." "No mapped lineage links yet." now shows only when a node has no links at all.
   - **Wording (owner decision):** no "software idea" and no target names. "1 link to a software idea is hidden" read as if HOP itself were software, and naming the hidden ideas was more than needed (YAGNI).
   - **Scope:** counts only links passed on. The panel already lists links received even when their source is hidden; that is unchanged.
+- 2026-12-08: Two Toyota books, from the owner's comment on #60; the owner chose option (a), both as works on Lean.
+  - **Works on `lean`:** Liker, *The Toyota Way: 14 Management Principles from the World's Greatest Manufacturer* (McGraw-Hill, 2004; bridge: a synthesis drawing on Toyota's own 2001 "Toyota Way" document). Rother, *Toyota Kata: Managing People for Improvement, Adaptiveness and Superior Results* (McGraw-Hill, 2009; applied: the Improvement and Coaching Kata, with the manager as coach).
+  - **Not chosen:** a separate "Improvement & coaching kata" node. No sourced link runs from it to a later node, so it would add clutter more than lineage.
+  - **Not tech:** both stay on the main map, like the Lean node (owner: Lean and manufacturing works are not software).
+  - Sources: Wikipedia pages for both books and for Mike Rother; McGraw-Hill listings via O'Reilly; Rother's Toyota Kata pages at the University of Michigan; Texas A&M library record for *The Toyota Way*.
