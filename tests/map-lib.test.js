@@ -1064,18 +1064,18 @@ test("when every lane in one gap is taken, a routed link tries the next clear ga
 // lineage links yet" while its one link, to DevOps, was hidden by the tech lens).
 test("a panel note says how many links the tech lens hides, and how to show them", () => {
   const f = { tech: false };
-  assert.equal(lib.hiddenLinksNote("new-view", edges, nodes, f), "1 link to a software idea is hidden. Turn on Tech threads to see it.");
+  assert.equal(lib.hiddenLinksNote("new-view", edges, nodes, f), "1 link is hidden. Turn on Tech threads to see it.");
   assert.equal(lib.hiddenLinksNote("new-view", edges, nodes, { tech: true }), null);
   const two = [{ from: "a", to: "t1", type: "loo" }, { from: "a", to: "t2", type: "inh" }];
   const ns = [{ id: "a" }, { id: "t1", tech: true }, { id: "t2", tech: true }];
-  assert.equal(lib.hiddenLinksNote("a", two, ns, f), "2 links to software ideas are hidden. Turn on Tech threads to see them.");
+  assert.equal(lib.hiddenLinksNote("a", two, ns, f), "2 links are hidden. Turn on Tech threads to see them.");
 });
 
 test("a panel note counts links hidden by other filters, such as a trace, separately", () => {
   const es = [{ from: "a", to: "b", type: "loo" }, { from: "a", to: "t", type: "loo" }];
   const ns = [{ id: "a" }, { id: "b" }, { id: "t", tech: true }];
   const f = { tech: false, trace: new Set(["a"]) };
-  assert.equal(lib.hiddenLinksNote("a", es, ns, f), "1 link to a software idea is hidden. Turn on Tech threads to see it. 1 more link is hidden by the current view.");
+  assert.equal(lib.hiddenLinksNote("a", es, ns, f), "1 link is hidden. Turn on Tech threads to see it. 1 more link is hidden by the current view.");
   assert.equal(lib.hiddenLinksNote("a", es, ns, { tech: true, trace: new Set(["a"]) }), "2 links are hidden by the current view.");
 });
 
