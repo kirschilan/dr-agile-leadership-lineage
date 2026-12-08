@@ -164,7 +164,7 @@
   {"id":"new-view","y":2002,"band":"bridges","p":"systems","name":"New view of safety & HOP","era":"2002– · Sidney Dekker; Todd Conklin",
    "tags":["Error is a symptom, not a cause.","Ask what failed, not who failed."],
    "start":"Dekker, The Field Guide to Human Error Investigations (2002)",
-   "change":"Leaders stop hunting bad apples after failures and study how the system set people up, so the organization learns instead of blaming.",
+   "change":"Human and Organizational Performance (HOP): leaders stop hunting bad apples after failures and study how the system set people up, so the organization learns instead of blaming.",
    "tension":[],"works":[{"t":"Conklin, Pre-Accident Investigations: An Introduction to Organizational Safety (2012)","k":"applied"}]},
   {"id":"edmondson","y":1999,"band":"bridges","p":"humanistic","bridge":true,"name":"Psychological safety","era":"1999 · Amy Edmondson",
    "tags":["Teams learn when speaking up is safe.","Safety is candour, not comfort."],

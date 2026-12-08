@@ -4,7 +4,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
-- A new idea on the map, **New view of safety & HOP** (2002): Dekker's *Field Guide to Human Error Investigations*, with Conklin's *Pre-Accident Investigations* (2012). After a failure, it asks what in the system set people up, not who to blame. It loosely inspired DevOps's blameless post-mortems.
+- A new idea on the map, **New view of safety & HOP** (Human and Organizational Performance, 2002): Dekker's *Field Guide to Human Error Investigations*, with Conklin's *Pre-Accident Investigations* (2012). After a failure, it asks what in the system set people up, not who to blame. It loosely inspired DevOps's blameless post-mortems.
 
 ## 2026-12-06: Arrows and clearer links; product discovery, OKRs and Lean Startup; new readings ([#56](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/56))
 
