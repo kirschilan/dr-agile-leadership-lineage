@@ -55,6 +55,7 @@
   {"from":"lean-sw","to":"devops","type":"loo"},
   {"from":"programmer","to":"xp","type":"loo"},
   {"from":"xp","to":"devops","type":"loo"},
+  {"from":"new-view","to":"devops","type":"loo"},
   {"from":"programmer","to":"edmondson","type":"loo"},
   {"from":"greenleaf","to":"heifetz","type":"loo"},
   {"from":"simon","to":"cynefin","type":"loo"},

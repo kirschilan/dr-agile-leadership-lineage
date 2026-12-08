@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Standalone eval of the question box against the REAL model. It costs money, so it
-// is never part of `npm test` or CI (CLAUDE.md: tests must never call the real model).
+// is never part of `npm test` or CI (AGENTS.md: tests must never call the real model).
 //
 //   ANTHROPIC_API_KEY=... npm run eval:ask              # prints the plan and cost estimate only
 //   ANTHROPIC_API_KEY=... npm run eval:ask -- --yes     # runs it

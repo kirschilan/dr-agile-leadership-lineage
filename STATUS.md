@@ -2,7 +2,7 @@
 
 One-page entry point. Dated work goes in the session log below, not here.
 
-## Resume here (for Claude Code)
+## Resume here (for any agent or contributor)
 
 The planning happened in a long chat. This section carries the decisions across. The repo is now the source of truth; the chat is not.
 
@@ -23,7 +23,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Cost: the owner pays. The code stops answering once recorded monthly spend reaches the budget (a soft cutoff: in-flight and concurrent calls can overshoot slightly). The Anthropic Console spend limit is the hard cap.
 - Abuse controls: Turnstile, per-visitor limits per minute and per day, origin allow-list, input and output caps, fixed model and system prompt.
 - Lineage types are strict: `inh` only when the source explicitly builds on the earlier work.
-- Working agreements: Definition of Done in `docs/DefinitionOfDone.md`; test-first per `.claude/skills/tdd/SKILL.md`.
+- Working agreements: Definition of Done in `docs/DefinitionOfDone.md`; test-first per `docs/TDD.md`; shared instructions in `AGENTS.md` (`CLAUDE.md` is a Claude Code adapter).
 
 **Open questions still for the owner:**
 
@@ -230,3 +230,30 @@ The published artifact still shows the old links until it's retired.
     - (b) Theory X / Theory Y: no source names McGregor.
     - (c) A new "Intent-based leadership" node: it would have had no sourced links.
 - 2026-12-06: Release #56 (`staging` → `main`), at the owner's request. It carries #51, #52, #53, #54 and #55. Notes dated in a separate PR into staging.
+- 2026-12-08: One PR per release (owner decision). Release #56 took two PRs: #57 dated the notes into `staging`, then #56 merged `staging` into `main`. The owner called the second PR waste.
+  - **New release flow:** the release author syncs a branch with `staging`, opens one PR from it into `main`, and pushes a commit to that PR dating the notes under its number. The release author is whoever opens the release, person or agent. The required `check`, including the release-notes guard, runs on that PR. The owner reviews and approves it.
+  - **Afterwards:** `staging` lags `main` only in `CHANGELOG.md` until a later PR carries the dating commit in.
+  - **Reconcile with `main`:** before the next `CHANGELOG.md` edit or the next release, whichever comes first, merge `main` into the working branch and check that `## Unreleased` holds only unshipped entries. This applies on any branch, fresh or reused, so shipped notes are never dated twice. Added after the owner's review of #58 (P2); roles in place of tool names after P3.
+  - **Supersedes:** the 2026-12-06 release order (open the release PR, date the notes through a PR into `staging`, then merge). `docs/DefinitionOfDone.md` is updated to match.
+  - **Unchanged:** content PRs into `staging` stay one per request, and incremental PRs (like #54 and #55) are normal.
+- 2026-12-08: Tool-neutral instructions (owner decision, from the owner's review of #58).
+  - **`AGENTS.md`** is the shared entry point for every agent and contributor: pointers, content and question-box ground rules, commands, reference. It is the former body of `CLAUDE.md`.
+  - **Adapters:** `CLAUDE.md` imports `AGENTS.md` and adds only Claude Code specifics. The test-first workflow moved to `docs/TDD.md`; `.claude/skills/tdd/SKILL.md` points to it.
+  - **DoD section 5:** the Codex and Copilot roles are now marked as the owner's current workflow preference, not part of the bar.
+  - **Kept as written:** historical attribution in this log and the app's Anthropic integration.
+- 2026-12-08: The owner proposed two Todd Conklin books and chose option (a) with one of them.
+  - **New node `new-view`:** "New view of safety & HOP", 2002, Systems lane, not a tech node.
+    - Start work: Dekker, *The Field Guide to Human Error Investigations* (2002; year per Wikipedia's list of Dekker's works). Le Coze (*Cognition, Technology & Work*, 2022) credits Dekker with coining the "new view" in the early 2000s, from the cognitive systems engineering of Rasmussen, Hollnagel and Woods. None of them is on the map.
+    - Work: Conklin, *Pre-Accident Investigations: An Introduction to Organizational Safety* (Ashgate, 2012; applied). Conklin popularised Human & Organizational Performance (HOP) from the US Department of Energy's human-performance work (IMCA information note).
+  - **Link:** `new-view` → `devops`, loo.
+    - Allspaw's "Blameless PostMortems and a Just Culture" (Etsy Code as Craft, May 2012) frames blameless post-mortems with Dekker's "Bad Apple Theory".
+    - *The DevOps Handbook* cites Allspaw's post and recommends blameless post-mortems to enable a just culture.
+    - The Etsy and O'Reilly pages refused automated fetches, so the citations were confirmed through search results that quote them.
+  - **No incoming link:** its roots (Rasmussen, Reason, Hollnagel) aren't on the map, and no source ties it to Deming or Edmondson.
+  - **Not added (owner decision):** Conklin, *The 5 Principles of Human Performance* (2019): a short, informal, self-published update that adds little to *Pre-Accident Investigations*.
+  - **Routing:** 0 / 0 / 0 links pass through a node, with no overlaps. The DevOps link shows only when "Tech threads" is on.
+- 2026-12-08: Hidden-links note in the node panel (owner, from a screenshot of the `new-view` panel on #60).
+  - **Problem:** with "Tech threads" off, the panel said "No mapped lineage links yet." for `new-view` and `sdt`, whose only links go to hidden tech nodes.
+  - **Fix:** `MapLib.hiddenLinksNote` counts the links the panel leaves out and the panel says so, e.g. "1 link is hidden. Turn on Tech threads to see it." Links hidden by other filters (trace, my nodes, hide-mode lenses) get "hidden by the current view." "No mapped lineage links yet." now shows only when a node has no links at all.
+  - **Wording (owner decision):** no "software idea" and no target names. "1 link to a software idea is hidden" read as if HOP itself were software, and naming the hidden ideas was more than needed (YAGNI).
+  - **Scope:** counts only links passed on. The panel already lists links received even when their source is hidden; that is unchanged.

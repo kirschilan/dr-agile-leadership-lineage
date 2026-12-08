@@ -2,7 +2,7 @@
 
 The standing bar every change clears before it is called done. Update this file by pull request when a working agreement changes.
 
-For what has been decided, see `STATUS.md`. For how to write a test here, see `.claude/skills/tdd/SKILL.md`.
+For what has been decided, see `STATUS.md`. For how to write a test here, see `docs/TDD.md`. Shared instructions for every agent and contributor are in `AGENTS.md`.
 
 ## 1. Testing
 
@@ -14,7 +14,7 @@ For what has been decided, see `STATUS.md`. For how to write a test here, see `.
 
 - Every node and work has a citable source in the PR description.
 - Start years are when the idea or work first appeared.
-- Lineage types follow the rules in `CLAUDE.md`. Inherited links need an explicit source that builds on the earlier work.
+- Lineage types follow the rules in `AGENTS.md`. Inherited links need an explicit source that builds on the earlier work.
 
 ## 3. Security and cost (question box)
 
@@ -30,11 +30,11 @@ Re-read your own diff against this list and fix what it shows:
 - Does every claim in a comment or doc have a test or a source behind it?
 - Does any new code path reach the paid model without passing every guard first?
 - Does any new JSON field have a validator rule?
-- For a release PR (`staging` → `main`): does `CHANGELOG.md` have its entry, in plain words for visitors, linking the release PR? Open the release PR first, then date the entries through a PR into `staging`; CI fails a PR into `main` while `## Unreleased` still has entries (`scripts/check-release-notes.js`). The `check` job is a required status check on `main` (ruleset "Require status checks for main", no bypass), so that failure blocks the merge. Each dated release opens with an "In short:" line for visitors (the launch splash shows the latest three; the build fails without it). Claude proposes it; the owner reviews it with the release.
+- For a release PR (one PR into `main`, carrying `staging`): does `CHANGELOG.md` have its entry, in plain words for visitors, linking the release PR? The release author (whoever opens the release, person or agent) syncs a branch with `staging`, opens the PR from it into `main`, then pushes one commit to the same PR dating the entries under its number. The owner reviews and approves it. No separate PR dates the notes. Until a later PR carries that commit into `staging`, `staging` still lists the shipped entries under Unreleased. So before the next edit to `CHANGELOG.md` or the next release, whichever comes first, merge `main` into the working branch. Do this on any branch, fresh or reused, and check that `## Unreleased` holds only entries `main` hasn't shipped. CI fails a PR into `main` while `## Unreleased` still has entries (`scripts/check-release-notes.js`). The `check` job is a required status check on `main` (ruleset "Require status checks for main", no bypass), so that failure blocks the merge. Each dated release opens with an "In short:" line for visitors (the launch splash shows the latest three; the build fails without it). Claude proposes it; the owner reviews it with the release.
 
 ## 5. Review
 
-- Codex reviews pull requests. Copilot runs usability and security passes on request.
+- Current workflow preference (owner's choice of tools, not a requirement of the bar): Codex reviews pull requests; Copilot runs usability and security passes on request. Any reviewer, person or agent, follows the rest of this section.
 - When an LLM (Codex, Claude, Copilot) reviews a pull request, its findings go on the PR as comments, not only into a chat, so the review stays with the change. The author answers each finding on the PR: what was fixed and in which commit, or why it was left.
 - A human approves content changes. Nothing reaches `main` without that approval.
 
