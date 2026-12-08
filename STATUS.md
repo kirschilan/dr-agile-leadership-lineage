@@ -2,7 +2,7 @@
 
 One-page entry point. Dated work goes in the session log below, not here.
 
-## Resume here (for Claude Code)
+## Resume here (for any agent or contributor)
 
 The planning happened in a long chat. This section carries the decisions across. The repo is now the source of truth; the chat is not.
 
@@ -23,7 +23,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Cost: the owner pays. The code stops answering once recorded monthly spend reaches the budget (a soft cutoff: in-flight and concurrent calls can overshoot slightly). The Anthropic Console spend limit is the hard cap.
 - Abuse controls: Turnstile, per-visitor limits per minute and per day, origin allow-list, input and output caps, fixed model and system prompt.
 - Lineage types are strict: `inh` only when the source explicitly builds on the earlier work.
-- Working agreements: Definition of Done in `docs/DefinitionOfDone.md`; test-first per `.claude/skills/tdd/SKILL.md`.
+- Working agreements: Definition of Done in `docs/DefinitionOfDone.md`; test-first per `docs/TDD.md`; shared instructions in `AGENTS.md` (`CLAUDE.md` is a Claude Code adapter).
 
 **Open questions still for the owner:**
 
@@ -236,3 +236,8 @@ The published artifact still shows the old links until it's retired.
   - **Reconcile with `main`:** before the next `CHANGELOG.md` edit or the next release, whichever comes first, merge `main` into the working branch and check that `## Unreleased` holds only unshipped entries. This applies on any branch, fresh or reused, so shipped notes are never dated twice. Added after the owner's review of #58 (P2); roles in place of tool names after P3.
   - **Supersedes:** the 2026-12-06 release order (open the release PR, date the notes through a PR into `staging`, then merge). `docs/DefinitionOfDone.md` is updated to match.
   - **Unchanged:** content PRs into `staging` stay one per request, and incremental PRs (like #54 and #55) are normal.
+- 2026-12-08: Tool-neutral instructions (owner decision, from the owner's review of #58).
+  - **`AGENTS.md`** is the shared entry point for every agent and contributor: pointers, content and question-box ground rules, commands, reference. It is the former body of `CLAUDE.md`.
+  - **Adapters:** `CLAUDE.md` imports `AGENTS.md` and adds only Claude Code specifics. The test-first workflow moved to `docs/TDD.md`; `.claude/skills/tdd/SKILL.md` points to it.
+  - **DoD section 5:** the Codex and Copilot roles are now marked as the owner's current workflow preference, not part of the bar.
+  - **Kept as written:** historical attribution in this log and the app's Anthropic integration.
