@@ -4,6 +4,10 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+## 2026-12-10: The Toyota Way and Toyota Kata ([#65](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/65))
+
+In short: Two new readings on Lean: *The Toyota Way* and *Toyota Kata*.
+
 - New works on **Lean / Toyota Production System**: Liker, *The Toyota Way* (2004), a synthesis of Toyota's management principles, built on continuous improvement and respect for people; and Rother, *Toyota Kata* (2009), an applied guide to managers coaching their people in step-by-step, scientific improvement.
 
 ## 2026-12-08: New view of safety & HOP; hidden links noted ([#62](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/62))
