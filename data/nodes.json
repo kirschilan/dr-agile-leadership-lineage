@@ -196,6 +196,12 @@
    "start":"Dekker, The Field Guide to Human Error Investigations (2002)",
    "change":"Human and Organizational Performance (HOP): leaders stop hunting bad apples after failures and study how the system set people up, so the organization learns instead of blaming.",
    "tension":[],"works":[{"t":"Conklin, Pre-Accident Investigations: An Introduction to Organizational Safety (2012)","k":"applied"}]},
+  {"id":"kegan","y":2001,"band":"bridges","p":"humanistic","name":"Immunity to change","era":"2001– · Robert Kegan; Lisa Lahey",
+   "tags":["Hidden competing commitments block the changes we want.","Change the mindset, not only the behavior."],
+   "start":"Kegan & Lahey, The Real Reason People Won't Change (Harvard Business Review, 2001), on competing commitments, and How the Way We Talk Can Change the Way We Work (2001); built on Kegan's adult-development theory (The Evolving Self, 1982; In Over Our Heads, 1994)",
+   "change":"Leaders treat resistance as a protective mindset to surface and test, not as a lack of will, and can build organizations where everyone's growth is part of the work.",
+   "tension":[],"works":[{"t":"Kegan, In Over Our Heads: The Mental Demands of Modern Life (1994)","k":"theory"},{"t":"Kegan & Lahey, Immunity to Change (2009)","k":"applied"},{"t":"Kegan & Lahey, An Everyone Culture: Becoming a Deliberately Developmental Organization (2016)","k":"applied"}]},
+
   {"id":"edmondson","y":1999,"band":"bridges","p":"humanistic","bridge":true,"name":"Psychological safety","era":"1999 · Amy Edmondson",
    "tags":["Teams learn when speaking up is safe.","Safety is candour, not comfort."],
    "start":"Edmondson, Psychological Safety and Learning Behavior in Work Teams (1999)",
