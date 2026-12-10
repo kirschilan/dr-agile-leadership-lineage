@@ -6,6 +6,9 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 - A new idea on the map, **Transformational leadership** (1978): Burns's *Leadership*, with Bass's *Leadership and Performance Beyond Expectations* (1985) and Kouzes & Posner's *The Leadership Challenge* (1987). Leaders lift followers' motives toward a shared purpose instead of only trading reward for effort. It grows from Maslow's hierarchy of needs.
 - New work on **Cynefin**: Snowden, *Complex Acts of Knowing* (2002), an early published account of the Cynefin model, which also sets narrative beside context and content in managing knowledge. Kurtz & Snowden's 2003 paper remains the fuller treatment of the framework in strategy.
+- A new idea on the map, **Seeing systems: Tops, Middles, Bottoms** (about 1970; sources date the first Power Lab from 1969 to 1972): Barry Oshry's Power Lab and his books *Seeing Systems* (1995) and *Leading Systems* (1999). How people behave follows from their position in a system; leaders who see that stop taking conflict personally. It grew loosely out of NTL's laboratory training.
+- New work on **System dynamics & cybernetics**: Meadows, *Thinking in Systems* (2008), the standard primer, including where to intervene in a system.
+- New works on **Adaptive leadership**: Heifetz & Linsky, *Leadership on the Line* (2002), on surviving the risks of leading change; and Heifetz, Grashow & Linsky, *The Practice of Adaptive Leadership* (2009), its hands-on guide.
 
 ## 2026-12-10: The Toyota Way and Toyota Kata ([#65](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/65))
 

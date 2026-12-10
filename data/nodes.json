@@ -89,6 +89,12 @@
    "change":"The consultant holds the expertise and the diagnosis.",
    "tension":["dialogic-od"],"works":[{"t":"Levy & Merry, Organizational Transformation: Approaches, Strategies, Theories (1986)","k":"theory"}]},
 
+  {"id":"oshry","y":1970,"band":"verticals","p":"systems","name":"Seeing systems: Tops, Middles, Bottoms","era":"c. 1970– · Barry Oshry",
+   "tags":["Position shapes behaviour more than personality.","See the system before blaming the person."],
+   "start":"Oshry's Power Lab (from about 1970; sources give 1969 to 1972); first full book: Oshry, Seeing Systems: Unlocking the Mysteries of Organizational Life (Berrett-Koehler, 1995)",
+   "change":"Leaders read their own and others' reactions as products of position (top, middle, bottom, customer) and act to strengthen the whole system instead of taking conflict personally.",
+   "tension":[],"works":[{"t":"Oshry, Leading Systems: Lessons from the Power Lab (1999)","k":"applied"}]},
+
   {"id":"second-order","y":1974,"band":"verticals","p":"systems","name":"Second-order change & systemic consultation","era":"1974 · Watzlawick, Weakland & Fisch; Selvini Palazzoli",
    "tags":["Some fixes keep the problem going.","Change the rules, not only the moves."],
    "start":"Watzlawick, Weakland & Fisch, Change: Principles of Problem Formation and Problem Resolution (1974)",
@@ -111,7 +117,7 @@
    "tags":["Feedback loops drive behaviour.","Design for viability, not only control."],
    "start":"Forrester, Industrial Dynamics (1961)",
    "change":"Delays and feedback loops become visible to decision-makers.",
-   "tension":["taylor"],"works":[]},
+   "tension":["taylor"],"works":[{"t":"Meadows, Thinking in Systems: A Primer (2008)","k":"bridge"}]},
 
   {"id":"leadership","y":1967,"band":"verticals","p":"humanistic","name":"Contingency leadership","era":"1967–69 · Fiedler; Hersey & Blanchard",
    "tags":["The right style depends on the situation.","Match leadership to follower readiness."],
@@ -153,7 +159,7 @@
    "tags":["Technical problems versus adaptive challenges.","Give the work back to the people who own it."],
    "start":"Heifetz, Leadership Without Easy Answers (1994)",
    "change":"Leaders distinguish problems that need expertise from problems that need learning.",
-   "tension":["taylor"],"works":[]},
+   "tension":["taylor"],"works":[{"t":"Heifetz & Linsky, Leadership on the Line: Staying Alive through the Dangers of Leading (2002)","k":"applied"},{"t":"Heifetz, Grashow & Linsky, The Practice of Adaptive Leadership (2009)","k":"applied"}]},
 
   {"id":"seci","y":1991,"band":"bridges","p":"systems","bridge":true,"name":"Knowledge creation (SECI)","era":"1991–95 · Nonaka & Takeuchi",
    "tags":["Knowledge spirals between tacit and explicit.","Socialize, externalize, combine, internalize."],

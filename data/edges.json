@@ -64,6 +64,7 @@
   {"from":"stacey","to":"cynefin","type":"loo"},
   {"from":"senge","to":"theory-u","type":"loo"},
   {"from":"ntl","to":"theory-u","type":"loo"},
+  {"from":"ntl","to":"oshry","type":"loo"},
   {"from":"drucker","to":"beyond-budgeting","type":"loo"},
   {"from":"beyond-budgeting","to":"laloux","type":"loo"},
   {"from":"agile","to":"lean-sw","type":"loo"},

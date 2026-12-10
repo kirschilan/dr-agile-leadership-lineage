@@ -75,7 +75,7 @@ The published artifact still shows the old links until it's retired.
 
 **Map content backlog** (owner's priority order, 2026-12-10; each item is assessed and verified before it is added):
 1. Transformational leadership (Burns, Bass). Added 2026-12-10.
-2. Meadows, *Thinking in Systems* (on System dynamics); Heifetz & Linsky, *Leadership on the Line* (on Adaptive leadership).
+2. Meadows, *Thinking in Systems* (on System dynamics); Heifetz & Linsky, *Leadership on the Line* (on Adaptive leadership). Added 2026-12-10, with Oshry (owner's addition).
 3. Hackman, *Leading Teams*; Tuckman, stages of group development.
 4. Kanban Method (Anderson). Lean Kanban University is a research reference only, not a node, work or source.
 5. Schein, *Organizational Culture and Leadership* (on T-groups & process consultation); Kotter, *Leading Change*.
@@ -284,3 +284,10 @@ The published artifact still shows the old links until it's retired.
   - **No link out:** none sourced yet (Heifetz and Collins may engage with Burns; unverified).
   - **Routing:** 0 / 0 / 0 links pass through a node, with no overlaps.
   - **Narrative on Cynefin (owner decision):** Snowden, "Complex Acts of Knowing: Paradox and Descriptive Self-Awareness" (*Journal of Knowledge Management* 6(2), 2002; theory). It is an early published account of the Cynefin model, and separates context, narrative and content management. Kurtz & Snowden (2003) stays the fuller treatment in strategy; the node's Start here now says so (owner review of #66, P3). Chosen over Snowden's narrower "Story telling: an old skill in a new context" (*Business Information Review*, 1999).
+- 2026-12-10: Backlog item 2, plus Barry Oshry (owner's addition). The owner chose option (b) for both, in one PR.
+  - **Works:** Meadows, *Thinking in Systems: A Primer* (Chelsea Green, 2008; bridge; posthumous, edited by Diana Wright) on `sysdyn`. Heifetz & Linsky, *Leadership on the Line* (Harvard Business School Press, 2002; applied) and Heifetz, Grashow & Linsky, *The Practice of Adaptive Leadership* (Harvard Business Press, 2009; applied) on `heifetz`.
+  - **New node `oshry`:** "Seeing systems: Tops, Middles, Bottoms", 1970, Systems lane, not a tech node.
+    - Start: Oshry's Power Lab (from 1970), first full book *Seeing Systems* (Berrett-Koehler, 1995). Work: *Leading Systems: Lessons from the Power Lab* (Berrett-Koehler, 1999; applied).
+    - Start year: sources differ (1969 per the *SAGE Handbook of Action Research* chapter, seen only in search results; 1970 and 1972 in Kott, *Systems* 11(3), 2023). 1970 is plotted: Kott, read verbatim, says Oshry established the Power Lab in 1970. Kott's 1972 is the Power & Systems Laboratory, the learning community the framework grew out of; the SAGE chapter's 1969 is a first ten-day lab in West Virginia on institutional racism (search summary only). The panel says "about 1970" and names the range (owner review of #67, P3).
+  - **Link:** `ntl` → `oshry`, loo. Kott (2023): Oshry "did research and led workshops at the National Training Laboratories (NTL)" in the 1960s; the Power Lab answered critics who found systems and power missing from T-groups. Harrison, *Collected Papers* ch. 21 (paper of 1973), lists "The Organization Laboratory" by Harvey, Oshry and Watson (1967) among laboratory designs answering "soft" T-group culture. Loose, not inherited: neither source says the Power Lab builds on T-groups.
+  - **Routing:** 0 / 0 / 0 links pass through a node, with no overlaps.
