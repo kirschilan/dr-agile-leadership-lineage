@@ -123,7 +123,7 @@
    "tags":["Make flow visible.","Stop the line to fix the cause."],
    "start":"Ohno, Toyota Production System (1978; English 1988)",
    "change":"Pull, flow and continuous improvement become operating principles.",
-   "tension":["taylor"],"works":[{"t":"Womack, Jones & Roos, The Machine That Changed the World (1990)","k":"applied"}]},
+   "tension":["taylor"],"works":[{"t":"Womack, Jones & Roos, The Machine That Changed the World (1990)","k":"applied"},{"t":"Liker, The Toyota Way: 14 Management Principles from the World's Greatest Manufacturer (2004)","k":"bridge"},{"t":"Rother, Toyota Kata: Managing People for Improvement, Adaptiveness and Superior Results (2009)","k":"applied"}]},
 
   {"id":"drucker","y":1954,"band":"verticals","p":"practice","name":"Management by objectives","era":"1954 · Peter Drucker",
    "tags":["Manage by objectives, not orders.","Knowledge workers manage themselves."],
