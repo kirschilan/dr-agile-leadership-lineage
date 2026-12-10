@@ -4,6 +4,10 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+## 2026-12-08: New view of safety & HOP; hidden links noted ([#62](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/62))
+
+In short: A new idea on learning from failure without blame, New view of safety & HOP, and the panel now says when an idea's links are hidden.
+
 - A new idea on the map, **New view of safety & HOP** (Human and Organizational Performance, 2002): Dekker's *Field Guide to Human Error Investigations*, with Conklin's *Pre-Accident Investigations* (2012). After a failure, it asks what in the system set people up, not who to blame. It loosely inspired DevOps's blameless post-mortems.
 - When a selected idea links to hidden ideas, its panel now says how many and how to show them. It no longer says "No mapped lineage links yet." when every link is hidden.
 

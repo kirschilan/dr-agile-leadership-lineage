@@ -24,6 +24,7 @@ The planning happened in a long chat. This section carries the decisions across.
 - Abuse controls: Turnstile, per-visitor limits per minute and per day, origin allow-list, input and output caps, fixed model and system prompt.
 - Lineage types are strict: `inh` only when the source explicitly builds on the earlier work.
 - Working agreements: Definition of Done in `docs/DefinitionOfDone.md`; test-first per `docs/TDD.md`; shared instructions in `AGENTS.md` (`CLAUDE.md` is a Claude Code adapter).
+- Governance: the Dr. Agile `ETHICS_AGREEMENT.md` (canonical in `dr-agile-standards`), copied unchanged. Its Session Log maps its names (`/specification/`, `TESTER.md`, backlog task, PM, Code) to this repo's files.
 
 **Open questions still for the owner:**
 
@@ -99,6 +100,7 @@ The published artifact still shows the old links until it's retired.
 - 2026-12-04: Tension lines and a selected node: off means off (owner decision, given in the Claude Code session, not in the PR review). While "in tension with" is off, a selected node draws none of its tension lines; its panel still lists them.
 - 2026-12-06: Release notes are checked, not just remembered (owner decision). CI fails a pull request into `main` while `CHANGELOG.md` lists entries under `## Unreleased` (`scripts/check-release-notes.js`, rules in `scripts/changelog-lib.js`). Release order: open the release PR, then date the notes through a PR into `staging`, then merge the release. Cause: #42 merged before its notes reached `staging`, and #46 shipped with its works still under Unreleased.
 - 2026-12-06: Link routing (owner approved options 1+2 from a preview). Only a link that reads as passing through a node (meets both its sides) is rerouted, through the gap between rows; links crossing behind a node at an angle keep their curve. Links sharing a gap get lanes 3px apart. The row gap stays 10px: the owner allowed widening to about 16px if needed, but with lanes no rerouted links overlap at 10px.
+- 2026-12-10: Adopted `ETHICS_AGREEMENT.md` from `dr-agile-standards`, unchanged except its Session Log (owner request). The log maps the template's names to this repo's real files at adoption, per that repo's pattern `map-canonical-names-to-real-equivalents`, so no placeholder `TESTER.md` or `/specification/` is added. Decisions keep being logged here, not as GitHub Issues; the mapping says so.
 
 ## Session log
 
