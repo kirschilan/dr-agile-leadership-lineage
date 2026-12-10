@@ -10,6 +10,8 @@
   {"from":"sysdyn","to":"senge","type":"inh"},
   {"from":"deming","to":"lean","type":"inh"},
   {"from":"lean","to":"lean-sw","type":"inh"},
+  {"from":"lean","to":"kanban","type":"inh"},
+  {"from":"toc","to":"kanban","type":"inh"},
   {"from":"lean","to":"devops","type":"inh"},
   {"from":"agile","to":"devops","type":"inh"},
   {"from":"sociocracy","to":"holacracy","type":"inh"},
