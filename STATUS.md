@@ -82,7 +82,7 @@ The published artifact still shows the old links until it's retired.
 6. Kegan & Lahey, *Immunity to Change*, *An Everyone Culture*.
 7. Denning, *The Springboard* (leadership storytelling).
 8. Edmondson, *The Fearless Organization* (on Psychological safety); Goleman, *Primal Leadership*.
-- Narrative approach: a prominent Snowden narrative work on Cynefin (owner decision).
+- Narrative approach: Snowden, *Complex Acts of Knowing* (2002) on Cynefin (owner decision). Added 2026-12-10.
 - Tribal Leadership stays a work on Reinventing Organizations.
 
 **Backlog** (not scheduled):
@@ -283,3 +283,4 @@ The published artifact still shows the old links until it's retired.
   - **Link:** `maslow` → `transformational`, inh. Burns ties "higher levels of motivation" to Maslow's hierarchy (Scott London's review of the book; Dvir et al., *Academy of Management Journal*, 2002). Burns also uses Kohlberg's moral stages, which aren't on the map.
   - **No link out:** none sourced yet (Heifetz and Collins may engage with Burns; unverified).
   - **Routing:** 0 / 0 / 0 links pass through a node, with no overlaps.
+  - **Narrative on Cynefin (owner decision):** Snowden, "Complex Acts of Knowing: Paradox and Descriptive Self-Awareness" (*Journal of Knowledge Management* 6(2), 2002; theory). It separates context, narrative and content management, and builds a sense-making model from complexity theory (The Cynefin Company's library page). Chosen over Snowden's narrower "Story telling: an old skill in a new context" (*Business Information Review*, 1999).
