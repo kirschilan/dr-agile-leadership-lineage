@@ -212,7 +212,7 @@
    "tags":["Teams learn when speaking up is safe.","Safety is candour, not comfort."],
    "start":"Edmondson, Psychological Safety and Learning Behavior in Work Teams (1999)",
    "change":"Voice and error reporting become a team design choice.",
-   "tension":["mcgregor"],"works":[{"t":"Lencioni, The Five Dysfunctions of a Team (2002)","k":"applied"}]},
+   "tension":["mcgregor"],"works":[{"t":"Edmondson, The Fearless Organization: Creating Psychological Safety in the Workplace for Learning, Innovation, and Growth (2018)","k":"applied"},{"t":"Lencioni, The Five Dysfunctions of a Team (2002)","k":"applied"}]},
 
   {"id":"xp","y":1999,"band":"bridges","p":"practice","bridge":true,"tech":true,"name":"Extreme Programming","era":"1999 · Kent Beck",
    "tags":["Short cycles, constant feedback, courage.","Test-first design and pair work."],
