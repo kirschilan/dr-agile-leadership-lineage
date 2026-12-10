@@ -77,7 +77,6 @@
   {"from":"heifetz","to":"kegan","type":"loo"},
   {"from":"kotter","to":"scaled-agile","type":"inh"},
   {"from":"kotter","to":"denning","type":"rea"},
-  {"from":"transformational","to":"goleman","type":"loo"},
   {"from":"agile","to":"lean-sw","type":"loo"},
 
   {"from":"taylor","to":"mayo","type":"rea"},
