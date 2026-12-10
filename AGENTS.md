@@ -5,6 +5,7 @@ The shared entry point for anyone working in this repo: people, Claude Code, Cod
 - **`STATUS.md`**: current state, decisions, open items, and the resume point. Read first when picking this project up.
 - **`docs/DefinitionOfDone.md`**: the standing quality bar every change clears.
 - **`docs/TDD.md`**: the test-first workflow. Use it before any change to `scripts/`, `api/`, or `public/template.html`.
+- **`ETHICS_AGREEMENT.md`**: the Dr. Agile governance agreement (whose needs come first, what each role commits to). Copied unchanged from `dr-agile-standards`; its Session Log maps its names to this repo's files.
 - **`README.md`**: running locally and deploying.
 - **`data/`** is validated by `scripts/validate-lib.js` (rules) via `scripts/validate.js` (CLI).
 
