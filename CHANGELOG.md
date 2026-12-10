@@ -10,7 +10,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 - New work on **System dynamics & cybernetics**: Meadows, *Thinking in Systems* (2008), the standard primer, including where to intervene in a system.
 - New works on **Adaptive leadership**: Heifetz & Linsky, *Leadership on the Line* (2002), on surviving the risks of leading change; and Heifetz, Grashow & Linsky, *The Practice of Adaptive Leadership* (2009), its hands-on guide.
 - A new idea on the map, **Stages of group development** (1965): Tuckman's forming, storming, norming and performing, with the 1977 update by Tuckman & Jensen that adds adjourning. It builds on Bion's group work and NTL's T-group studies.
-- A new idea on the map, **Work and team design** (1976): Hackman & Oldham's job characteristics model, their book *Work Redesign* (1980), and Hackman's team work, *The Design of Work Teams* (1987) and *Leading Teams* (2002). Motivation comes from how work and teams are designed, more than from the leader's style. It was loosely inspired by Herzberg's two-factor theory, and Edmondson's psychological safety builds on it.
+- A new idea on the map, **Work and team design** (1975): Hackman & Oldham's job characteristics model, their book *Work Redesign* (1980), and Hackman's team work, *The Design of Work Teams* (1987) and *Leading Teams* (2002). Motivation comes from how work and teams are designed, more than from the leader's style. Edmondson's psychological safety builds on it.
 
 ## 2026-12-10: The Toyota Way and Toyota Kata ([#65](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/65))
 
