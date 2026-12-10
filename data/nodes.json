@@ -59,6 +59,12 @@
    "change":"Managers support autonomy instead of relying on contingent rewards and control.",
    "tension":["taylor"],"works":[{"t":"Deci & Ryan, Intrinsic Motivation and Self-Determination in Human Behavior (1985)","k":"theory"},{"t":"Kohn, Punished by Rewards (1993)","k":"applied"},{"t":"Pink, Drive (2009)","k":"applied"}]},
 
+  {"id":"transformational","y":1978,"band":"verticals","p":"humanistic","name":"Transformational leadership","era":"1978– · James MacGregor Burns; Bernard Bass",
+   "tags":["Raise what people strive for, not just what they trade.","Purpose and example over reward and compliance."],
+   "start":"Burns, Leadership (Harper & Row, 1978)",
+   "change":"Leaders aim to lift followers' motives and values toward a shared purpose, instead of only exchanging reward for effort.",
+   "tension":[],"works":[{"t":"Bass, Leadership and Performance Beyond Expectations (1985)","k":"theory"},{"t":"Kouzes & Posner, The Leadership Challenge (1987)","k":"applied"}]},
+
   {"id":"appraisal","y":1957,"band":"verticals","p":"humanistic","name":"Against appraisal and ranking","era":"1957– · McGregor; later Deming via Coens & Jenkins; Culbert",
    "tags":["Judging people blocks honest talk.","Fix the system, not the person.","Look ahead, not back."],
    "start":"McGregor, An Uneasy Look at Performance Appraisal (Harvard Business Review, 1957)",
@@ -157,9 +163,9 @@
 
   {"id":"cynefin","y":1999,"band":"bridges","p":"systems","bridge":true,"name":"Cynefin","era":"1999– · Dave Snowden",
    "tags":["Match the response to the kind of system you face.","Probe, sense, respond before you analyse."],
-   "start":"Snowden's Cynefin work at IBM (from 1999); first full paper: Kurtz & Snowden, The New Dynamics of Strategy (IBM Systems Journal, 2003)",
+   "start":"Snowden's Cynefin work at IBM (from 1999); early published account: Snowden, Complex Acts of Knowing (Journal of Knowledge Management, 2002); fuller treatment in strategy: Kurtz & Snowden, The New Dynamics of Strategy (IBM Systems Journal, 2003)",
    "change":"Leaders sort decisions into clear, complicated, complex, chaotic, and disorder domains before choosing a method.",
-   "tension":["taylor"],"works":[{"t":"Kurtz & Snowden, The New Dynamics of Strategy (2003)","k":"theory"},{"t":"Snowden & Boone, A Leader's Framework for Decision Making (2007)","k":"applied"},{"t":"Weick, Sensemaking in Organizations (1995)","k":"theory"}]},
+   "tension":["taylor"],"works":[{"t":"Snowden, Complex Acts of Knowing: Paradox and Descriptive Self-Awareness (2002)","k":"theory"},{"t":"Kurtz & Snowden, The New Dynamics of Strategy (2003)","k":"theory"},{"t":"Snowden & Boone, A Leader's Framework for Decision Making (2007)","k":"applied"},{"t":"Weick, Sensemaking in Organizations (1995)","k":"theory"}]},
 
   {"id":"new-view","y":2002,"band":"bridges","p":"systems","name":"New view of safety & HOP","era":"2002– · Sidney Dekker; Todd Conklin",
    "tags":["Error is a symptom, not a cause.","Ask what failed, not who failed."],
