@@ -33,7 +33,7 @@
    "tags":["Learn from the here-and-now.","Help the client see how the work actually happens."],
    "start":"Schein, Process Consultation (1969)",
    "change":"Consultants work on how the group operates in real time, not only on its agenda.",
-   "tension":["diagnostic"],"works":[]},
+   "tension":["diagnostic"],"works":[{"t":"Schein & Bennis, Personal and Organizational Change through Group Methods: The Laboratory Approach (1965)","k":"applied"},{"t":"Schein, Organizational Culture and Leadership (1985)","k":"theory"}]},
 
   {"id":"maslow","y":1943,"band":"roots","p":"humanistic","name":"Hierarchy of needs","era":"1943 · Abraham Maslow",
    "tags":["A met need stops motivating.","Growth needs come after security."],
