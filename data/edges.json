@@ -14,6 +14,7 @@
   {"from":"toc","to":"kanban","type":"inh"},
   {"from":"lean","to":"devops","type":"inh"},
   {"from":"agile","to":"devops","type":"inh"},
+  {"from":"westrum","to":"devops","type":"inh"},
   {"from":"sociocracy","to":"holacracy","type":"inh"},
   {"from":"mayo","to":"mcgregor","type":"inh"},
   {"from":"maslow","to":"mcgregor","type":"inh"},
