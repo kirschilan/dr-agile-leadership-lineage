@@ -59,6 +59,12 @@
    "change":"Managers support autonomy instead of relying on contingent rewards and control.",
    "tension":["taylor"],"works":[{"t":"Deci & Ryan, Intrinsic Motivation and Self-Determination in Human Behavior (1985)","k":"theory"},{"t":"Kohn, Punished by Rewards (1993)","k":"applied"},{"t":"Pink, Drive (2009)","k":"applied"}]},
 
+  {"id":"hackman","y":1975,"band":"verticals","p":"humanistic","name":"Work and team design","era":"1975–2002 · J. Richard Hackman; Greg Oldham",
+   "tags":["Design the work, and motivation follows.","Set up the conditions; don't rely on the leader's style."],
+   "start":"Hackman & Oldham, Development of the Job Diagnostic Survey (Journal of Applied Psychology, 1975), which sets out the job characteristics model; the theory's full statement and test: Motivation through the Design of Work (Organizational Behavior and Human Performance, 1976)",
+   "change":"Managers redesign jobs and teams (variety, whole tasks, autonomy and feedback; then a real team with clear direction, structure, support and coaching) instead of relying on pressure or personality to motivate people.",
+   "tension":[],"works":[{"t":"Hackman & Oldham, Work Redesign (1980)","k":"theory"},{"t":"Hackman, The Design of Work Teams (1987)","k":"theory"},{"t":"Hackman, Leading Teams (2002)","k":"applied"}]},
+
   {"id":"transformational","y":1978,"band":"verticals","p":"humanistic","name":"Transformational leadership","era":"1978– · James MacGregor Burns; Bernard Bass",
    "tags":["Raise what people strive for, not just what they trade.","Purpose and example over reward and compliance."],
    "start":"Burns, Leadership (Harper & Row, 1978)",
@@ -118,6 +124,12 @@
    "start":"Forrester, Industrial Dynamics (1961)",
    "change":"Delays and feedback loops become visible to decision-makers.",
    "tension":["taylor"],"works":[{"t":"Meadows, Thinking in Systems: A Primer (2008)","k":"bridge"}]},
+
+  {"id":"tuckman","y":1965,"band":"verticals","p":"humanistic","name":"Stages of group development","era":"1965 · Bruce Tuckman",
+   "tags":["Groups pass through stages: forming, storming, norming, performing.","Early conflict is a stage, not a failure."],
+   "start":"Tuckman, Developmental Sequence in Small Groups (Psychological Bulletin, 1965)",
+   "change":"Leaders and facilitators expect a new group to struggle before it settles, and support each stage instead of reading early conflict as failure.",
+   "tension":[],"works":[{"t":"Tuckman & Jensen, Stages of Small-Group Development Revisited (1977)","k":"theory"}]},
 
   {"id":"leadership","y":1967,"band":"verticals","p":"humanistic","name":"Contingency leadership","era":"1967–69 · Fiedler; Hersey & Blanchard",
    "tags":["The right style depends on the situation.","Match leadership to follower readiness."],

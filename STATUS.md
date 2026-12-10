@@ -76,14 +76,16 @@ The published artifact still shows the old links until it's retired.
 **Map content backlog** (owner's priority order, 2026-12-10; each item is assessed and verified before it is added):
 1. Transformational leadership (Burns, Bass). Added 2026-12-10.
 2. Meadows, *Thinking in Systems* (on System dynamics); Heifetz & Linsky, *Leadership on the Line* (on Adaptive leadership). Added 2026-12-10, with Oshry (owner's addition).
-3. Hackman, *Leading Teams*; Tuckman, stages of group development.
+3. Hackman, *Leading Teams*; Tuckman, stages of group development. Added 2026-12-10.
 4. Kanban Method (Anderson). Lean Kanban University is a research reference only, not a node, work or source.
+4a. Westrum, organizational culture typology (owner, 2026-12-10). Sourced link found so far: forward to DevOps (DORA and *Accelerate* use the typology). No source found linking Westrum to Menzies Lyth; the 2004 paper's full text could not be fetched.
 5. Schein, *Organizational Culture and Leadership* (on T-groups & process consultation); Kotter, *Leading Change*.
 6. Kegan & Lahey, *Immunity to Change*, *An Everyone Culture*.
 7. Denning, *The Springboard* (leadership storytelling).
 8. Edmondson, *The Fearless Organization* (on Psychological safety); Goleman, *Primal Leadership*.
 - Narrative approach: Snowden, *Complex Acts of Knowing* (2002) on Cynefin (owner decision). Added 2026-12-10.
 - Tribal Leadership stays a work on Reinventing Organizations.
+- Socio-technical systems: add works by its descendants (Emery & Thorsrud, 1964/1969; Cherns, *The Principles of Sociotechnical Design*, Human Relations, 1976; Mumford, ETHICS, 1983). Owner, 2026-12-10, bottom of the list. Hackman is not a sourced descendant yet: *Work Redesign* ch. 4 (1980, p. 97) names socio-technical theory (Davis & Trist, 1974) only as an alternative model. His 1976 Yale report on self-managing groups may trace them to it, but DTIC refuses downloads; the book's work-groups chapter is the other place to check.
 
 **Backlog** (not scheduled):
 - Draft a node with your own AI: copy the map, paste the proposal back into the Add form. [Issue #3](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/3).
@@ -290,4 +292,9 @@ The published artifact still shows the old links until it's retired.
     - Start: Oshry's Power Lab (from 1970), first full book *Seeing Systems* (Berrett-Koehler, 1995). Work: *Leading Systems: Lessons from the Power Lab* (Berrett-Koehler, 1999; applied).
     - Start year: sources differ (1969 per the *SAGE Handbook of Action Research* chapter, seen only in search results; 1970 and 1972 in Kott, *Systems* 11(3), 2023). 1970 is plotted: Kott, read verbatim, says Oshry established the Power Lab in 1970. Kott's 1972 is the Power & Systems Laboratory, the learning community the framework grew out of; the SAGE chapter's 1969 is a first ten-day lab in West Virginia on institutional racism (search summary only). The panel says "about 1970" and names the range (owner review of #67, P3).
   - **Link:** `ntl` → `oshry`, loo. Kott (2023): Oshry "did research and led workshops at the National Training Laboratories (NTL)" in the 1960s; the Power Lab answered critics who found systems and power missing from T-groups. Harrison, *Collected Papers* ch. 21 (paper of 1973), lists "The Organization Laboratory" by Harvey, Oshry and Watson (1967) among laboratory designs answering "soft" T-group culture. Loose, not inherited: neither source says the Power Lab builds on T-groups.
+  - **Routing:** 0 / 0 / 0 links pass through a node, with no overlaps.
+- 2026-12-10: Backlog item 3 added: two new nodes, three links.
+  - **Tuckman** (`tuckman`, 1965, verticals, humanistic): start Tuckman, *Developmental Sequence in Small Groups* (Psychological Bulletin 63(6), 1965). Work: Tuckman & Jensen, *Stages of Small-Group Development Revisited* (Group & Organization Studies 2(4), 1977; theory). Links `bion` → `tuckman` inh (the paper cites Bion, 1961, for the dependency, fight-flight and pairing stages) and `ntl` → `tuckman` inh (a whole section on training groups: Bennis & Shepard, 1956; Bradford). Herbert & Trist (1953) is cited once: no link to `tavistock`.
+  - **Hackman** (`hackman`, 1975, verticals, humanistic, "Work and team design"): start Hackman & Oldham, *Development of the Job Diagnostic Survey* (Journal of Applied Psychology 60(2), 1975), which already describes the model; the 1976 paper (OBHP 16) states and tests the theory. Moved from 1976 per owner review of #68 (first-appearance rule). Works: *Work Redesign* (1980; theory; ch. 4 read from the owner's scan), *The Design of Work Teams* (in Lorsch, ed., *Handbook of Organizational Behavior*, 1987; theory), *Leading Teams* (2002; applied).
+  - Links: `hackman` → `edmondson` inh (Edmondson, ASQ 1999, frames team effectiveness with Hackman 1987, uses his team-design instrument and performance scale, and thanks him for advice on the study design). No `herzberg` → `hackman` link: *Work Redesign* ch. 4 credits the job characteristics to Hackman & Lawler (1971) and Turner & Lawrence (1965), and names Herzberg (1968) only as an alternative model. That supports a comparison, not a direction of influence, so the `loo` edge first proposed was dropped (owner review of #68). Add it only with a passage showing influence.
   - **Routing:** 0 / 0 / 0 links pass through a node, with no overlaps.
