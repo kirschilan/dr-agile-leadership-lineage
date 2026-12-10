@@ -161,6 +161,12 @@
    "change":"Team and workplace conditions are treated as engineering variables, not personal traits.",
    "tension":["taylor"],"works":[{"t":"Weinberg, The Psychology of Computer Programming (1971)","k":"theory","tech":true},{"t":"Brooks, The Mythical Man-Month (1975)","k":"theory","tech":true},{"t":"DeMarco & Lister, Peopleware (1987)","k":"applied","tech":true}]},
 
+  {"id":"westrum","y":1988,"band":"bridges","p":"systems","name":"Organizational culture & information flow","era":"1988– · Ron Westrum",
+   "tags":["Culture shows in how bad news travels.","Reward the messenger; treat failure as a reason to look deeper."],
+   "start":"Westrum first presented his types of organizational culture in 1988, according to his own account; fullest statement: Westrum, A typology of organisational cultures (Quality & Safety in Health Care, 2004)",
+   "change":"Leaders judge and shape culture by how information flows: generative organizations seek out and share bad news, while pathological ones hide it and blame the messenger.",
+   "tension":[],"works":[{"t":"Westrum, A Typology of Organisational Cultures (2004)","k":"theory"},{"t":"Westrum, The Study of Information Flow: A Personal Journey (2014)","k":"theory"}]},
+
   {"id":"senge","y":1990,"band":"bridges","p":"systems","bridge":true,"name":"Learning organization","era":"1990 · Peter Senge",
    "tags":["Systems thinking is the fifth discipline.","Build shared vision and mental models."],
    "start":"Senge, The Fifth Discipline (1990)",
