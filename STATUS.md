@@ -336,3 +336,4 @@ The published artifact still shows the old links until it's retired.
   - **Also not linked:** Kotter (the book cites Kotter & Lawrence's 1970s study of mayors, not Leading change); McClelland and Kolb (credited, not on the map); Contingency leadership ("go beyond a mechanical process of matching" style to situation, but no match for Fiedler, Hersey or situational leadership, so no rea); no match for Senge, Heifetz, Greenleaf, Edmondson or Schein. No outgoing link found.
   - Not added: academic critiques of emotional intelligence as a leadership construct; unsourced so far.
   - Layout: 0 pass-through and 0 overlaps in all three views; map heights unchanged (868 / 868 / 1108).
+- 2026-12-10: Release #76 (staging → main): #66–#75. Notes dated under #76 in the same PR (one-PR release flow).
