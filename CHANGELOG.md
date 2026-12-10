@@ -5,7 +5,7 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 ## Unreleased
 
 - A new idea on the map, **Transformational leadership** (1978): Burns's *Leadership*, with Bass's *Leadership and Performance Beyond Expectations* (1985) and Kouzes & Posner's *The Leadership Challenge* (1987). Leaders lift followers' motives toward a shared purpose instead of only trading reward for effort. It grows from Maslow's hierarchy of needs.
-- New work on **Cynefin**: Snowden, *Complex Acts of Knowing* (2002), which sets narrative beside context and content in managing knowledge, and builds the sense-making model that became Cynefin.
+- New work on **Cynefin**: Snowden, *Complex Acts of Knowing* (2002), an early published account of the Cynefin model, which also sets narrative beside context and content in managing knowledge. Kurtz & Snowden's 2003 paper remains the fuller treatment of the framework in strategy.
 
 ## 2026-12-10: The Toyota Way and Toyota Kata ([#65](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/65))
 
