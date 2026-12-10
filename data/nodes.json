@@ -226,6 +226,11 @@
    "change":"Flow is governed by the bottleneck; local optimization elsewhere is waste.",
    "tension":["taylor"],"works":[{"t":"Goldratt, The Goal (1984)","k":"applied"},{"t":"Anderson, Agile Management for Software Engineering: Applying the Theory of Constraints for Business Results (2003)","k":"applied","tech":true}]},
 
+  {"id":"goleman","y":1998,"band":"bridges","p":"humanistic","name":"Emotional intelligence & resonant leadership","era":"1998– · Daniel Goleman; Richard Boyatzis; Annie McKee",
+   "tags":["A leader's mood spreads through the team.","Read emotions, then pick the style the moment needs."],
+   "start":"Goleman, What Makes a Leader? (Harvard Business Review, November–December 1998), which applied emotional intelligence to leadership",
+   "change":"Leaders treat self-awareness and empathy as core skills, manage the emotional climate they set, and switch among several leadership styles instead of relying on one.",
+   "tension":[],"works":[{"t":"Goleman, Leadership That Gets Results (Harvard Business Review, 2000)","k":"theory"},{"t":"Goleman, Boyatzis & McKee, Primal Leadership: Realizing the Power of Emotional Intelligence (2002)","k":"applied"}]},
   {"id":"kotter","y":1995,"band":"bridges","p":"practice","name":"Leading change","era":"1995– · John Kotter",
    "tags":["Transformations fail at predictable steps.","Create urgency first; anchor the change in culture last."],
    "start":"Kotter, Leading Change: Why Transformation Efforts Fail (Harvard Business Review, March–April 1995); book: Leading Change (Harvard Business School Press, 1996)",
