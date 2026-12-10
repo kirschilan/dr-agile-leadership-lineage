@@ -196,6 +196,12 @@
    "start":"Dekker, The Field Guide to Human Error Investigations (2002)",
    "change":"Human and Organizational Performance (HOP): leaders stop hunting bad apples after failures and study how the system set people up, so the organization learns instead of blaming.",
    "tension":[],"works":[{"t":"Conklin, Pre-Accident Investigations: An Introduction to Organizational Safety (2012)","k":"applied"}]},
+  {"id":"denning","y":2001,"band":"bridges","p":"dialogic","name":"Leadership storytelling","era":"2001– · Stephen Denning",
+   "tags":["A short true story can spark change where argument fails.","Let listeners imagine their own version."],
+   "start":"Denning, The Springboard: How Storytelling Ignites Action in Knowledge-Era Organizations (Butterworth-Heinemann, 2001), from his knowledge-management work at the World Bank",
+   "change":"Leaders spark change with brief, true stories that let people picture the new idea in their own setting, instead of relying on analysis and command.",
+   "tension":[],"works":[{"t":"Denning, The Leader's Guide to Storytelling (2005)","k":"applied"},{"t":"Denning, The Secret Language of Leadership (2007)","k":"applied"}]},
+
   {"id":"kegan","y":2001,"band":"bridges","p":"humanistic","name":"Immunity to change","era":"2001– · Robert Kegan; Lisa Lahey",
    "tags":["Hidden competing commitments block the changes we want.","Change the mindset, not only the behavior."],
    "start":"Kegan & Lahey, The Real Reason People Won't Change (Harvard Business Review, 2001), on competing commitments, and How the Way We Talk Can Change the Way We Work (2001); built on Kegan's adult-development theory (The Evolving Self, 1982; In Over Our Heads, 1994)",
@@ -219,6 +225,12 @@
    "start":"Goldratt, The Goal (1984)",
    "change":"Flow is governed by the bottleneck; local optimization elsewhere is waste.",
    "tension":["taylor"],"works":[{"t":"Goldratt, The Goal (1984)","k":"applied"},{"t":"Anderson, Agile Management for Software Engineering: Applying the Theory of Constraints for Business Results (2003)","k":"applied","tech":true}]},
+
+  {"id":"kotter","y":1995,"band":"bridges","p":"practice","name":"Leading change","era":"1995– · John Kotter",
+   "tags":["Transformations fail at predictable steps.","Create urgency first; anchor the change in culture last."],
+   "start":"Kotter, Leading Change: Why Transformation Efforts Fail (Harvard Business Review, March–April 1995); book: Leading Change (Harvard Business School Press, 1996)",
+   "change":"Leaders steer a transformation through a sequence: urgency, a guiding coalition and a vision, then short-term wins, until new behaviour is anchored in the culture.",
+   "tension":[],"works":[{"t":"Kotter, Leading Change (1996)","k":"applied"},{"t":"Kotter, Accelerate: Building Strategic Agility for a Faster-Moving World (2014)","k":"theory"}]},
 
   {"id":"gtg","y":2001,"band":"bridges","p":"practice","bridge":true,"name":"Level 5 leadership","era":"2001 · Jim Collins",
    "tags":["Disciplined people, not disciplined structure.","The hedgehog concept."],

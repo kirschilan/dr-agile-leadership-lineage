@@ -75,6 +75,8 @@
   {"from":"drucker","to":"beyond-budgeting","type":"loo"},
   {"from":"beyond-budgeting","to":"laloux","type":"loo"},
   {"from":"heifetz","to":"kegan","type":"loo"},
+  {"from":"kotter","to":"scaled-agile","type":"inh"},
+  {"from":"kotter","to":"denning","type":"rea"},
   {"from":"agile","to":"lean-sw","type":"loo"},
 
   {"from":"taylor","to":"mayo","type":"rea"},
