@@ -3,6 +3,7 @@
   {"from":"bion","to":"tuckman","type":"inh"},
   {"from":"ntl","to":"tuckman","type":"inh"},
   {"from":"hackman","to":"edmondson","type":"inh"},
+  {"from":"ntl","to":"edmondson","type":"inh"},
   {"from":"lewin","to":"diagnostic","type":"inh"},
   {"from":"ntl","to":"ai","type":"inh"},
   {"from":"ai","to":"dialogic-od","type":"inh"},
