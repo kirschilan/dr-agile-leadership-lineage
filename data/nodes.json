@@ -206,7 +206,7 @@
    "tags":["Find the one constraint that governs throughput.","Improve the bottleneck before anything else."],
    "start":"Goldratt, The Goal (1984)",
    "change":"Flow is governed by the bottleneck; local optimization elsewhere is waste.",
-   "tension":["taylor"],"works":[{"t":"Goldratt, The Goal (1984)","k":"applied"}]},
+   "tension":["taylor"],"works":[{"t":"Goldratt, The Goal (1984)","k":"applied"},{"t":"Anderson, Agile Management for Software Engineering: Applying the Theory of Constraints for Business Results (2003)","k":"applied","tech":true}]},
 
   {"id":"gtg","y":2001,"band":"bridges","p":"practice","bridge":true,"name":"Level 5 leadership","era":"2001 · Jim Collins",
    "tags":["Disciplined people, not disciplined structure.","The hedgehog concept."],
@@ -345,6 +345,12 @@
    "start":"Grove, High Output Management (1983)",
    "change":"Management by objectives becomes a short, frequent cycle: a few qualitative objectives, each checked against measurable key results.",
    "tension":[],"works":[{"t":"Doerr, Measure What Matters (2018)","k":"bridge"}]},
+  {"id":"kanban","y":2004,"band":"modern","p":"practice","name":"Kanban Method","era":"2004– · David J. Anderson",
+   "tags":["Begin with the current process, not a new one.","Limit work in progress; let work be pulled.","Improve in small, evolutionary steps."],
+   "start":"Anderson's virtual kanban system for Microsoft's XIT Sustaining Engineering team (2004; Microsoft white paper, 2005); the method took shape at Corbis (2007); book: Anderson, Kanban: Successful Evolutionary Change for Your Technology Business (Blue Hole Press, 2010)",
+   "change":"Teams make their work visible, cap work in progress and pull new work only as capacity frees up, improving their existing process step by step instead of replacing it.",
+   "tension":[],"works":[{"t":"Anderson, Kanban: Successful Evolutionary Change for Your Technology Business (2010)","k":"applied"}]},
+
   {"id":"lean-startup","y":2005,"band":"modern","p":"practice","name":"Customer development & Lean Startup","era":"2005 · Steve Blank; Eric Ries",
    "tags":["Get out of the building and test your guesses.","Build, measure, learn in small loops."],
    "start":"Blank, The Four Steps to the Epiphany (2005)",
