@@ -1,5 +1,9 @@
 [
   {"from":"lewin","to":"ntl","type":"inh"},
+  {"from":"bion","to":"tuckman","type":"inh"},
+  {"from":"ntl","to":"tuckman","type":"inh"},
+  {"from":"herzberg","to":"hackman","type":"loo"},
+  {"from":"hackman","to":"edmondson","type":"inh"},
   {"from":"lewin","to":"diagnostic","type":"inh"},
   {"from":"ntl","to":"ai","type":"inh"},
   {"from":"ai","to":"dialogic-od","type":"inh"},
