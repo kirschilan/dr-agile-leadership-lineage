@@ -64,7 +64,8 @@ const ACCEPTED_UNLINKED = {
   leadership: "Fiedler and Hersey & Blanchard build on the Ohio State studies and Reddin, which are not on the map.",
   freedom: "No source found tying the Netflix deck to an earlier node or a later one to it.",
   alliance: "No source found tying Tours of Duty to an earlier node.",
-  "second-order": "Its cybernetics comes from Bateson's project, not from Forrester or Beer (sysdyn); no source found tying Dialogic OD to it."
+  "second-order": "Its cybernetics comes from Bateson's project, not from Forrester or Beer (sysdyn); no source found tying Dialogic OD to it.",
+  goleman: "Primal Leadership only compares its visionary style with Burns's transformational leaders; no source shows Burns or another node shaping it, or a later node building on it."
 };
 
 test("a node with no lineage link in or out is reported as unlinked", () => {
