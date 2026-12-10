@@ -73,6 +73,18 @@ The published artifact still shows the old links until it's retired.
 - [ ] Retest "Suggest to the map" on production (owner). `suggest.yml` has been on `main` since release #24, and the live form builds a `template=suggest.yml` link with every field filled; that GitHub then shows the short form needs a signed-in check. GitHub reads issue forms only from the default branch, so on previews the link falls back to a blank issue with the title only.
 - [x] Map congestion: more filters and a revised Lenses bar. [Issue #19](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/19). Four phases (#20–#23) built 2026-12-03; released in #24, replied and closed.
 
+**Map content backlog** (owner's priority order, 2026-12-10; each item is assessed and verified before it is added):
+1. Transformational leadership (Burns, Bass). Added 2026-12-10.
+2. Meadows, *Thinking in Systems* (on System dynamics); Heifetz & Linsky, *Leadership on the Line* (on Adaptive leadership).
+3. Hackman, *Leading Teams*; Tuckman, stages of group development.
+4. Kanban Method (Anderson). Lean Kanban University is a research reference only, not a node, work or source.
+5. Schein, *Organizational Culture and Leadership* (on T-groups & process consultation); Kotter, *Leading Change*.
+6. Kegan & Lahey, *Immunity to Change*, *An Everyone Culture*.
+7. Denning, *The Springboard* (leadership storytelling).
+8. Edmondson, *The Fearless Organization* (on Psychological safety); Goleman, *Primal Leadership*.
+- Narrative approach: a prominent Snowden narrative work on Cynefin (owner decision).
+- Tribal Leadership stays a work on Reinventing Organizations.
+
 **Backlog** (not scheduled):
 - Draft a node with your own AI: copy the map, paste the proposal back into the Add form. [Issue #3](https://github.com/kirschilan/dr-agile-leadership-lineage/issues/3).
 
@@ -264,3 +276,10 @@ The published artifact still shows the old links until it's retired.
   - **Not chosen:** a separate "Improvement & coaching kata" node. No sourced link runs from it to a later node, so it would add clutter more than lineage.
   - **Not tech:** both stay on the main map, like the Lean node (owner: Lean and manufacturing works are not software).
   - Sources: Wikipedia pages for both books and for Mike Rother; McGraw-Hill listings via O'Reilly; Rother's Toyota Kata pages at the University of Michigan; Texas A&M library record for *The Toyota Way*.
+- 2026-12-10: Content backlog set by the owner (see Open items), and the first item added. The owner chose options (a) and (c).
+  - **New node `transformational`:** "Transformational leadership", 1978, Humanistic lane, not a tech node.
+    - Start work: Burns, *Leadership* (Harper & Row, 1978): transforming versus transactional leadership.
+    - Works: Bass, *Leadership and Performance Beyond Expectations* (Free Press, 1985; theory), which made the idea measurable and holds that a leader can be both; Kouzes & Posner, *The Leadership Challenge* (1987; applied; owner's choice, though no source shows it builds on Burns or Bass).
+  - **Link:** `maslow` → `transformational`, inh. Burns ties "higher levels of motivation" to Maslow's hierarchy (Scott London's review of the book; Dvir et al., *Academy of Management Journal*, 2002). Burns also uses Kohlberg's moral stages, which aren't on the map.
+  - **No link out:** none sourced yet (Heifetz and Collins may engage with Burns; unverified).
+  - **Routing:** 0 / 0 / 0 links pass through a node, with no overlaps.

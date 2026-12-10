@@ -4,6 +4,8 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- A new idea on the map, **Transformational leadership** (1978): Burns's *Leadership*, with Bass's *Leadership and Performance Beyond Expectations* (1985) and Kouzes & Posner's *The Leadership Challenge* (1987). Leaders lift followers' motives toward a shared purpose instead of only trading reward for effort. It grows from Maslow's hierarchy of needs.
+
 ## 2026-12-10: The Toyota Way and Toyota Kata ([#65](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/65))
 
 In short: Two new readings on Lean: *The Toyota Way* and *Toyota Kata*.
