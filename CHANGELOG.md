@@ -4,6 +4,15 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- A new idea on the map, **Administrative management** (1916): Henri Fayol's *Administration industrielle et générale* (English: *General and Industrial Management*, 1949), which first set out management as a job of its own (plan, organize, command, coordinate, control) and principles such as unity of command. Fayol reacted against Taylor's functional foremanship, where each worker took orders from eight bosses.
+- A new idea on the map, **Software engineering (NATO conferences)** (1968, Tech threads): the Garmisch conference whose organizers chose the name "software engineering" as a deliberate provocation, calling for software to be built on the foundations and disciplines of established engineering. Alistair Cockburn's Crystal methods reacted against it.
+- A new idea on the map, **Waterfall (phased development)** (1956, Tech threads): building software as a sequence of phases, each finished before the next. Its precursor is the staged production of the SAGE programs that Benington described in 1956. The strict single-pass model came later, from readings of Royce's 1970 paper, which actually warned that a single pass "is risky and invites failure". Bell & Thayer (1976) is the earliest use of the name "waterfall" we found. Scrum reacted against the single-pass model.
+- New work on **Crystal methods** (Tech threads): Cockburn, *The End of Software Engineering and the Start of Economic-Cooperative Gaming* (2004), which argues that software development is a cooperative game of invention and communication, not a branch of engineering.
+
+## 2026-12-10: Ten new ideas, from transformational leadership to emotional intelligence ([#76](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/76))
+
+In short: Ten new ideas on the map, among them Kotter's Leading change, the Kanban Method and Westrum's culture types, plus readings on psychological safety.
+
 - A new idea on the map, **Transformational leadership** (1978): Burns's *Leadership*, with Bass's *Leadership and Performance Beyond Expectations* (1985) and Kouzes & Posner's *The Leadership Challenge* (1987). Leaders lift followers' motives toward a shared purpose instead of only trading reward for effort. It grows from Maslow's hierarchy of needs.
 - New work on **Cynefin**: Snowden, *Complex Acts of Knowing* (2002), an early published account of the Cynefin model, which also sets narrative beside context and content in managing knowledge. Kurtz & Snowden's 2003 paper remains the fuller treatment of the framework in strategy.
 - A new idea on the map, **Seeing systems: Tops, Middles, Bottoms** (about 1970; sources date the first Power Lab from 1969 to 1972): Barry Oshry's Power Lab and his books *Seeing Systems* (1995) and *Leading Systems* (1999). How people behave follows from their position in a system; leaders who see that stop taking conflict personally. It grew loosely out of NTL's laboratory training.
