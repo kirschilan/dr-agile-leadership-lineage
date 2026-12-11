@@ -4,6 +4,8 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 
 ## Unreleased
 
+- A new idea on the map, **Administrative management** (1916): Henri Fayol's *Administration industrielle et générale* (English: *General and Industrial Management*, 1949), which first set out management as a job of its own (plan, organize, command, coordinate, control) and principles such as unity of command. Fayol reacted against Taylor's functional foremanship, where each worker took orders from eight bosses.
+
 ## 2026-12-10: Ten new ideas, from transformational leadership to emotional intelligence ([#76](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/76))
 
 In short: Ten new ideas on the map, among them Kotter's Leading change, the Kanban Method and Westrum's culture types, plus readings on psychological safety.

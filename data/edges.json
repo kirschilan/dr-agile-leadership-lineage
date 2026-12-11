@@ -81,6 +81,7 @@
 
   {"from":"taylor","to":"mayo","type":"rea"},
   {"from":"taylor","to":"follett","type":"rea"},
+  {"from":"taylor","to":"fayol","type":"rea"},
   {"from":"diagnostic","to":"dialogic-od","type":"rea"},
   {"from":"diagnostic","to":"ai","type":"rea"},
   {"from":"bion","to":"owen","type":"rea"},

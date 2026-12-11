@@ -5,6 +5,12 @@
    "change":"The baseline the rest of this map reacts against: work is designed by experts and executed by workers.",
    "tension":["follett","mayo"],"works":[{"t":"Taylor, The Principles of Scientific Management (1911)","k":"theory"}]},
 
+  {"id":"fayol","y":1916,"band":"roots","p":"practice","name":"Administrative management","era":"1916 · Henri Fayol",
+   "tags":["Managing is a job of its own: plan, organize, command, coordinate, control.","One boss per person; authority runs down a single chain."],
+   "start":"Fayol, Administration industrielle et générale (Bulletin de la Société de l'Industrie Minérale, 1916); English: General and Industrial Management, trans. Storrs (Pitman, 1949)",
+   "change":"Management becomes a universal, teachable function of the whole organization, set out as principles such as unity of command and the scalar chain.",
+   "tension":[],"works":[{"t":"Fayol, General and Industrial Management, trans. Storrs (Pitman, 1949)","k":"theory"}]},
+
   {"id":"mayo","y":1924,"band":"roots","p":"humanistic","name":"Hawthorne & human relations","era":"1924–32 · Elton Mayo",
    "tags":["Work is social, not only mechanical.","Attention to people changes output."],
    "start":"Mayo, The Human Problems of an Industrial Civilization (1933)",
