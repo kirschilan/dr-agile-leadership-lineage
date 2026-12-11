@@ -5,6 +5,8 @@ Each release merges `staging` into `main` and goes live on https://dr-agile-lead
 ## Unreleased
 
 - A new idea on the map, **Administrative management** (1916): Henri Fayol's *Administration industrielle et générale* (English: *General and Industrial Management*, 1949), which first set out management as a job of its own (plan, organize, command, coordinate, control) and principles such as unity of command. Fayol reacted against Taylor's functional foremanship, where each worker took orders from eight bosses.
+- A new idea on the map, **Software engineering (NATO conferences)** (1968, Tech threads): the Garmisch conference that named "software engineering", choosing the phrase to provoke a move from craft to engineering discipline. Alistair Cockburn's Crystal methods reacted against it.
+- New work on **Crystal methods** (Tech threads): Cockburn, *The End of Software Engineering and the Start of Economic-Cooperative Gaming* (2004), which argues that software development is a cooperative game of invention and communication, not a branch of engineering.
 
 ## 2026-12-10: Ten new ideas, from transformational leadership to emotional intelligence ([#76](https://github.com/kirschilan/dr-agile-leadership-lineage/pull/76))
 
