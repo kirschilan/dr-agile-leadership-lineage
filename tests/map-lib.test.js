@@ -467,7 +467,7 @@ test("the count mentions links only on the timeline, since Cards draws no lines 
 
 test("tracing one step gives the node and its direct neighbours", () => {
   const t = lib.lineageOf("scrum", edges, 1);
-  assert.deepEqual([...t].sort(), ["agile", "deming", "large-scale-scrum", "rugby", "scaled-agile", "scrum", "tavistock"]);
+  assert.deepEqual([...t].sort(), ["agile", "deming", "large-scale-scrum", "rugby", "scaled-agile", "scrum", "tavistock", "waterfall"]);
 });
 
 test("tracing all steps follows ancestors and descendants, not siblings", () => {
@@ -494,7 +494,7 @@ test("tracing only follows the links it is given", () => {
 test("while tracing, nodes outside the lineage are not shown and the count follows", () => {
   const f = { tech: true, links: ALL_LINKS, trace: lib.lineageOf("scrum", edges, 1) };
   const c = lib.viewCounts(nodes, edges, f);
-  assert.equal(c.nodes, 7);
+  assert.equal(c.nodes, 8);
   assert.ok(edges.filter(e => lib.edgeShown(e, nodes, f)).every(e => f.trace.has(e.from) && f.trace.has(e.to)));
   assert.equal(lib.nodeVisible(nodes.find(n => n.id === "senge"), f), false);
 });
